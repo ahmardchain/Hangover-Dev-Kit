@@ -49,9 +49,27 @@ gnokey maketx call \
 
 A real recording of `hangover whyfail --demo --fix` against a local gnodev node.
 
+## What's in the kit
+
+1. **WhyFail.** Paste a failed tx, get the cause, get the fixed gnokey command. `hangover whyfail --demo [--fix]` runs it on local gnodev. `--json` prints JSON and exits 1 when a failure was diagnosed.
+2. **CLI.** `tx`, `explain`, `fix`, `doctor`, `deploy`, `call`, `watch`, `pkg`, `classes`. [Commands](docs/REFERENCE.md#usage).
+3. **MCP.** `hangover mcp` on stdio, and a hosted explain-only endpoint. It is separate from [gnomcp](https://github.com/gnoverse/gno-mcp), which reads realms and submits transactions. [Connect](docs/REFERENCE.md#use-it-from-your-ai-agent-mcp).
+4. **Playground.** [hangover-pied.vercel.app](https://hangover-pied.vercel.app), no wallet.
+5. **Gno packages on Onyx.** [`p/whyfail`](onchain/p/whyfail) (structured panics), [`r/casebook`](onchain/r/casebook) (community explanations), [`r/hangoverdemo`](onchain/r/hangoverdemo) (the tip-jar demo). [On chain](docs/REFERENCE.md#on-chain-components).
+6. **Corpus.** 45 real failures, 31 with proof the fix works, in [`corpus/cases.yaml`](corpus/cases.yaml).
+7. **CI.** `go test` and `gno test` on every push. The gno job runs the WhyFail demo. Onyx cases are re-diagnosed weekly. A [GitHub Action](action.yml) explains a failed gnokey log. [Workflow](.github/workflows/ci.yml).
+
 ## For judges: try it in 30 seconds
 
-**WhyFail**, no install and no wallet. Paste a failed Onyx tx hash, or the error gnokey printed, into the [playground](https://hangover-pied.vercel.app). You get the cause, then the gnokey command that works. `hangover whyfail --demo --fix` is the same flow on a local gnodev node, with a throwaway key and no faucet. The recording above is that command.
+**WhyFail**, no install and no wallet. Paste a failed Onyx tx hash, or the error gnokey printed, into the [playground](https://hangover-pied.vercel.app). You get the cause, then the gnokey command that works.
+
+```bash
+go install github.com/ahmardchain/hangover/cmd/hangover@main
+curl -fsSL https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover
+# whyfail is on main. The latest release (v0.2.0) does not have it yet.
+# gnokey and gnodev from gno v1.8.1-rc.1 must be on PATH.
+hangover whyfail --demo --fix
+```
 
 Each link below is a real Onyx failure:
 
@@ -73,9 +91,7 @@ Three packages are live on Onyx (`onyx-1`). Each addpkg was sent with `hangover 
 | [casebook](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook) | `gQp9tO1nUXZifmcOzNaWZkzOSsg+1vjHxxIqNdL2U84=` | 1,748,566 |
 | [hangoverdemo](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo) | `WPTeRLg6QiiHVl5pKwNU7eTWtW3tuBGOUyTSSaUVWyo=` | 1,748,567 |
 
-**Corpus.** [`corpus/cases.yaml`](corpus/cases.yaml) holds 45 real failures. 31 have proof the fix works: a later success by the same account, or a captured run of the corrected command. The other 14 are marked none or n/a (an approver-only action, or MsgRun closed by design). Table: [docs/REFERENCE.md](docs/REFERENCE.md#proof-corpus).
-
-**Tests and CI.** `go test ./...` runs the corpus offline (45 failures + 2 success controls). [`scripts/gno-test.sh`](scripts/gno-test.sh) runs `gno lint` and `gno test` on the three packages (7, 7 and 1). [CI](.github/workflows/ci.yml) runs both on every push, and the gno job runs `TestWhyFailDemoE2E` (`hangover whyfail --demo --fix` on gnodev). A live re-diagnosis of the Onyx cases runs weekly. Every error string and query is in [docs/VERIFIED.md](docs/VERIFIED.md). Checklist: [VERIFY.md](VERIFY.md).
+All 45 cases: [docs/REFERENCE.md](docs/REFERENCE.md#proof-corpus). Facts: [docs/VERIFIED.md](docs/VERIFIED.md). Checklist: [VERIFY.md](VERIFY.md).
 
 ## How Hangover meets the judging criteria
 
@@ -99,27 +115,6 @@ What the submission has to include:
 | Demo video | Pending. [docs/SUBMISSION.md](docs/SUBMISSION.md) still says "fill in once recorded". The repo has [docs/img/demo.mp4](docs/img/demo.mp4) and [docs/img/whyfail-demo.gif](docs/img/whyfail-demo.gif). Neither is the submission video. |
 | Short description | The sentence under the tagline. The form draft is [docs/SUBMISSION.md](docs/SUBMISSION.md). |
 
-## Built with
-
-Gno packages on the Onyx testnet:
-
-- [`p/whyfail`](onchain/p/whyfail) ([on Onyx](https://onyx.testnets.gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail)). The on-chain rules WhyFail uses when a realm panics with a stable code. Hangover decodes that code when the realm and function are on the stack. 7 `gno test`.
-- [`r/casebook`](onchain/r/casebook) ([on Onyx](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook)). Community explanations, one vote per address. Hangover shows them as community text on panics and unknowns. 7 `gno test`.
-- [`r/hangoverdemo`](onchain/r/hangoverdemo) ([on Onyx](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo)). A tip jar that fails through whyfail, used for the end-to-end demo. 1 `gno test`.
-- **Onyx** (`onyx-1`, gno v1.8.1-rc.1), the testnet these deploys and the corpus were checked against.
-
-`hangover mcp` is a separate MCP server from [gnomcp](https://github.com/gnoverse/gno-mcp). gnomcp reads realms and submits transactions on gno.land. Hangover's server explains a failed transaction and returns the gnokey command that works.
-
-## Other surfaces
-
-The same engine. One line each; the write-up is linked.
-
-- **CLI** (`whyfail --demo --fix`, `doctor`, `deploy`, `call`, `tx`, `explain`, `fix`, `pkg`): [install and commands](docs/REFERENCE.md#usage). The WhyFail demo is above; the other commands are in the reference.
-- **MCP** (stdio, and a hosted explain-only endpoint): [connect an agent](docs/REFERENCE.md#use-it-from-your-ai-agent-mcp).
-- **GitHub Action** (explain a failed deploy in the job summary): [snippet](docs/REFERENCE.md#github-action).
-- **`hangover watch`**: poll until a parked package is live. [Dev loop](docs/REFERENCE.md#the-dev-loop).
-- **`hangover doctor`**: gnokey release, chain id, key, funds, namespace, free path, gas price, storage price. [Dev loop](docs/REFERENCE.md#the-dev-loop).
-
 ## Built with AI
 
 AI coding tools were used heavily to write and revise the code and these docs. The author decided the design: name the cause of a failed Gno.land transaction, label each claim verified or inferred, and return a gnokey command sized from a simulation and the live gas and storage prices; which real failures belong in the corpus; and the three on-chain packages. What was checked on the chain is listed, with the check, in [docs/VERIFIED.md](docs/VERIFIED.md).
@@ -136,8 +131,6 @@ Nothing in this list is built yet. Longer notes: [docs/REFERENCE.md#whats-next](
 - A GitHub Action mode that runs `hangover fix` before `addpkg`.
 - More casebook entries, seeded from the realm panics among those 945 transactions, and the `Add` command in the playground. The casebook has one entry today.
 - The same explanation beside a failed tx on gnoweb and in Adena, if those maintainers want it.
-- `whyfail` proposed to gno.land as the way a realm names an error.
-- Usage numbers only where CI or the chain can count them. No install totals.
 
 ## How this differs
 
@@ -151,6 +144,26 @@ Other Gnome Tavern tools look at a transaction too. The question each one answer
 
 The full comparison, including which repositories were read, is in [docs/REFERENCE.md#how-this-differs](docs/REFERENCE.md#how-this-differs).
 
+## Built by
+
+[Ahmad Aminu](https://github.com/ahmardchain), solo. [GitHub @ahmardchain](https://github.com/ahmardchain) · [X @Ahmardchain](https://x.com/Ahmardchain).
+
+## Add a failure case
+
+One entry in [`corpus/cases.yaml`](corpus/cases.yaml). Set `id`, `class`, `summary`, and exactly one of `tx` or `capture`. Optional: `fixed`, `evidence`, `contains`, `label`. This one is already in the file:
+
+```yaml
+- id: local-addpkg-fee
+  capture: local-addpkg-fee.txt
+  class: insufficient_fee
+  contains: ["10000ugnot"]
+  summary: "-gas-fee 1ugnot for -gas-wanted 10,000,000; the minimum is 10000ugnot at 1ugnot/1000gas"
+  fixed: "-gas-fee 10000ugnot"
+  evidence: "corpus/captures/fixed-addpkg-fee.txt (OK)"
+```
+
+`go test ./internal/corpus -count=1` checks the class. Field notes: [CONTRIBUTING.md](CONTRIBUTING.md). A casebook entry is separate: [docs/REFERENCE.md#community](docs/REFERENCE.md#community).
+
 ## License
 
-[MIT](LICENSE), copyright 2026 ahmardchain. Built by [ahmardchain](https://github.com/ahmardchain), solo. A wrong diagnosis is the most useful issue. To add a casebook entry: [docs/REFERENCE.md#community](docs/REFERENCE.md#community).
+[MIT](LICENSE), copyright 2026 ahmardchain.
