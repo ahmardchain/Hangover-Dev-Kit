@@ -1,12 +1,12 @@
-# Hangover Dev Kit
+# Hangover — Gno.land Dev Kit
 
 [![ci](https://github.com/ahmardchain/Hangover-Dev-Kit/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmardchain/Hangover-Dev-Kit/actions/workflows/ci.yml)
 ![network](https://img.shields.io/badge/network-onyx--1%20(gno%20v1.8.1--rc.1)-2e6f8e)
 ![corpus](https://img.shields.io/badge/corpus-45%20real%20failures-e3120b)
 
-When a Gno.land transaction fails, Hangover tells you why and gives you the command that works.
-
 **Failed Gno transaction? Know why. Get the fix.**
+
+When a Gno.land transaction fails, Hangover tells you why and gives you the command that works.
 
 **[Live playground](https://hangover-pied.vercel.app)** · [Verify every claim](VERIFY.md) · [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail) (closes 18 December 2026, 01:00 UTC)
 
@@ -16,11 +16,38 @@ On Onyx, a failed transaction often comes back as a raw string, an out-of-gas nu
 
 Of the **945 failed transactions** on Onyx up to height 1,745,114, **568 were realm panics**, 210 ran out of gas, 73 could not pay, and 32 called a package that was not live (the chain says `internal error`). Hangover classifies all 945. Counts: [docs/VERIFIED.md §4b](docs/VERIFIED.md#4b-coverage-of-every-failed-onyx-transaction).
 
+## Before and after
+
+WhyFail on corpus case [`onyx-deposit-cap`](corpus/cases.yaml). The chain text is the [tx snapshot](corpus/onyx/wyZVXcUrxwAOjNa-z93gJ_F-CR5j-EB39iuSNPtMh04.json). The diagnosis and the command are the verbatim `explain_tx` return in [docs/agent-demo.md](docs/agent-demo.md).
+
+**Before**
+
+```text
+storage deposit processing encountered one or more errors: not enough deposit to cover the storage usage: requires 22106300ugnot for 221063 bytes
+```
+
+**After**
+
+```text
+class: storage_deposit_cap
+label: verified
+fix: Set -max-deposit to 26528000ugnot (22,106,300 × 120% headroom), or store less.
+gnokey maketx call \
+  -pkgpath gno.land/r/g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p/rubricbench \
+  -func FillDummies \
+  -args 0 \
+  -args 25 \
+  -max-deposit 26528000ugnot \
+  -gas-wanted 71623715 \
+  -gas-fee 80581ugnot \
+  -chainid onyx-1 \
+  -remote https://rpc.onyx.testnets.gno.land:443 \
+  '<your-key>'
+```
+
 ## For judges: try it in 30 seconds
 
-No install and no wallet. Paste a failed Onyx tx hash, or the error gnokey printed, into the [playground](https://hangover-pied.vercel.app). You get the cause, then the gnokey command that works. Each link below does that with a real failure, on load:
-
-[![The Hangover playground: one click on a real Onyx failure gives the cause, marked verified, the fix and the corrected gnokey command](docs/img/playground.png)](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap)
+**WhyFail**, no install and no wallet. Paste a failed Onyx tx hash, or the error gnokey printed, into the [playground](https://hangover-pied.vercel.app). You get the cause, then the gnokey command that works. Each link below runs that flow on a real failure:
 
 | Click | What you'll see |
 |---|---|
@@ -51,9 +78,9 @@ Weights are Gnome Tavern's. Each cell is something you can open.
 | Criterion | What Hangover did |
 |---|---|
 | Technical quality (40%) | Gno packages live on Onyx ([whyfail](https://onyx.testnets.gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail), [casebook](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook), [hangoverdemo](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo)), with the addpkg hashes above. Tests and CI: [workflow](.github/workflows/ci.yml). The failure corpus: [`corpus/cases.yaml`](corpus/cases.yaml), 45 cases, 31 with a checked fix. |
-| User appeal (20%) | [No-wallet playground](https://hangover-pied.vercel.app): paste a failed tx, read the cause, copy the command. The [deposit-cap case](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap) is that fix in one open. The same pain, in other builders' words: [seven README quotes](docs/REFERENCE.md#the-problem). |
-| Creativity (20%) | Hangover starts from a failure that already happened and rewrites the gnokey command. Taster, RealmBudget, costcard, GasScope and Assayer estimate cost or gas before you ship. [How this differs](docs/REFERENCE.md#how-this-differs). |
-| Docs and demo (20%) | This page, the [30-second path](#for-judges-try-it-in-30-seconds), [known limits](#known-limits) and [what's next](#whats-next). In-repo recording: [demo.mp4](docs/img/demo.mp4) (78s) and [demo.gif](docs/img/demo.gif) (25s). The DoraHacks video is still the placeholder in [docs/SUBMISSION.md](docs/SUBMISSION.md). |
+| User appeal (20%) | **WhyFail** in the [no-wallet playground](https://hangover-pied.vercel.app): paste a failed tx, read the cause, copy the command. The [deposit-cap case](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap) is that fix in one open. The same pain, in other builders' words: [seven README quotes](docs/REFERENCE.md#the-problem). |
+| Creativity (20%) | **WhyFail** starts from a failure that already happened and rewrites the gnokey command. Taster, RealmBudget, costcard, GasScope and Assayer estimate cost or gas before you ship. [How this differs](docs/REFERENCE.md#how-this-differs). |
+| Docs and demo (20%) | This page, **WhyFail** on the [30-second path](#for-judges-try-it-in-30-seconds), [known limits](#known-limits) and [what's next](#whats-next). In-repo recording: [demo.mp4](docs/img/demo.mp4) (78s) and [demo.gif](docs/img/demo.gif) (25s). The DoraHacks video is still the placeholder in [docs/SUBMISSION.md](docs/SUBMISSION.md). |
 
 What the submission has to include:
 
@@ -70,7 +97,7 @@ What the submission has to include:
 
 Gno packages on the Onyx testnet:
 
-- [`p/whyfail`](onchain/p/whyfail) ([on Onyx](https://onyx.testnets.gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail)). A realm panics with a stable code. Hangover decodes it when that realm and function are on the stack. 7 `gno test`.
+- [`p/whyfail`](onchain/p/whyfail) ([on Onyx](https://onyx.testnets.gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail)). The on-chain rules WhyFail uses when a realm panics with a stable code. Hangover decodes that code when the realm and function are on the stack. 7 `gno test`.
 - [`r/casebook`](onchain/r/casebook) ([on Onyx](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook)). Community explanations, one vote per address. Hangover shows them as community text on panics and unknowns. 7 `gno test`.
 - [`r/hangoverdemo`](onchain/r/hangoverdemo) ([on Onyx](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo)). A tip jar that fails through whyfail, used for the end-to-end demo. 1 `gno test`.
 - **Onyx** (`onyx-1`, gno v1.8.1-rc.1), the testnet these deploys and the corpus were checked against.
@@ -93,16 +120,7 @@ AI coding tools were used heavily to write and revise the code and these docs. T
 
 ## Known limits
 
-Longer notes: [docs/REFERENCE.md#known-limits](docs/REFERENCE.md#known-limits).
-
-- Onyx first. With `-remote` pointed at another node, chain checks go there. Lookup by tx hash needs an indexer.
-- The `onyx-` captures come from one faucet-funded key. Approver-only failures are other people's Onyx transactions.
-- The playground explains a failure. Sizing a command needs the CLI, because simulation needs your gnokey and key.
-- An on-chain out-of-gas number is a lower bound. Hangover sizes from `hangover fix`, which simulates at the consensus maximum.
-- A realm panic shows the source line and the stack. What the check means is up to the realm, to whyfail, or to the casebook.
-- Why a package stays parked is partly inferred. The approver's code is not public. Hangover reports `vm/qpkgmeta_json` plus static checks (removed imports, optional `gno lint`).
-- Casebook entries are community text, and Hangover never labels them verified.
-- The playground engine is about 3 MB gzipped (11.6 MB unpacked).
+Full notes: [docs/REFERENCE.md#known-limits](docs/REFERENCE.md#known-limits). Onyx first: with `-remote` elsewhere, chain checks go there, and lookup by hash needs an indexer. The `onyx-` captures are one faucet key; approver-only failures are other people's transactions. WhyFail in the playground explains a failure; sizing a command needs the CLI. An on-chain out-of-gas number is a lower bound, so the sized command comes from `hangover fix`. A realm panic shows the source line and the stack; the meaning is the realm's, `p/whyfail`'s, or the casebook's. Why a package stays parked is partly inferred (`vm/qpkgmeta_json`, plus static checks). Casebook text is never labelled verified. The playground engine is about 3 MB gzipped (11.6 MB unpacked).
 
 ## What's next
 
@@ -127,10 +145,6 @@ Other Gnome Tavern tools look at a transaction too. The question each one answer
 
 The full comparison, including which repositories were read, is in [docs/REFERENCE.md#how-this-differs](docs/REFERENCE.md#how-this-differs).
 
-## Team
-
-Built by [ahmardchain](https://github.com/ahmardchain), solo. A wrong diagnosis is the most useful issue. To add a casebook entry: [docs/REFERENCE.md#community](docs/REFERENCE.md#community).
-
 ## License
 
-[MIT](LICENSE), copyright 2026 ahmardchain.
+[MIT](LICENSE), copyright 2026 ahmardchain. Built by [ahmardchain](https://github.com/ahmardchain), solo. A wrong diagnosis is the most useful issue. To add a casebook entry: [docs/REFERENCE.md#community](docs/REFERENCE.md#community).
