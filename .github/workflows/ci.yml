@@ -1,0 +1,53 @@
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1" # weekly live check of the corpus against Onyx
+
+permissions:
+  contents: read
+
+env:
+  GNO_VERSION: v1.8.1-rc.1 # what Onyx runs (misc/deployments/onyx.gno.land/UPGRADES.md)
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - run: go vet ./...
+      - name: unit + corpus regression tests (offline, real captures and Onyx snapshots)
+        run: go test ./...
+      - name: build the CLI
+        run: go build -o hangover ./cmd/hangover
+
+  gno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      - name: install gno ${{ env.GNO_VERSION }}
+        run: go install github.com/gnolang/gno/gnovm/cmd/gno@${GNO_VERSION}
+      - name: gno lint + gno test (whyfail, casebook, hangoverdemo)
+        run: GNO=gno GNOROOT="$(go env GOMODCACHE)/github.com/gnolang/gno@${GNO_VERSION}" scripts/gno-test.sh
+
+  onyx:
+    # Re-diagnoses every corpus tx against live Onyx. Network-dependent, so
+    # it runs on demand and weekly rather than gating pushes.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: HANGOVER_ONLINE=1 go test ./internal/corpus/ -run Online -v

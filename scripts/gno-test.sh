@@ -12,8 +12,9 @@ GNO="${GNO:-gno}"
 GNOROOT="${GNOROOT:?set GNOROOT to a gnolang/gno checkout (v1.8.1-rc.1)}"
 ADDR="g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr"
 ws="$(mktemp -d)"
-trap 'rm -rf "$ws"' EXIT
+trap 'chmod -R u+w "$ws" 2>/dev/null; rm -rf "$ws"' EXIT
 cp -r "$GNOROOT/examples/." "$ws/"
+chmod -R u+w "$ws" # files from the Go module cache are read-only
 mkdir -p "$ws/gno.land/p/$ADDR" "$ws/gno.land/r/$ADDR"
 cp -r onchain/p/whyfail "$ws/gno.land/p/$ADDR/whyfail"
 cp -r onchain/r/casebook "$ws/gno.land/r/$ADDR/casebook"

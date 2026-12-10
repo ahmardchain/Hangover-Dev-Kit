@@ -20,7 +20,7 @@ func TestNormalizeHash(t *testing.T) {
 	b64 := "RzxiyHt5VfinlZi3wul1rrKxx++DE0bUgS7eS0hwT68="
 	for _, in := range []string{
 		b64,
-		"RzxiyHt5VfinlZi3wul1rrKxx--DE0bUgS7eS0hwT68", // base64url, unpadded
+		"RzxiyHt5VfinlZi3wul1rrKxx--DE0bUgS7eS0hwT68",                      // base64url, unpadded
 		"473c62c87b7955f8a79598b7c2e975aeb2b1c7ef831346d4812ede4b48704faf", // hex
 	} {
 		if got := NormalizeHash(in); got != b64 {
