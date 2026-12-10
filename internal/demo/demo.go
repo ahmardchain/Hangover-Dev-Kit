@@ -35,15 +35,16 @@ const (
 
 // Result is what the demo prints, as data.
 type Result struct {
-	Class      string `json:"class"`
-	Label      string `json:"label"`
-	Fix        string `json:"fix"`
-	Command    string `json:"command,omitempty"`
-	ChainError string `json:"chain_error"`
-	FailedTx   string `json:"failed_tx,omitempty"`
-	OKTx       string `json:"ok_tx,omitempty"`
-	GasUsed    int64  `json:"gas_used,omitempty"`
-	Summary    string `json:"summary"`
+	Class         string `json:"class"`
+	Label         string `json:"label"`
+	Fix           string `json:"fix"`
+	Command       string `json:"command,omitempty"`
+	ChainError    string `json:"chain_error"`
+	FailedTx      string `json:"failed_tx,omitempty"`
+	OKTx          string `json:"ok_tx,omitempty"`
+	GasUsed       int64  `json:"gas_used,omitempty"`
+	ResendDeposit string `json:"resend_deposit,omitempty"`
+	Summary       string `json:"summary"`
 }
 
 // Options selects binaries and whether to apply the fix.
@@ -161,7 +162,9 @@ func Run(ctx context.Context, o Options) (*Result, error) {
 	if !ok || got == lowDeposit || got == "" {
 		return nil, fmt.Errorf("WhyFail did not compute a new -max-deposit (got %q)", got)
 	}
-	fmt.Fprintln(o.Stderr, "resending with -max-deposit", got)
+	// Printed with the resend section, after the diagnosis, not here.
+	// Stderr is flushed while the node is still running, before stdout.
+	res.ResendDeposit = got
 	okOut, okErr := runKey(ctx, argv)
 	parsedOK := gnokey.ParseOutput(okOut)
 	if !parsedOK.OK || parsedOK.TxHash == "" {

@@ -6,6 +6,8 @@ import (
 	"os/exec"
 	"strings"
 	"testing"
+
+	"github.com/ahmardchain/hangover/internal/demo"
 )
 
 // TestWhyFailDemoE2E runs the demo against a real gnodev node. The default
@@ -27,15 +29,16 @@ func TestWhyFailDemoE2E(t *testing.T) {
 		t.Fatalf("output included a mnemonic:\n%s\n%s", out.String(), errb.String())
 	}
 	var res struct {
-		Class      string `json:"class"`
-		Label      string `json:"label"`
-		Fix        string `json:"fix"`
-		Command    string `json:"command"`
-		ChainError string `json:"chain_error"`
-		FailedTx   string `json:"failed_tx"`
-		OKTx       string `json:"ok_tx"`
-		Summary    string `json:"summary"`
-		GasUsed    int64  `json:"gas_used"`
+		Class         string `json:"class"`
+		Label         string `json:"label"`
+		Fix           string `json:"fix"`
+		Command       string `json:"command"`
+		ChainError    string `json:"chain_error"`
+		FailedTx      string `json:"failed_tx"`
+		OKTx          string `json:"ok_tx"`
+		Summary       string `json:"summary"`
+		GasUsed       int64  `json:"gas_used"`
+		ResendDeposit string `json:"resend_deposit"`
 	}
 	if err := json.Unmarshal(out.Bytes(), &res); err != nil {
 		t.Fatalf("json: %v\n%s", err, out.String())
@@ -58,6 +61,12 @@ func TestWhyFailDemoE2E(t *testing.T) {
 	if !strings.Contains(res.Summary, "after: OK tx "+res.OKTx) {
 		t.Fatalf("summary %q", res.Summary)
 	}
+	if res.ResendDeposit == "" || res.ResendDeposit == "1000ugnot" || !strings.Contains(res.Command, res.ResendDeposit) {
+		t.Fatalf("resend deposit %q is not WhyFail's command:\n%s", res.ResendDeposit, res.Command)
+	}
+	if strings.Contains(errb.String(), "resending") {
+		t.Fatalf("resend line was printed before the diagnosis:\n%s", errb.String())
+	}
 
 	out.Reset()
 	errb.Reset()
@@ -75,5 +84,43 @@ func TestWhyFailDemoE2E(t *testing.T) {
 	}
 	if diagOnly.Class != "storage_deposit_cap" || diagOnly.OKTx != "" || diagOnly.GasUsed != 0 {
 		t.Fatalf("diagnose-only sent a tx: %+v", diagOnly)
+	}
+}
+
+func TestWhyFailTextOrder(t *testing.T) {
+	var b bytes.Buffer
+	writeDemoText(&b, &demo.Result{
+		Class:         "storage_deposit_cap",
+		Label:         "verified",
+		Fix:           "Set -max-deposit to 348000ugnot",
+		ChainError:    "not enough deposit to cover the storage usage: requires 289300ugnot for 2893 bytes",
+		FailedTx:      "failedhash",
+		OKTx:          "okhash",
+		GasUsed:       4251143,
+		ResendDeposit: "348000ugnot",
+		Summary:       "before: rejected storage_deposit_cap  after: OK tx okhash gas 4251143",
+	}, true)
+	s := b.String()
+	order := []string{
+		"---- chain ----",
+		"not enough deposit",
+		"---- whyfail ----",
+		"class: storage_deposit_cap",
+		"label: verified",
+		"fix: Set -max-deposit to 348000ugnot",
+		"---- resend ----",
+		"resending with -max-deposit 348000ugnot",
+		"OK",
+		"TX HASH: okhash",
+		"GAS USED: 4251143",
+		"before: rejected storage_deposit_cap  after: OK tx okhash gas 4251143",
+	}
+	at := 0
+	for _, part := range order {
+		i := strings.Index(s[at:], part)
+		if i < 0 {
+			t.Fatalf("missing %q after %d:\n%s", part, at, s)
+		}
+		at += i + len(part)
 	}
 }
