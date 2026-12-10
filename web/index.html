@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hangover playground</title>
+<meta name="claude:search" content="A playground that explains why a Gno.land transaction or gnokey command failed. Paste an Onyx transaction hash or gnokey's error output and it shows the cause, whether it is verified against the chain, the fix and a corrected gnokey command, with the queries behind each fact. It works like a mechanic's diagnosis slip for blockchain transaction errors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a developer tool, calm and exact
+   IDEA a mechanic's diagnosis slip: what broke, why, what to do, signed with the evidence
+   PICTURE the live diagnosis slip itself, large, beside a compact input
+   COLOUR white / ink #121212, refusal red #e3120b leads, slate #2e6f8e for verified facts, pale #e3ecf0 panels; night #10191e
+   TYPE Source Serif 4 600 display + Inter text, JetBrains Mono for commands
+   LAYOUT laptop: title across, then input+examples (5fr) | slip (7fr); phone: title, input, slip, examples */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#555c61,#9aa8b0);--red:light-dark(#e3120b,#ff5a4e);--slate:light-dark(#2e6f8e,#7cc0de);--panel:light-dark(#e3ecf0,#18252c);--rule:light-dark(#cfd9de,#2a3a43);--code:light-dark(#f4f7f8,#0b1215);--hi:light-dark(#fde3e1,#3a1c1b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--slate)}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--rule)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(3,auto);gap:4px 28px;margin:0}
+.figs dt{font-size:14px;color:var(--mute);order:2}
+.figs div{display:flex;flex-direction:column}
+.figs dd{margin:0;font:600 clamp(28px,3.4vw,44px)/1 "Source Serif 4",Georgia,serif;color:var(--red);font-variant-numeric:tabular-nums}
+#exlist{border-bottom:1px solid var(--rule)}
+@media(min-width:821px){#exlist{max-height:560px;overflow-y:auto}.slip{position:sticky;top:12px}}
+@media(max-width:820px){.head{grid-template-columns:minmax(0,1fr)}}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;padding:4px 12px;margin-bottom:14px}
+h1{font:600 clamp(32px,4.2vw,48px)/1.05 "Source Serif 4",Georgia,serif;letter-spacing:-.02em;margin:0 0 10px;max-width:22ch}
+.lede{color:var(--mute);margin:0;max-width:68ch}
+.lede a{white-space:nowrap}
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--panel);padding:18px}
+.modes{display:flex;gap:4px;margin-bottom:12px}
+.modes button{flex:1;font:500 15px Inter,sans-serif;padding:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label{display:block;font-weight:500;margin:10px 0 6px}
+input,textarea{width:100%;font:15px/1.45 "JetBrains Mono",ui-monospace,monospace;padding:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+.go{margin-top:12px;width:100%;min-height:46px;font:600 16px Inter,sans-serif;background:var(--red);color:#fff;border:0;cursor:pointer}
+.go:hover{filter:brightness(1.08)}
+.go:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+.examples{margin-top:22px}
+.examples h2,.slip h3{font:600 15px Inter,sans-serif;margin:0 0 8px}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;width:100%;text-align:left;padding:9px 6px;border:0;border-top:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer;font:14px/1.4 Inter,sans-serif}
+.ex:hover,.ex[aria-current=true]{background:var(--panel)}
+.ex b{font-weight:600;color:var(--red);white-space:nowrap}
+.ex span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex i{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--mute)}
+.slip{border-top:6px solid var(--red);padding-top:16px;overflow-wrap:anywhere}
+.slip.ok{border-top-color:var(--slate)}
+.cause{font:600 clamp(26px,3vw,36px)/1.1 "Source Serif 4",Georgia,serif;letter-spacing:-.01em;margin:0}
+.class{font:14px "JetBrains Mono",monospace;color:var(--red)}
+.slip.ok .class{color:var(--slate)}
+.label{display:inline-block;font-size:14px;font-weight:600;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.label.verified{background:var(--slate);color:var(--bg)}
+.label.inferred{border:1px solid var(--mute);color:var(--mute)}
+.ctx{font-size:14px;color:var(--mute);margin:8px 0 0;overflow-wrap:anywhere}
+.sec{margin-top:20px}
+.sec p{margin:0;max-width:70ch}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--rule);padding:12px;margin:0;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace}
+.cmd{position:relative}
+.copy{position:absolute;top:6px;right:6px;font:500 13px Inter,sans-serif;padding:6px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.note{font-size:14px;color:var(--mute);margin-top:6px;white-space:pre-wrap}
+.src .ln{display:block}
+.src .on{background:var(--hi)}
+.src .n{color:var(--mute);user-select:none;display:inline-block;width:4ch}
+.facts{list-style:none;padding:0;margin:0}
+.facts li{border-top:1px solid var(--rule);padding:8px 0;overflow-wrap:anywhere}
+.facts li::before{content:"✔ ";color:var(--slate);font-weight:600}
+details summary{cursor:pointer;color:var(--slate);font-size:14px;margin-top:4px}
+details pre{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mig{border-left:3px solid var(--slate);padding-left:12px;margin-top:10px}
+.mig code{font:14px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.state{padding:28px 0;color:var(--mute)}
+.bar{height:6px;background:var(--panel);margin-top:10px}
+.bar div{height:100%;width:0;background:var(--red);transition:width .2s}
+.err{color:var(--red);font-weight:500}
+.share{font-size:14px;margin-top:22px;color:var(--mute)}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+footer p{margin:0;max-width:90ch}
+@media(max-width:820px){.tool{grid-template-columns:minmax(0,1fr)}.side{display:contents}.panel{order:1}.slip{order:2}.examples{order:3}}
+@media(prefers-reduced-motion:reduce){.bar div{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap head"><div>
+  <div class="tab">Hangover</div>
+  <h1>Your gnokey said no. Here is why, and the command that works.</h1>
+  <p class="lede">Paste an Onyx transaction hash or gnokey's error output. The same engine as the <a href="https://github.com/ahmardchain/hangover">hangover CLI</a> runs in your browser and checks each claim against the live chain. No wallet, no server.</p>
+  </div>
+  <dl class="figs">
+    <div><dt>real failures in the corpus</dt><dd id="n-cases">33</dd></div>
+    <div><dt>live Onyx transactions</dt><dd id="n-tx">15</dd></div>
+    <div><dt>failure classes</dt><dd id="n-cls">17</dd></div>
+  </dl>
+</div></header>
+
+<main class="band"><div class="wrap tool">
+  <div class="side" id="side">
+    <div class="panel">
+      <div class="modes" role="group" aria-label="Input">
+        <button type="button" id="m-tx" aria-pressed="true">Onyx tx hash</button>
+        <button type="button" id="m-out" aria-pressed="false">gnokey output</button>
+      </div>
+      <form id="form">
+        <div id="f-tx">
+          <label for="tx">Transaction hash (base64 or hex)</label>
+          <input id="tx" autocomplete="off" spellcheck="false" placeholder="wyZVXcUrxwAOjNa+z93gJ/F+CR5j+EB39iuSNPtMh04=">
+        </div>
+        <div id="f-out" hidden>
+          <label for="out">What gnokey printed</label>
+          <textarea id="out" spellcheck="false" placeholder="--= Error =--&#10;Data: …"></textarea>
+          <label for="cmd">The command you ran (optional: lets Hangover rewrite it)</label>
+          <input id="cmd" autocomplete="off" spellcheck="false" placeholder="gnokey maketx addpkg -pkgpath … mykey">
+        </div>
+        <button class="go" id="go" type="submit" disabled>Loading the engine…</button>
+        <p class="hint" id="load">Fetching hangover.wasm (about 3 MB)…</p>
+        <div class="bar" id="bar"><div></div></div>
+      </form>
+    </div>
+    <div class="examples">
+      <h2>Real failures from the proof corpus: pick one</h2>
+      <div id="exlist"></div>
+    </div>
+  </div>
+
+  <section class="slip" id="slip" aria-live="polite">
+    <p class="state">The diagnosis appears here.</p>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p>Every example is a real Onyx transaction or a verbatim gnokey capture from the repo's corpus. "✔ verified" means the cause was confirmed with a chain query you can rerun (open "proof"); "~ inferred" means it rests on the error text alone. The CLI adds what a browser cannot: <code>hangover fix</code> simulates your command with your gnokey and sizes gas, fee and deposit.</p>
+</div></footer>
+
+<script src="wasm_exec.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+[
+ {
+  "id": "onyx-call-oog",
+  "class": "out_of_gas",
+  "summary": "connect4_v2.ClaimTimeout ran out of gas: 3,027,965 used of -gas-wanted 3,000,000 (a lower bound, not the real need)",
+  "tx": "RzxiyHt5VfinlZi3wul1rrKxx++DE0bUgS7eS0hwT68=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-addpkg-oog",
+  "class": "out_of_gas",
+  "summary": "addpkg of bolisong with -gas-wanted 1,000,000 ran out at 2,001,101 in AddInertPackagePreprocess",
+  "tx": "/QrNb4P273KYVFCErJA1qqfHaT4EvZETL/YuIomUTaA=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-lock-deposit-funds",
+  "class": "insufficient_funds",
+  "summary": "game13.ClaimAndMint: the account could not lock the storage deposit (lockStorageDeposit: insufficient coins)",
+  "tx": "69cbdM/b/t8llOkmWNc8K+c0VxUL/8tb6BjG+SEpVr4=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-call-funds",
+  "class": "insufficient_funds",
+  "summary": "nslogic/v2.RegisterName: insufficient account funds; 2802592ugnot \u003c 7246377ugnot",
+  "tx": "Ag4Gffhzlm9tDV7wk7K1xrwRONVu9S3AmNj5ZWqpr6k=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-send-funds",
+  "class": "insufficient_funds",
+  "summary": "bank send: insufficient account funds; 998000ugnot \u003c 3000000ugnot",
+  "tx": "vJ+K9qdtYDB4n3gXEF91YdawMkzWl+X/WA3UzK8ey+o=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-call-inert-pkg",
+  "class": "package_not_live",
+  "summary": "call to veripulse.CreateTask crashed with \"unexpected node … veripulse:0:0\": the package is parked (inert) and was never enabled; its source imports the removed \"std\" package",
+  "tx": "nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs/liJm0Cs=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-deploy-and-call",
+  "class": "package_not_live",
+  "summary": "one tx added hello1 and called hello1.Prove: under the inert policy the addpkg only parks the code, so the call found nothing and the whole tx reverted",
+  "tx": "dghHlrL/ibE4S9ExM99CcuaPIhvsmg9z18kAnu2FNXk=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-unsorted-files",
+  "class": "invalid_package_path",
+  "summary": "addpkg built by hand with files [veripulse.gno, gnomod.toml]: mempackage has unsorted files",
+  "tx": "c9I9hHG2FOxwpkyG1X8hqkcg4vjhu8mDBbonHtJEWio=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-pkg-exists",
+  "class": "package_exists",
+  "summary": "package already exists: gno.land/r/g1u97n…/gnodice",
+  "tx": "OhcgP8pXFUUQpDKaWf+79PSGRb6x9OHg3T1DbyCRgi4=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-addpkg-send",
+  "class": "unspendable_send",
+  "summary": "addpkg of tavernpoll with -send 1000000ugnot: an inert submission cannot carry a payment",
+  "tx": "VG8kuwddvgn0BHL5sY3tpk5Xvy2AfIWsfskVsETfOMU=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-enable-not-approver",
+  "class": "not_pkg_approver",
+  "summary": "the creator sent MsgEnablePackage for their own package: address g1j32d… is not a pkg approver",
+  "tx": "ADBqqtlWdFs8uyZm6BYOZ+uO4sABEucODuT4mofmXrg=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-stale-approval",
+  "class": "stale_approval",
+  "summary": "the approver's enable of tengen/v3/cup was refused: the author re-submitted the addpkg (height 1651596) after the reviewed one (1651514)",
+  "tx": "fdjGpLFKUfdoVAB8y4aOf9837oxeScVcCzVcstj0bHI=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-realm-panic",
+  "class": "realm_panic",
+  "summary": "nslogic/v2.RegisterNameRef panicked: \"nslogic: this domain is not accepting new names\" (domain frogtrader), source line shown from vm/qfile",
+  "tx": "ig78XBo6JODR/lohKSPbLzG8B9FjnC/AwGlvRVdLYGs=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-namespace",
+  "class": "namespace_unauthorized",
+  "summary": "addpkg to gno.land/p/kodam27/questlib: the key is not authorized to deploy to namespace kodam27",
+  "tx": "wdEL0V0lWoOvq8xSOM3wwr/KCHQuy3uo0d5QdlxNvfc=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-deposit-cap",
+  "class": "storage_deposit_cap",
+  "summary": "rubricbench.FillDummies needed 22,106,300ugnot of storage deposit (221,063 bytes) but -max-deposit was 20,000,000ugnot",
+  "tx": "wyZVXcUrxwAOjNa+z93gJ/F+CR5j+EB39iuSNPtMh04=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-addpkg-unfunded",
+  "class": "insufficient_funds",
+  "summary": "first deploy from a fresh key on Onyx: the account does not exist yet (never funded)",
+  "output": "GAS WANTED: 10000000\nGAS USED:   0\nHEIGHT:     0\nEVENTS:     []\nINFO:       suggested gas-wanted (gas used + 5%): 0\nTX HASH:    \nPKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hello\n--= Error =--\nData: unknown address error\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:--= Error =--\nData: std.UnknownAddressError{abciError:std.abciError{}}\nMsg Traces:\n    0  /gnoroot/tm2/pkg/std/errors.go:102 - account g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr does not exist\nStack Trace:\n    0  /gnoroot/tm2/pkg/errors/errors.go:93\n    1  /gnoroot/tm2/pkg/std/errors.go:102\n    2  /gnoroot/tm2/pkg/sdk/auth/ante.go:391\n    3  /gnoroot/tm2/pkg/sdk/auth/ante.go:163\n    4  /gnoroot/gno.land/pkg/gnoland/app.go:242\n    5  /gnoroot/tm2/pkg/sdk/baseapp.go:1057\n    6  /gnoroot/tm2/pkg/sdk/helpers.go:127\n    7  /gnoroot/tm2/pkg/sdk/baseapp.go:503\n    8  /gnoroot/tm2/pkg/sdk/baseapp.go:466\n    9  /gnoroot/tm2/pkg/bft/abci/client/local_client.go:193\n   10  /gnoroot/tm2/pkg/bft/appconn/app_conn.go:144\n... 18 more lines elided\n--= /Error =--\n\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hello -pkgdir testdata/pkgs/hello -gas-fee 1000000ugnot -gas-wanted 10000000 -chainid onyx-1 -remote http://127.0.0.1:36657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/onyx-addpkg-unfunded.txt)"
+ },
+ {
+  "id": "onyx-old-gnokey",
+  "class": "tx_decode",
+  "summary": "gnokey v1.5.0 against Onyx: tx decode error, non-canonical encoding of std.Tx",
+  "output": "GAS WANTED: 1000000\nGAS USED:   0\nHEIGHT:     0\nEVENTS:     []\nINFO:       suggested gas-wanted (gas used + 5%): 0\nTX HASH:    \n--= Error =--\nData: tx decode error\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:non-canonical encoding of std.Tx: first difference at byte 131 (301 bytes given, 258 canonical) (upgrade your client to gno v1.7.1+)\n--= /Error =--\n\n",
+  "command": "gnokey maketx send -to g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr -send 1ugnot -gas-fee 1000ugnot -gas-wanted 1000000 -chainid onyx-1 -remote http://127.0.0.1:36657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/onyx-old-gnokey-v150-send.txt)"
+ },
+ {
+  "id": "local-addpkg-oog-simulated",
+  "class": "out_of_gas",
+  "summary": "-gas-wanted 1,000,000 for a 3,623,589-gas deploy, caught by gnokey's simulation (nothing charged)",
+  "output": "GAS WANTED: 1000000\nGAS USED:   3623589\nHEIGHT:     0\nSTORAGE DELTA:  5063 bytes\nSTORAGE FEE:    506300ugnot\nTOTAL TX COST:  507300ugnot\nEVENTS:     [{\"bytes_delta\":5063,\"fee_delta\":{\"denom\":\"ugnot\",\"amount\":506300},\"pkg_path\":\"gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter\"}]\nINFO:       suggested gas-wanted (gas used + 5%): 3804769\nTX HASH:    \nPKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter\n--= Error =--\nData: out of gas error\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:gas used (3623589) exceeds tx's gas wanted (1000000) during operation: simulation\n--= /Error =--\n\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -pkgdir testdata/pkgs/counter -gas-fee 1000ugnot -gas-wanted 1000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-addpkg-oog-simulated.txt)"
+ },
+ {
+  "id": "local-addpkg-oog-onchain",
+  "class": "out_of_gas",
+  "summary": "the same deploy with -simulate skip: failed on chain at 1,549,179 gas (a lower bound; the real need is 3,623,589)",
+  "output": "GAS WANTED: 1000000\nGAS USED:   1549179\nHEIGHT:     26\nEVENTS:     []\nINFO:       \nTX HASH:    mX7SZsaOGLO7gzeRLfHYiMaIOgRpgIJ8jRA/GomrtAo=\nPKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter\n--= Error =--\nData: out of gas error\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:gas used (1549179) exceeds tx's gas wanted (1000000) during operation: AddPackagePreprocess; simulate with consensus maximum (3000000000) to get real transaction usage\n--= /Error =--\n\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -pkgdir testdata/pkgs/counter -gas-fee 1000ugnot -gas-wanted 1000000 -simulate skip -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-addpkg-oog-onchain.txt)"
+ },
+ {
+  "id": "local-addpkg-fee",
+  "class": "insufficient_fee",
+  "summary": "-gas-fee 1ugnot for -gas-wanted 10,000,000; the minimum is 10000ugnot at 1ugnot/1000gas",
+  "output": "--= Error =--\nData: insufficient fee error\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - check transaction failed: log:--= Error =--\nData: std.InsufficientFeeError{abciError:std.abciError{}}\nMsg Traces:\n    0  gno/tm2/pkg/std/errors.go:137 - insufficient fees; got: {Gas-Wanted: 10000000, Gas-Fee 1ugnot}, fee required: 1ugnot/1000gas as block gas price\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:93\n    1  gno/tm2/pkg/std/errors.go:137\n    2  gno/tm2/pkg/sdk/auth/ante.go:567\n    3  gno/tm2/pkg/sdk/auth/ante.go:85\n    4  gno/gno.land/pkg/gnoland/app.go:242\n    5  gno/tm2/pkg/sdk/baseapp.go:1057\n    6  gno/tm2/pkg/sdk/baseapp.go:709\n    7  gno/tm2/pkg/bft/abci/client/local_client.go:103\n    8  gno/tm2/pkg/bft/appconn/app_conn.go:115\n    9  gno/tm2/pkg/bft/mempool/clist_mempool.go:284\n   10  gno/tm2/pkg/bft/mempool/clist_mempool.go:214\n... 18 more lines elided\n--= /Error =--\n\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -pkgdir testdata/pkgs/counter -gas-fee 1ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-addpkg-fee.txt)"
+ },
+ {
+  "id": "local-addpkg-deposit",
+  "class": "storage_deposit_cap",
+  "summary": "-max-deposit 1000ugnot; the deploy stores 5063 bytes = 506300ugnot",
+  "output": "GAS WANTED: 10000000\nGAS USED:   3008903\nHEIGHT:     0\nEVENTS:     []\nINFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 3159349\nTX HASH:    \nPKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter\n--= Error =--\nData: storage deposit processing encountered one or more errors: not enough deposit to cover the storage usage: requires 506300ugnot for 5063 bytes\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:\u0026fmt.wrapError{msg:\"storage deposit processing encountered one or more errors: not enough deposit to cover the storage usage: requires 506300ugnot for 5063 bytes\", err:(*errors.joinError)(0xc01d59b710)},events:[]\n--= /Error =--\n\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -pkgdir testdata/pkgs/counter -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 1000ugnot -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-addpkg-deposit.txt)"
+ },
+ {
+  "id": "local-addpkg-chainid",
+  "class": "signature",
+  "summary": "-chainid onyx-1 sent to a node whose chain is hangover-local: signature verification failed",
+  "output": "GAS WANTED: 10000000\nGAS USED:   0\nHEIGHT:     0\nEVENTS:     []\nINFO:       suggested gas-wanted (gas used + 5%): 0\nTX HASH:    \nPKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter\n--= Error =--\nData: unauthorized error\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:--= Error =--\nData: std.UnauthorizedError{abciError:std.abciError{}}\nMsg Traces:\n    0  gno/tm2/pkg/std/errors.go:86 - signature verification failed; verify correct account, sequence, and chain-id\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:93\n    1  gno/tm2/pkg/std/errors.go:86\n    2  gno/tm2/pkg/sdk/auth/ante.go:363\n    3  gno/gno.land/pkg/gnoland/app.go:242\n    4  gno/tm2/pkg/sdk/baseapp.go:1057\n    5  gno/tm2/pkg/sdk/helpers.go:127\n    6  gno/tm2/pkg/sdk/baseapp.go:503\n    7  gno/tm2/pkg/sdk/baseapp.go:466\n    8  gno/tm2/pkg/bft/abci/client/local_client.go:193\n    9  gno/tm2/pkg/bft/appconn/app_conn.go:144\n   10  gno/tm2/pkg/bft/rpc/core/abci.go:31\n... 17 more lines elided\n--= /Error =--\n\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -pkgdir testdata/pkgs/counter -gas-fee 10000ugnot -gas-wanted 10000000 -chainid onyx-1 -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-addpkg-chainid.txt)"
+ },
+ {
+  "id": "local-addpkg-typecheck",
+  "class": "compile_error",
+  "summary": "old API: not enough arguments in call to banker.NewBanker",
+  "output": "GAS WANTED: 10000000\nGAS USED:   967209\nHEIGHT:     0\nEVENTS:     []\nINFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 1015570\nTX HASH:    \nPKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/bankerarity\n--= Error =--\nData: invalid gno package; type check failed\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--\nData: vm.TypeCheckError{abciError:vm.abciError{}}\nMsg Traces:\n    0  gno/gno.land/pkg/sdk/vm/errors.go:137 - gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/bankerarity/bankerarity.gno:6:50: not enough arguments in call to banker.NewBanker\n\thave (banker.BankerType)\n\twant (banker.BankerType, banker.realm)\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:93\n    1  gno/gno.land/pkg/sdk/vm/errors.go:137\n    2  gno/gno.land/pkg/sdk/vm/keeper.go:1214\n    3  gno/gno.land/pkg/sdk/vm/handler.go:47\n    4  gno/gno.land/pkg/sdk/vm/handler.go:30\n    5  gno/tm2/pkg/sdk/baseapp.go:833\n    6  gno/tm2/pkg/sdk/baseapp.go:1104\n    7  gno/tm2/pkg/sdk/helpers.go:127\n    8  gno/tm2/pkg/sdk/baseapp.go:503\n... 21 more lines elided,events:[]\n--= /Error =--\n\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/bankerarity -pkgdir testdata/migrations/bankerarity -gas-fee 10000ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-addpkg-typecheck.txt)"
+ },
+ {
+  "id": "local-addpkg-name-mismatch",
+  "class": "invalid_package_path",
+  "summary": "package name \"counter\" does not match the last path element \"counter1\"",
+  "output": "GAS WANTED: 10000000\nGAS USED:   631552\nHEIGHT:     0\nEVENTS:     []\nINFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 663130\nTX HASH:    \nPKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/counter1\n--= Error =--\nData: invalid package path\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--\nData: vm.InvalidPkgPathError{abciError:vm.abciError{}}\nMsg Traces:\n    0  gno/gno.land/pkg/sdk/vm/errors.go:89 - package name \"counter\" does not match path element \"counter1\"\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:93\n    1  gno/gno.land/pkg/sdk/vm/errors.go:89\n    2  gno/gno.land/pkg/sdk/vm/keeper.go:706\n    3  gno/gno.land/pkg/sdk/vm/keeper.go:884\n    4  gno/gno.land/pkg/sdk/vm/handler.go:47\n    5  gno/gno.land/pkg/sdk/vm/handler.go:30\n    6  gno/tm2/pkg/sdk/baseapp.go:833\n    7  gno/tm2/pkg/sdk/baseapp.go:1104\n    8  gno/tm2/pkg/sdk/helpers.go:127\n    9  gno/tm2/pkg/sdk/baseapp.go:503\n   10  gno/tm2/pkg/sdk/baseapp.go:466\n... 20 more lines elided,events:[]\n--= /Error =--\n\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/counter1 -pkgdir testdata/pkgs/counter -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 10000000ugnot -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-addpkg-name-mismatch.txt)"
+ },
+ {
+  "id": "local-addpkg-invalid-path",
+  "class": "invalid_package_path",
+  "summary": "package hello deployed at …/feefixed (a slip while writing this corpus)",
+  "output": "GAS WANTED: 10000000\nGAS USED:   626400\nHEIGHT:     0\nEVENTS:     []\nINFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 657720\nTX HASH:    \nPKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/feefixed\n--= Error =--\nData: invalid package path\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--\nData: vm.InvalidPkgPathError{abciError:vm.abciError{}}\nMsg Traces:\n    0  gno/gno.land/pkg/sdk/vm/errors.go:89 - package name \"hello\" does not match path element \"feefixed\"\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:93\n    1  gno/gno.land/pkg/sdk/vm/errors.go:89\n    2  gno/gno.land/pkg/sdk/vm/keeper.go:706\n    3  gno/gno.land/pkg/sdk/vm/keeper.go:884\n    4  gno/gno.land/pkg/sdk/vm/handler.go:47\n    5  gno/gno.land/pkg/sdk/vm/handler.go:30\n    6  gno/tm2/pkg/sdk/baseapp.go:833\n    7  gno/tm2/pkg/sdk/baseapp.go:1104\n    8  gno/tm2/pkg/sdk/helpers.go:127\n    9  gno/tm2/pkg/sdk/baseapp.go:503\n   10  gno/tm2/pkg/sdk/baseapp.go:466\n... 20 more lines elided,events:[]\n--= /Error =--\n\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/feefixed -pkgdir testdata/pkgs/hello -gas-fee 10000ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-addpkg-invalid-path.txt)"
+ },
+ {
+  "id": "local-addpkg-exists",
+  "class": "package_exists",
+  "summary": "second deploy to the same path: package already exists",
+  "output": "GAS WANTED: 10000000\nGAS USED:   916479\nHEIGHT:     0\nEVENTS:     []\nINFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 962303\nTX HASH:    \nPKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter\n--= Error =--\nData: package already exists\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--\nData: vm.PkgExistError{abciError:vm.abciError{}}\nMsg Traces:\n    0  gno/gno.land/pkg/sdk/vm/errors.go:81 - package already exists: gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:93\n    1  gno/gno.land/pkg/sdk/vm/errors.go:81\n    2  gno/gno.land/pkg/sdk/vm/keeper.go:902\n    3  gno/gno.land/pkg/sdk/vm/handler.go:47\n    4  gno/gno.land/pkg/sdk/vm/handler.go:30\n    5  gno/tm2/pkg/sdk/baseapp.go:833\n    6  gno/tm2/pkg/sdk/baseapp.go:1104\n    7  gno/tm2/pkg/sdk/helpers.go:127\n    8  gno/tm2/pkg/sdk/baseapp.go:503\n    9  gno/tm2/pkg/sdk/baseapp.go:466\n   10  gno/tm2/pkg/bft/abci/client/local_client.go:193\n... 19 more lines elided,events:[]\n--= /Error =--\n\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -pkgdir testdata/pkgs/counter -gas-fee 10000ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-addpkg-exists.txt)"
+ },
+ {
+  "id": "local-call-absent-pkg",
+  "class": "package_not_live",
+  "summary": "call to a path with no code: the VM reports a raw \"unexpected node … :0:0\"",
+  "output": "GAS WANTED: 10000000\nGAS USED:   741732\nHEIGHT:     0\nEVENTS:     []\nINFO:       suggested gas-wanted (gas used + 5%): 778819\nTX HASH:    \n--= Error =--\nData: internal error\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:recovered: unexpected node with location gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/counter1:0:0\nstack:\ngoroutine 127 [running]:\nruntime/debug.Stack()\n\t/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.25.9.linux-amd64/src/runtime/debug/stack.go:26 +0x5e\ngithub.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runTx.func1()\n\t/tmp/claude-0/s/938702366794/scratchpad/gno181/tm2/pkg/sdk/baseapp.go:964 +0x1b6\npanic({0x1773a60?, 0xc003c1a890?})\n\t/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.25.9.linux-amd64/src/runtime/panic.go:783 +0x132\ngithub.com/gnolang/gno/gnovm/pkg/gnolang.(*defaultStore).GetBlockNode(0x1e155c0?, {{0xc016e4c580, 0x3c}, {0x0, 0x0}, {{0x0, 0x0}, {0x0, 0x0}, 0x0}})\n\t/tmp/claude-0/s/938702366794/scratchpad/gno181/gnovm/pkg/gnolang/store.go:947 +0xf4\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.(*VMKeeper).Call(_, {{0x1dec998, 0xc019602ae0}, 0x1, {0x1de9d80, 0xc007113a10}, {0x1decb90, 0xc016e28420}, {0xc015dbecc0, 0xe}, ...}, ...)\n\t/tmp/claude-0/s/938702366794/scratchpad/gno181/gno.land/pkg/sdk/vm/keeper.go:1352 +0x1aa\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.handleMsgCall({_}, {{0x1dec998, 0xc019602ae0}, 0x1, {0x1de9d80, 0xc007113a10}, {0x1decb90, 0xc016e28420}, {0xc015dbecc0, 0xe}, ...}, ...)\n\t/tmp/claude-0/s/938702366794/scratchpad/gno181/gno.land/pkg/sdk/vm/handler.go:56 +0x85\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.Process({_}, {{0x1dec998, 0xc019602ae0}, 0x1, {0x1de9d80, 0xc007113a10}, {0x1decb90, 0xc016e28420}, {0xc015dbecc0, 0xe}, ...}, ...)\n... 48 more lines elided\n--= /Error =--\n\n",
+  "command": "gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/counter1 -func Inc -args 0 -gas-fee 10000ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-call-absent-pkg.txt)"
+ },
+ {
+  "id": "local-call-panic",
+  "class": "realm_panic",
+  "summary": "counter.Inc(0): \"counter: Inc: step must be positive, got 0\" at counter.gno:17 (simulation)",
+  "output": "GAS WANTED: 10000000\nGAS USED:   1126236\nHEIGHT:     0\nEVENTS:     []\nINFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 1182548\nTX HASH:    \n--= Error =--\nData: counter: Inc: step must be positive, got 0\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--\nData: errors.FmtError{format:\"counter: Inc: step must be positive, got 0\", args:[]interface {}(nil)}\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: counter: Inc: step must be positive, got 0\nStacktrace:\npanic: counter: Inc: step must be positive, got 0\nInc at gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter/counter.gno:17\n\n\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:88\n    1  gno/tm2/pkg/errors/errors.go:103\n    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567\n    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521\n    4  toolchain/runtime/panic.go:783\n    5  gno/gnovm/pkg/gnolang/machine.go:1891\n... 28 more lines elided,events:[]\n--= /Error =--\n\n",
+  "command": "gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -func Inc -args 0 -gas-fee 10000ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-call-panic.txt)"
+ },
+ {
+  "id": "local-call-panic-onchain",
+  "class": "realm_panic",
+  "summary": "counter.Inc(-5) on chain (-simulate skip): the same panic with a tx hash",
+  "output": "GAS WANTED: 10000000\nGAS USED:   1140551\nHEIGHT:     28\nEVENTS:     []\nINFO:       vm.version=develop\nTX HASH:    ua3Wmlg5L+fpBtV4/yuqXaGy1bk56ud65Vt1FMOUrSg=\n--= Error =--\nData: counter: Inc: step must be positive, got -5\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--\nData: errors.FmtError{format:\"counter: Inc: step must be positive, got -5\", args:[]interface {}(nil)}\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: counter: Inc: step must be positive, got -5\nStacktrace:\npanic: counter: Inc: step must be positive, got -5\nInc at gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter/counter.gno:30\n\n\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:88\n    1  gno/tm2/pkg/errors/errors.go:103\n    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567\n    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521\n    4  toolchain/runtime/panic.go:783\n    5  gno/gnovm/pkg/gnolang/machine.go:1891\n... 26 more lines elided,events:[]\n--= /Error =--\n\n",
+  "command": "gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -func Inc -args -5 -simulate skip -gas-fee 10000ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-call-panic-onchain.txt)"
+ },
+ {
+  "id": "local-whyfail-sim",
+  "class": "realm_panic",
+  "summary": "hangoverdemo.Tip(0): whyfail panic decoded exactly (realm, Tip, bad_amount)",
+  "output": "GAS WANTED: 30000000\nGAS USED:   2264182\nHEIGHT:     0\nEVENTS:     []\nINFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 2377392\nTX HASH:    \n--= Error =--\nData: gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 0\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--\nData: errors.FmtError{format:\"gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 0\", args:[]interface {}(nil)}\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 0\nStacktrace:\npanic: gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 0\nAbort at gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail/whyfail.gno:33\nAssert at gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail/whyfail.gno:44\nTip at gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo/hangoverdemo.gno:25\n\n\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:88\n    1  gno/tm2/pkg/errors/errors.go:103\n    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567\n    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521\n... 30 more lines elided,events:[]\n--= /Error =--\n\n",
+  "command": "gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo -func Tip -args 0 -gas-fee 30000ugnot -gas-wanted 30000000 -max-deposit 50000000ugnot -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-whyfail-sim.txt)"
+ },
+ {
+  "id": "local-whyfail-onchain",
+  "class": "realm_panic",
+  "summary": "hangoverdemo.Tip(500) on chain: the same whyfail code with a tx hash; casebook entry #2 matches it",
+  "output": "GAS WANTED: 30000000\nGAS USED:   2291734\nHEIGHT:     222\nEVENTS:     []\nINFO:       vm.version=develop\nTX HASH:    vbwae23rSPPAVJbkZvDcQgVeXrdUHPFE+j49jYi6D6Y=\n--= Error =--\nData: gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 500\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--\nData: errors.FmtError{format:\"gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 500\", args:[]interface {}(nil)}\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 500\nStacktrace:\npanic: gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 500\nAbort at gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail/whyfail.gno:33\nAssert at gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail/whyfail.gno:44\nTip at gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo/hangoverdemo.gno:25\n\n\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:88\n    1  gno/tm2/pkg/errors/errors.go:103\n    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567\n    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521\n... 28 more lines elided,events:[]\n--= /Error =--\n\n",
+  "command": "gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo -func Tip -args 500 -simulate skip -gas-fee 30000ugnot -gas-wanted 30000000 -max-deposit 50000000ugnot -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-whyfail-onchain.txt)"
+ },
+ {
+  "id": "local-send-funds",
+  "class": "insufficient_funds",
+  "summary": "-gas-fee 99999999999999ugnot: more than the balance; the minimum for 1M gas is 1000ugnot",
+  "output": "GAS WANTED: 1000000\nGAS USED:   0\nHEIGHT:     0\nEVENTS:     []\nINFO:       suggested gas-wanted (gas used + 5%): 0\nTX HASH:    \n--= Error =--\nData: insufficient funds error\nMsg Traces:\n    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:--= Error =--\nData: std.InsufficientFundsError{abciError:std.abciError{}}\nMsg Traces:\n    0  gno/tm2/pkg/std/errors.go:90 - insufficient funds to pay for fees; 9999999461700ugnot \u003c 99999999999999ugnot\nStack Trace:\n    0  gno/tm2/pkg/errors/errors.go:93\n    1  gno/tm2/pkg/std/errors.go:90\n    2  gno/tm2/pkg/sdk/auth/ante.go:527\n    3  gno/tm2/pkg/sdk/auth/ante.go:213\n    4  gno/gno.land/pkg/gnoland/app.go:242\n    5  gno/tm2/pkg/sdk/baseapp.go:1057\n    6  gno/tm2/pkg/sdk/helpers.go:127\n    7  gno/tm2/pkg/sdk/baseapp.go:503\n    8  gno/tm2/pkg/sdk/baseapp.go:466\n    9  gno/tm2/pkg/bft/abci/client/local_client.go:193\n   10  gno/tm2/pkg/bft/appconn/app_conn.go:144\n... 18 more lines elided\n--= /Error =--\n\n",
+  "command": "gnokey maketx send -to g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr -send 1ugnot -gas-fee 99999999999999ugnot -gas-wanted 1000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-send-funds.txt)"
+ },
+ {
+  "id": "local-addpkg-ok",
+  "class": "success",
+  "summary": "control: a deploy that worked (Hangover must not invent a failure)",
+  "output": "\nOK!\nGAS WANTED: 10000000\nGAS USED:   3623739\nHEIGHT:     27\nSTORAGE DELTA:  5063 bytes\nSTORAGE FEE:    506300ugnot\nTOTAL TX COST:  516300ugnot\nEVENTS:     [{\"bytes_delta\":5063,\"fee_delta\":{\"denom\":\"ugnot\",\"amount\":506300},\"pkg_path\":\"gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter\"}]\nINFO:       \nTX HASH:    r2dDEXnvO4F63WhBgKIF4oYK49WYENP9KTdLvUZrjDQ=\nPKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter\n",
+  "command": "gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -pkgdir testdata/pkgs/counter -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 10000000ugnot -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test",
+  "source": "captured gnokey output (corpus/captures/local-addpkg-ok.txt)"
+ }
+]
