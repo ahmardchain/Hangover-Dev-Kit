@@ -1,6 +1,10 @@
 name: release
 # Attaches prebuilt hangover binaries to the GitHub Release for each v* tag.
-# Asset names follow `uname -s`_`uname -m`, so one curl line picks the right one.
+# Targets: linux/amd64, linux/arm64, darwin/amd64, darwin/arm64,
+# windows/amd64, and windows/arm64. Unix asset names are
+# hangover_`uname -s`_`uname -m`.tar.gz (Linux aarch64, Darwin arm64).
+# dist/checksums.txt is sha256. v0.1.0, v0.1.1 and v0.2.0 already exist;
+# the next release is a new tag on main, not a retag of those.
 on:
   push:
     tags: ["v*"]
