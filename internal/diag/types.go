@@ -39,7 +39,7 @@ const (
 )
 
 // Classes lists every class with a one-line title and the fix Hangover
-// gives, for `hangover classes`, the README table and the playground's
+// gives, for `hangover classes`, docs/FAILURE-CLASSES.md and the playground's
 // class reference (scripts/classpage). Fix is markdown.
 var Classes = []struct {
 	Class Class
