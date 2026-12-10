@@ -1,0 +1,29 @@
+# captured: 2026-12-10T03:20:58Z
+# gnokey: v1.8.1-rc.1
+# exit: 1
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: gnokey maketx send -to g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr -send 1ugnot -gas-fee 1000ugnot -gas-wanted 100000 -simulate skip -chainid test5 -remote http://127.0.0.1:36657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+--= Error =--
+Data: out of gas error
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - check transaction failed: log:--= Error =--
+Data: std.OutOfGasError{abciError:std.abciError{}}
+Msg Traces:
+    0  /gnoroot/tm2/pkg/std/errors.go:122 - gas used (313500) exceeds tx's gas wanted (100000) during operation: DepthSet; simulate with consensus maximum (3000000000) to get real transaction usage
+Stack Trace:
+    0  /gnoroot/tm2/pkg/errors/errors.go:93
+    1  /gnoroot/tm2/pkg/std/errors.go:122
+    2  /gnoroot/tm2/pkg/sdk/auth/ante.go:107
+    3  /usr/local/go/src/runtime/panic.go:783
+    4  /gnoroot/tm2/pkg/store/types/gas.go:227
+    5  /gnoroot/tm2/pkg/store/types/gas.go:83
+    6  /gnoroot/tm2/pkg/store/cache/store.go:192
+    7  /gnoroot/tm2/pkg/sdk/auth/keeper.go:107
+    8  /gnoroot/tm2/pkg/sdk/bank/keeper.go:256
+    9  /gnoroot/tm2/pkg/sdk/bank/keeper.go:404
+   10  /gnoroot/tm2/pkg/sdk/bank/keeper.go:316
+... 23 more lines elided
+--= /Error =--
+

@@ -1,0 +1,35 @@
+# captured: 2026-12-10T03:20:36Z
+# gnokey: v1.8.1-rc.1
+# exit: 0
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: /tmp/claude-0/s/938702366794/scratchpad/bin/hangover fix --send -- /tmp/claude-0/s/938702366794/scratchpad/bin/gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook -pkgdir onchain/r/casebook -gas-fee 1000ugnot -gas-wanted 1000000 -chainid onyx-1 -remote http://127.0.0.1:36657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+simulating with gnokey -simulate only (nothing is broadcast)…
+measured: 17782723 gas · gas price 1ugnot/1000gas
+
+/tmp/claude-0/s/938702366794/scratchpad/bin/gnokey maketx addpkg \
+  -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook \
+  -pkgdir onchain/r/casebook \
+  -gas-fee 21340ugnot \
+  -gas-wanted 21340000 \
+  -chainid onyx-1 \
+  -remote http://127.0.0.1:36657 \
+  -home /root/.hangover-gnokey \
+  -insecure-password-stdin \
+  hangover-test
+
+# gas-wanted = 17782723 simulated × 1.20, rounded up to 10,000
+# gas-fee = ceil(gas-wanted × 1ugnot/1000gas), price from auth/gasprice at http://127.0.0.1:36657
+# the simulation reported no storage deposit: under the inert policy (Onyx) the deposit is charged when the package is enabled, capped by -max-deposit, or the chain default (vm:p:default_deposit) if you pass none
+
+---- gnokey ----
+Enter password.
+
+OK!
+GAS WANTED: 21340000
+GAS USED:   17782723
+HEIGHT:     1748566
+EVENTS:     []
+INFO:       
+TX HASH:    gQp9tO1nUXZifmcOzNaWZkzOSsg+1vjHxxIqNdL2U84=
+PKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook

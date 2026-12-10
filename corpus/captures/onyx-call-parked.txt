@@ -1,0 +1,35 @@
+# captured: 2026-12-10T03:20:50Z
+# gnokey: v1.8.1-rc.1
+# exit: 1
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo -func Claim -gas-fee 5000ugnot -gas-wanted 5000000 -simulate skip -chainid onyx-1 -remote http://127.0.0.1:36657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+GAS WANTED: 5000000
+GAS USED:   741800
+HEIGHT:     1748569
+EVENTS:     []
+INFO:       
+TX HASH:    uc4gvip1OWMARREEKDEKNIhmpgGD9Gm8QaC9tKINm0U=
+--= Error =--
+Data: internal error
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:recovered: unexpected node with location gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo:0:0
+stack:
+goroutine 18132 [running]:
+runtime/debug.Stack()
+	/usr/local/go/src/runtime/debug/stack.go:26 +0x5e
+github.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runTx.func1()
+	/gnoroot/tm2/pkg/sdk/baseapp.go:964 +0x1b6
+panic({0x1685f00?, 0xc05101e690?})
+	/usr/local/go/src/runtime/panic.go:783 +0x132
+github.com/gnolang/gno/gnovm/pkg/gnolang.(*defaultStore).GetBlockNode(0x1d28ee0?, {{0xc2a45d8dc0, 0x40}, {0x0, 0x0}, {{0x0, 0x0}, {0x0, 0x0}, 0x0}})
+	/gnoroot/gnovm/pkg/gnolang/store.go:947 +0xf4
+github.com/gnolang/gno/gno.land/pkg/sdk/vm.(*VMKeeper).Call(_, {{0x1d00378, 0xc2a468b740}, 0x2, {0x1cfd760, 0xc0fd246130}, {0x1d00570, 0xc2a349f1e0}, {0xc2a2ac4a40, 0x6}, ...}, ...)
+	/gnoroot/gno.land/pkg/sdk/vm/keeper.go:1352 +0x1aa
+github.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.handleMsgCall({_}, {{0x1d00378, 0xc2a468b740}, 0x2, {0x1cfd760, 0xc0fd246130}, {0x1d00570, 0xc2a349f1e0}, {0xc2a2ac4a40, 0x6}, ...}, ...)
+	/gnoroot/gno.land/pkg/sdk/vm/handler.go:56 +0x85
+github.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.Process({_}, {{0x1d00378, 0xc2a468b740}, 0x2, {0x1cfd760, 0xc0fd246130}, {0x1d00570, 0xc2a349f1e0}, {0xc2a2ac4a40, 0x6}, ...}, ...)
+... 34 more lines elided
+--= /Error =--
+

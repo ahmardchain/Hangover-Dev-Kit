@@ -4,7 +4,7 @@
 
 [![ci](https://github.com/ahmardchain/hangover/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmardchain/hangover/actions/workflows/ci.yml)
 ![network](https://img.shields.io/badge/network-onyx--1%20(gno%20v1.8.1--rc.1)-2e6f8e)
-![corpus](https://img.shields.io/badge/corpus-37%20real%20failures-e3120b)
+![corpus](https://img.shields.io/badge/corpus-45%20real%20failures-e3120b)
 
 Hangover is a failure doctor for [Gno.land](https://gno.land). Give it a failed Onyx transaction hash, the error gnokey printed, or the gnokey command you are about to run. It tells you the cause class, explains it in plain English, marks each claim **✔ verified** (checked against the live chain, with the query shown) or **~ inferred** (from the error text alone), and prints the corrected gnokey command with right-sized `-gas-wanted`, `-gas-fee` and `-max-deposit`.
 
@@ -158,7 +158,7 @@ flowchart LR
 
 ## Proof corpus
 
-37 real failures, each tested in CI against the expected class and fix. Onyx transactions are snapshotted verbatim from the indexer in [`corpus/onyx/`](corpus/onyx/) (and re-checked live weekly); gnokey runs are captured verbatim, with the command and binary in each file's header, in [`corpus/captures/`](corpus/captures/). "Proof the fix works" is a later successful Onyx tx by the same account doing what Hangover suggests (checked by hand: same caller, same target), or a captured run of the fixed command. Full data: [`corpus/cases.yaml`](corpus/cases.yaml).
+45 real failures, 39 with proof the fix works, each tested in CI against the expected class and fix. Onyx transactions are snapshotted verbatim from the indexer in [`corpus/onyx/`](corpus/onyx/) (and re-checked live weekly); gnokey runs are captured verbatim, with the command and binary in each file's header, in [`corpus/captures/`](corpus/captures/). "Proof the fix works" is a later successful Onyx tx by the same account doing what Hangover suggests (checked by hand: same caller, same target), or a captured run of the fixed command. Full data: [`corpus/cases.yaml`](corpus/cases.yaml).
 
 | # | Input | Class | What happened | Proof the fix works |
 |---|---|---|---|---|
@@ -182,7 +182,7 @@ flowchart LR
 | 18 | Onyx tx `9GmCa/b3FQ…` | `bad_call` | MsgCall to brinewar/v7.FindCove: name FindCove not declared (no such function in that version) | n/a |
 | 19 | Onyx tx `ot0/gOUOB+…` | `bad_call` | proofly3.Deposit with an empty last -args: error parsing int64 "" | n/a |
 | 20 | Onyx tx `aD4qG0+HvO…` | `invalid_package_path` | addpkg of warmpocket without a gnomod.toml in the package | n/a |
-| 21 | [capture](corpus/captures/onyx-addpkg-unfunded.txt) | `insufficient_funds` | first deploy from a fresh key on Onyx: the account does not exist yet (never funded) | blocked: needs the faucet (reCAPTCHA) |
+| 21 | [capture](corpus/captures/onyx-addpkg-unfunded.txt) | `insufficient_funds` | first deploy from a fresh key on Onyx: the account does not exist yet (never funded) | corpus/captures/fixed-onyx-deploy-whyfail.txt (same key after funding at faucet.gno.land: OK at height 1748562) |
 | 22 | [capture](corpus/captures/onyx-old-gnokey-v150-send.txt) | `tx_decode` | gnokey v1.5.0 against Onyx: tx decode error, non-canonical encoding of std.Tx | every other capture here uses that build |
 | 23 | [capture](corpus/captures/local-addpkg-oog-simulated.txt) | `out_of_gas` | -gas-wanted 1,000,000 for a 3,623,589-gas deploy, caught by gnokey's simulation (nothing charged) | corpus/captures/fixed-addpkg-oog.txt (hangover fix --send: OK, height 306) |
 | 24 | [capture](corpus/captures/local-addpkg-oog-onchain.txt) | `out_of_gas` | the same deploy with -simulate skip: failed on chain at 1,549,179 gas (a lower bound; the real need is 3,623,589) | corpus/captures/fixed-addpkg-oog.txt |
@@ -199,8 +199,16 @@ flowchart LR
 | 35 | [capture](corpus/captures/local-whyfail-sim.txt) | `realm_panic` | hangoverdemo.Tip(0): whyfail panic decoded exactly (realm, Tip, bad_amount) | corpus/captures/fixed-whyfail.txt (OK) |
 | 36 | [capture](corpus/captures/local-whyfail-onchain.txt) | `realm_panic` | hangoverdemo.Tip(500) on chain: the same whyfail code with a tx hash; casebook entry #2 matches it | corpus/captures/fixed-whyfail.txt |
 | 37 | [capture](corpus/captures/local-send-funds.txt) | `insufficient_funds` | -gas-fee 99999999999999ugnot: more than the balance; the minimum for 1M gas is 1000ugnot | corpus/captures/fixed-send-funds.txt (OK) |
+| 38 | Onyx tx `uc4gvip1OW…` | `package_not_live` | hangoverdemo.Claim right after Hangover's own addpkg: the chain says only "internal error"; the package is parked until an approver enables it | corpus/captures/fixed-onyx-call-claim.txt (the same Claim after the approver enabled the package at height 1748576: OK, tx 3+iCbmSxyCTviDJzFFNmAU2Ajv5fcmBGoq4fS7fSrnQ=) |
+| 39 | [capture](corpus/captures/onyx-call-parked-sim.txt) | `package_not_live` | the same call caught by gnokey's simulation, before anything is broadcast | corpus/captures/fixed-onyx-call-claim.txt (OK at height 1748592) |
+| 40 | [capture](corpus/captures/onyx-addpkg-fee.txt) | `insufficient_fee` | -gas-fee 1ugnot for -gas-wanted 10,000,000 on Onyx; the minimum is 10000ugnot at 1ugnot/1000gas | corpus/captures/fixed-onyx-deploy-hangoverdemo.txt (same package, fee sized by hangover fix, OK at height 1748567) |
+| 41 | [capture](corpus/captures/onyx-chainid.txt) | `signature` | a send signed for -chainid test5 and sent to Onyx: signature verification failed | corpus/captures/fixed-onyx-send.txt (same send with -chainid onyx-1, OK at height 1748576) |
+| 42 | [capture](corpus/captures/onyx-send-ante-oog.txt) | `out_of_gas` | a 1ugnot send with -gas-wanted 100,000 ran out in the ante handler (313,500 used): signature checks and account writes cost gas before the send itself | corpus/captures/fixed-onyx-send.txt (OK at height 1748576) |
+| 43 | [capture](corpus/captures/onyx-run-restricted.txt) | `run_restricted` | maketx run on Onyx: only the addresses in the vm run_submitters param may send MsgRun | none: MsgRun stays closed to this key by design |
+| 44 | Onyx tx `eT1cqzqcbV…` | `realm_panic` | hangoverdemo.Tip(500) on Onyx: a whyfail panic decoded exactly (code bad_amount, hangoverdemo.gno:25); casebook entry #1 on Onyx explains it | corpus/captures/fixed-onyx-whyfail.txt (Tip 5: OK at height 1748594, tx hkCo8S8IpX3DvZrZqNE8tV46W3YNRXOW8AtnpJBajII=) |
+| 45 | [capture](corpus/captures/onyx-whyfail-sim.txt) | `realm_panic` | hangoverdemo.Tip(0) caught by gnokey's simulation on Onyx: the same structured code, nothing broadcast | corpus/captures/fixed-onyx-whyfail.txt (OK at height 1748594) |
 
-Captures marked `local-` were made on a local `gnoland` built from the same release (v1.8.1-rc.1), because the test wallet has no Onyx funds yet; the error strings come from the same code paths ([docs/VERIFIED.md §8](docs/VERIFIED.md#8-local-node-used-for-reproductions)).
+Captures marked `onyx-` (and `fixed-onyx-`) were made on Onyx with Hangover's faucet-funded test key. Captures marked `local-` were made earlier, before that key was funded, on a local `gnoland` built from the same release (v1.8.1-rc.1); the error strings come from the same code paths ([docs/VERIFIED.md §8](docs/VERIFIED.md#8-local-node-used-for-reproductions)), and each class they cover now also has an Onyx case.
 
 ## On-chain components
 
@@ -210,7 +218,15 @@ Captures marked `local-` were made on a local `gnoland` built from the same rele
 | [`onchain/r/casebook`](onchain/r/casebook) | Community explanations keyed by failure signature: `Add`, `Vote` (no self-votes, one per address), `Edit` (author only), `Lookup` (most votes wins), `Render`. Hangover consults it for panics and unknowns, labelled community-written. | 7 `gno test`, including edit-by-non-author rejection |
 | [`onchain/r/hangoverdemo`](onchain/r/hangoverdemo) | A tip jar that fails with `whyfail`, for the end-to-end demo. | 1 `gno test` |
 
-**Deployment status:** all three were deployed and exercised end to end on a local v1.8.1-rc.1 node ([`scripts/local-e2e.sh`](scripts/local-e2e.sh): whyfail decode, casebook add and lookup). They are **not yet on Onyx**: the test key `g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr` needs faucet GNOT, and Onyx deploys go through package approval. Their Onyx paths will be `gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail` and `gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook`.
+**Live on Onyx.** All three were deployed with `hangover fix --send` (each deploy command started at `-gas-wanted 1000000`, which would have run out; the captures show the measured gas and the sized command) and enabled by Onyx package approvers a few minutes later:
+
+| Package | gnoweb | addpkg tx (height) | enabled at height |
+|---|---|---|---|
+| `p/g1ktg9s3…/whyfail` | [https://onyx.testnets.gno.land/p/…/whyfail](https://onyx.testnets.gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail) | `1I6iyo+DFT…` (1,748,562), [capture](corpus/captures/fixed-onyx-deploy-whyfail.txt) | 1,748,570 to 1,748,576 (`enable_package` txs `r6WcgPGBz4…`, `5izkR7fmel…`, `QOUWtVXb64…`) |
+| `r/g1ktg9s3…/casebook` | [https://onyx.testnets.gno.land/r/…/casebook](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook) | `gQp9tO1nUX…` (1,748,566), [capture](corpus/captures/fixed-onyx-deploy-casebook.txt) | same |
+| `r/g1ktg9s3…/hangoverdemo` | [https://onyx.testnets.gno.land/r/…/hangoverdemo](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo) | `WPTeRLg6Qi…` (1,748,567), [capture](corpus/captures/fixed-onyx-deploy-hangoverdemo.txt) | same |
+
+`hangover pkg gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook` shows the live status with its query. The end-to-end flow then ran on Onyx: a call made before approval failed with a raw `internal error` (corpus case `onyx-call-own-parked`), `Tip(500)` failed with a structured whyfail panic (tx `eT1cqzqcbV…`), casebook entry #1 was added for its signature (tx `K60Z3M388o…`), and `hangover tx eT1cqzqcbVYnNATNicEDiKvwaC/zzmx96PEneQuar9M=` now shows the decoded code, the source line and the casebook entry. The same flow also runs on a local node ([`scripts/local-e2e.sh`](scripts/local-e2e.sh)).
 
 ## How this differs
 
@@ -262,7 +278,7 @@ Inputs: `tx`, `output-file`, `command`, `fail-on-diagnosis` (default true). Outp
 ## Known limits
 
 - **Onyx first.** Network constants (indexer, gnoweb, release) are for onyx-1. With `-remote` pointing elsewhere, chain checks go to that node, but tx lookup by hash needs an indexer.
-- **No funded Onyx wallet yet.** The fee, signature, chain-id and MsgRun cases were reproduced on a local node, not on Onyx; `run_restricted` has a source reference but no capture.
+- **One test key.** Every `onyx-` capture comes from one faucet-funded key, so the corpus shows what that key could trigger; failures that need an approver's or a run submitter's key (`not_pkg_approver`, `stale_approval`) come from other people's real Onyx transactions.
 - **The browser can't run `fix`.** Simulation needs your gnokey and key; the playground explains, the CLI sizes.
 - **On-chain out-of-gas numbers are lower bounds.** Hangover never sizes from them; it tells you to run `hangover fix`.
 - **Realm panics are explained, not understood.** Hangover shows the exact source line and stack; what the realm's check means is up to the realm (or `whyfail`, or the casebook).
@@ -276,14 +292,14 @@ Each item answers a limit above or a request we saw from builders. Nothing here 
 
 - **Mainnet and new gno releases.** Network settings are onyx-1 only today. Add a profile per network, plus a CI job that reruns every corpus case against each new gno release tag and flags any error string that changed. The corpus tests and the source lines in `docs/VERIFIED.md` already exist, so the job reruns tests we already have.
 - **Right-sized deploys in CI.** The GitHub Action only explains failures today. Add a mode that runs `hangover fix` (simulate, then size gas, fee and deposit) before `addpkg`, so a deploy step gets its flags right the first time instead of failing and retrying.
-- **A community casebook on Onyx.** The CLI already looks up casebook entries on chain, so new entries reach users without a Hangover release. What is missing is the Onyx deploy (faucet GNOT and package approval, see above). After that, builders can submit failure signatures and vote on explanations.
+- **Grow the casebook with builders.** The casebook is live on Onyx and the CLI reads it on every panic or unknown error, so a new entry reaches users without a Hangover release. It has one entry today (ours). Next: seed it with the realm panics from the 945 failed Onyx txs, and print the `Add` command (already done for unmatched panics) in the playground too.
 - **Explanations where failed txs are shown.** The engine already runs in the browser (WebAssembly) and outputs `--json`. Offer it to the gnoweb and Adena maintainers so a failed tx can show its cause next to it. This needs their agreement.
 - **`whyfail` as a convention.** Propose structured realm panics (`whyfail|code|detail`) to gno.land so tools can decode realm errors exactly, not by matching text.
 - **Honest usage numbers.** Publish corpus size and casebook entries, counted by CI from the repo and the chain. `go install` has no download counter, so we will not quote install numbers we cannot measure.
 
 ## Tests and verification
 
-- `go test ./...`: parsers, sizing math, whyfail spoof rejection, signatures, MCP protocol, CLI exit codes, and the corpus (37 failures + 1 success control, offline).
+- `go test ./...`: parsers, sizing math, whyfail spoof rejection, signatures, MCP protocol, CLI exit codes, and the corpus (45 failures + 2 success controls, offline).
 - `HANGOVER_ONLINE=1 go test ./internal/corpus -run Online`: re-diagnoses every Onyx case live.
 - `scripts/gno-test.sh`: `gno lint` and `gno test` for the on-chain packages against gno v1.8.1-rc.1.
 - CI runs all of the above ([workflow](.github/workflows/ci.yml)); the live check runs weekly.

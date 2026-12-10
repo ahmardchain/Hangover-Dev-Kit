@@ -1,0 +1,20 @@
+# captured: 2026-12-10T03:22:18Z
+# gnokey: v1.8.1-rc.1
+# exit: 0
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo -func Claim -gas-fee 10000ugnot -gas-wanted 10000000 -max-deposit 10000000ugnot -chainid onyx-1 -remote http://127.0.0.1:36657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+
+
+
+OK!
+GAS WANTED: 10000000
+GAS USED:   2108126
+HEIGHT:     1748592
+STORAGE DELTA:  74 bytes
+STORAGE FEE:    7400ugnot
+TOTAL TX COST:  17400ugnot
+EVENTS:     [{"bytes_delta":74,"fee_delta":{"denom":"ugnot","amount":7400},"pkg_path":"gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo"}]
+INFO:       
+TX HASH:    3+iCbmSxyCTviDJzFFNmAU2Ajv5fcmBGoq4fS7fSrnQ=

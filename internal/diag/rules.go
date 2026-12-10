@@ -117,8 +117,10 @@ func ruleSignature(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
 			causes = append(causes, fmt.Sprintf("if you sign offline, pass -account-number %d -account-sequence %d", acc.AccountNumber, acc.Sequence))
 		}
 	}
+	if len(causes) == 0 {
+		causes = append(causes, "chain-id: -chainid must match the node in -remote (onyx-1 for Onyx)")
+	}
 	causes = append(causes,
-		"chain-id: -chainid must match the node in -remote (onyx-1 for Onyx)",
 		"stale sequence: another tx from the same key landed between reading the sequence and broadcasting (common in scripts that send in parallel, or after a gnodev reload); re-run so gnokey reads the sequence again",
 		"wrong key: the key name or -home points at a different key than the account you expect")
 	d.Fix = "Check, in this order:\n  - " + strings.Join(dedupe(causes), "\n  - ")

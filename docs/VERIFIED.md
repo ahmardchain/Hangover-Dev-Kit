@@ -76,10 +76,10 @@ Each rule in `internal/diag/rules.go` matches text the chain or gnokey really pr
 | bad_call (no such function) | `name %s not declared` | `gnovm/pkg/gnolang/nodes.go:1856` | Onyx `9GmC…` |
 | compile_error | type-check errors (`<file>:<line>:<col>: <msg>`) | — | `local-addpkg-typecheck` |
 | realm_panic | `panic: <msg>` + frames `<Func> at <pkg>/<file>:<line>` in the VM's stack | — | `local-call-panic`, `local-call-panic-onchain`, Onyx `ig78…` |
-| signature | `signature verification failed; verify correct account, sequence, and chain-id` | `ante.go:302`, `ante.go:363` | `local-addpkg-chainid` (Hangover reads the node's real chain id from `/status`) |
+| signature | `signature verification failed; verify correct account, sequence, and chain-id` | `ante.go:302`, `ante.go:363` | `onyx-chainid`, `local-addpkg-chainid` (Hangover reads the node's real chain id from `/status`) |
 | tx_decode | `non-canonical encoding of %v: …` plus the hint ` (upgrade your client to gno v1.7.1+)` | `tm2/pkg/amino/amino.go:1224`, `tm2/pkg/sdk/baseapp.go:761` | `onyx-old-gnokey-v150-send` (gnokey v1.5.0 against Onyx) |
 | package_not_live | `unexpected node with location <pkg>:0:0`: the raw panic when a call targets a path with no live code (absent **or** inert) | `gnovm/pkg/gnolang/store.go:947` | `local-call-absent-pkg`, Onyx `nITM…` (inert), `dghH…` (deploy-and-call) |
-| run_restricted | `%s is not authorized to send MsgRun; see the vm run_submitters param` | `gno.land/pkg/gnoland/app.go:1595` with format at `app.go:1635` | **no capture yet** (needs a funded Onyx key) |
+| run_restricted | `%s is not authorized to send MsgRun; see the vm run_submitters param` | `gno.land/pkg/gnoland/app.go:1595` with format at `app.go:1635` | `onyx-run-restricted` (Onyx, stack shows `app.go:1634`/`1594`) |
 | unspendable_send | `… a package submitted under the "inert" policy cannot carry a payment, because init() runs in a later message …` | `keeper.go:1028` | Onyx `VG8k…` |
 | not_pkg_approver | `address %s is not a pkg approver` | `gno.land/pkg/sdk/vm/keeper_inert.go:78` | Onyx `ADBq…` |
 | stale_approval | `the parked package at %s is not the submission that was approved (approved the one from height %d, parked one is from height %d); it was re-submitted after review` (and the source-hash variant) | `keeper_inert.go:131-148` | Onyx `fdjG…` |
@@ -149,8 +149,32 @@ Scripts: `scripts/local-repro.sh` (failures), `scripts/local-e2e.sh` (whyfail + 
 
 ## 9. Not verified / open
 
-- `run_restricted` has a source reference but no capture: it needs a funded Onyx key.
 - The gpao approver's own source is not public, so Hangover does not claim why a package stays
   inert beyond what `qpkgmeta_json` says plus static checks (removed imports, `gno lint`).
-- Onyx captures that need a funded wallet (fee, signature, MsgRun) are reproduced on the local
-  node instead; the error strings are the same code paths (sections 4 and 6).
+- Who the approvers are and what they check: our three packages were enabled 3 to 14 blocks after
+  submission (section 10), but approval is not guaranteed and its timing is not a chain rule.
+
+## 10. Onyx runs with the funded test key (2026-12-10)
+
+Key `g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr` (account 7583), funded with 100000000ugnot at
+faucet.gno.land by the project owner. Every capture below is in `corpus/captures/`, unedited.
+
+| What | Result | Tx / height |
+|---|---|---|
+| `hangover fix --send` addpkg whyfail (asked for 1M gas) | measured 8,445,431, sent 10,140,000 / 10140ugnot, OK | `1I6iyo+DFT0HVEQ31xVK6I5cIissou0lm/9GAv8PnF8=` / 1748562 |
+| same for casebook | measured 17,782,723, OK | `gQp9tO1nUXZifmcOzNaWZkzOSsg+1vjHxxIqNdL2U84=` / 1748566 |
+| same for hangoverdemo | measured 5,304,311, OK | `WPTeRLg6QiiHVl5pKwNU7eTWtW3tuBGOUyTSSaUVWyo=` / 1748567 |
+| call hangoverdemo.Claim while parked | `internal error` / `unexpected node with location …hangoverdemo:0:0` | `uc4gvip1OWMARREEKDEKNIhmpgGD9Gm8QaC9tKINm0U=` / 1748569 |
+| package approvers enable the three packages | `enable_package` txs (indexer typeUrl) | `r6WcgPGBz4giKhB4RczJCcTOtEFCipF7CcoYFNk2gtI=` / 1748570, `5izkR7fmel/Z+I+DECBB1R7escSS16BG2LYnf8qnaaE=` / 1748575, `QOUWtVXb643BuvIylkc7CQc7meyw0H32avpVC5yuZAU=` / 1748576 |
+| `vm/qpkgmeta_json` afterwards | `"status":"live"` for all three, `max_deposit` 100000000ugnot (the default deposit param) | `gnokey query vm/qpkgmeta_json -data gno.land/r/<addr>/casebook -remote https://rpc.onyx.testnets.gno.land:443` |
+| Claim after enable | OK | `3+iCbmSxyCTviDJzFFNmAU2Ajv5fcmBGoq4fS7fSrnQ=` / 1748592 |
+| Tip(500) | whyfail panic `…hangoverdemo: Tip: bad_amount: n must be 1..100, got 500` | `eT1cqzqcbVYnNATNicEDiKvwaC/zzmx96PEneQuar9M=` / 1748593 |
+| Tip(5) | OK | `hkCo8S8IpX3DvZrZqNE8tV46W3YNRXOW8AtnpJBajII=` / 1748594 |
+| casebook.Add for `whyfail\|gno.land/r/<addr>/hangoverdemo\|Tip\|bad_amount` | OK, entry #1 | `K60Z3M388oIh2UtxoQ8ATaP0GkqoFXGf6X4zQtujyJA=` / 1748595 |
+| -gas-fee 1ugnot for 10M gas | `insufficient fees; got: {Gas-Wanted: 10000000, Gas-Fee 1ugnot}, fee required: 1ugnot/1000gas` (CheckTx, nothing charged) | capture only |
+| send signed for -chainid test5 | `signature verification failed; verify correct account, sequence, and chain-id` | capture only |
+| send with -gas-wanted 100000 | out of gas in the ante handler: `gas used (313500) exceeds tx's gas wanted (100000) during operation: DepthSet` | capture only |
+| maketx run | `… is not authorized to send MsgRun; see the vm run_submitters param` (simulation, GAS USED 0) | capture only |
+| corrected send (-chainid onyx-1, 1M gas) | OK | `hDPq2s8rHYwzhFa6oVf6GxNSa2U8CBOPPbCU8jLKnQY=` / 1748576 |
+
+Balance after all of the above: 96498250ugnot (fees plus the storage deposits charged at enable).

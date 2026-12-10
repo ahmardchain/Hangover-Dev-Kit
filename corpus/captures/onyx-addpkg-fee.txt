@@ -1,0 +1,29 @@
+# captured: 2026-12-10T03:20:50Z
+# gnokey: v1.8.1-rc.1
+# exit: 1
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo -pkgdir onchain/r/hangoverdemo -gas-fee 1ugnot -gas-wanted 10000000 -chainid onyx-1 -remote http://127.0.0.1:36657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+--= Error =--
+Data: insufficient fee error
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - check transaction failed: log:--= Error =--
+Data: std.InsufficientFeeError{abciError:std.abciError{}}
+Msg Traces:
+    0  /gnoroot/tm2/pkg/std/errors.go:137 - insufficient fees; got: {Gas-Wanted: 10000000, Gas-Fee 1ugnot}, fee required: 1ugnot/1000gas as block gas price
+Stack Trace:
+    0  /gnoroot/tm2/pkg/errors/errors.go:93
+    1  /gnoroot/tm2/pkg/std/errors.go:137
+    2  /gnoroot/tm2/pkg/sdk/auth/ante.go:567
+    3  /gnoroot/tm2/pkg/sdk/auth/ante.go:85
+    4  /gnoroot/gno.land/pkg/gnoland/app.go:242
+    5  /gnoroot/tm2/pkg/sdk/baseapp.go:1057
+    6  /gnoroot/tm2/pkg/sdk/baseapp.go:709
+    7  /gnoroot/tm2/pkg/bft/abci/client/local_client.go:103
+    8  /gnoroot/tm2/pkg/bft/appconn/app_conn.go:115
+    9  /gnoroot/tm2/pkg/bft/mempool/clist_mempool.go:284
+   10  /gnoroot/tm2/pkg/bft/mempool/clist_mempool.go:214
+... 18 more lines elided
+--= /Error =--
+

@@ -1,0 +1,35 @@
+# captured: 2026-12-10T03:20:58Z
+# gnokey: v1.8.1-rc.1
+# exit: 1
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: gnokey maketx run -gas-fee 5000ugnot -gas-wanted 5000000 -chainid onyx-1 -remote http://127.0.0.1:36657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test testdata/run/hello.gno
+# ---- output ----
+Enter password.
+GAS WANTED: 5000000
+GAS USED:   0
+HEIGHT:     0
+EVENTS:     []
+INFO:       suggested gas-wanted (gas used + 5%): 0
+TX HASH:    
+--= Error =--
+Data: unauthorized error
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:--= Error =--
+Data: std.UnauthorizedError{abciError:std.abciError{}}
+Msg Traces:
+    0  /gnoroot/tm2/pkg/std/errors.go:86 - g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr is not authorized to send MsgRun; see the vm run_submitters param
+Stack Trace:
+    0  /gnoroot/tm2/pkg/errors/errors.go:93
+    1  /gnoroot/tm2/pkg/std/errors.go:86
+    2  /gnoroot/gno.land/pkg/gnoland/app.go:1634
+    3  /gnoroot/gno.land/pkg/gnoland/app.go:1594
+    4  /gnoroot/gno.land/pkg/gnoland/app.go:1560
+    5  /gnoroot/gno.land/pkg/gnoland/app.go:1548
+    6  /gnoroot/gno.land/pkg/gnoland/app.go:257
+    7  /gnoroot/tm2/pkg/sdk/baseapp.go:1057
+    8  /gnoroot/tm2/pkg/sdk/helpers.go:127
+    9  /gnoroot/tm2/pkg/sdk/baseapp.go:503
+   10  /gnoroot/tm2/pkg/sdk/baseapp.go:466
+... 20 more lines elided
+--= /Error =--
+

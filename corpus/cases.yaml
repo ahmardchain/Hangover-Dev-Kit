@@ -168,7 +168,7 @@
   contains: ["faucet.gno.land"]
   summary: "first deploy from a fresh key on Onyx: the account does not exist yet (never funded)"
   fixed: "fund the address at faucet.gno.land, then re-run"
-  evidence: "blocked: needs the faucet (reCAPTCHA)"
+  evidence: "corpus/captures/fixed-onyx-deploy-whyfail.txt (same key after funding at faucet.gno.land: OK at height 1748562)"
 
 - id: onyx-old-gnokey
   capture: onyx-old-gnokey-v150-send.txt
@@ -299,3 +299,71 @@
   class: success
   summary: "control: a deploy that worked (Hangover must not invent a failure)"
   evidence: "this capture"
+
+# ---------------- funded test key on Onyx (2026-12-10) ----------------
+- id: onyx-call-own-parked
+  tx: "uc4gvip1OWMARREEKDEKNIhmpgGD9Gm8QaC9tKINm0U="
+  class: package_not_live
+  contains: ["inert"]
+  summary: "hangoverdemo.Claim right after Hangover's own addpkg: the chain says only \"internal error\"; the package is parked until an approver enables it"
+  fixed: "wait until `hangover pkg` says live, then call again"
+  evidence: "corpus/captures/fixed-onyx-call-claim.txt (the same Claim after the approver enabled the package at height 1748576: OK, tx 3+iCbmSxyCTviDJzFFNmAU2Ajv5fcmBGoq4fS7fSrnQ=)"
+
+- id: onyx-call-own-parked-sim
+  capture: onyx-call-parked-sim.txt
+  class: package_not_live
+  summary: "the same call caught by gnokey's simulation, before anything is broadcast"
+  fixed: "wait until `hangover pkg` says live, then call again"
+  evidence: "corpus/captures/fixed-onyx-call-claim.txt (OK at height 1748592)"
+
+- id: onyx-addpkg-fee
+  capture: onyx-addpkg-fee.txt
+  class: insufficient_fee
+  contains: ["10000ugnot"]
+  summary: "-gas-fee 1ugnot for -gas-wanted 10,000,000 on Onyx; the minimum is 10000ugnot at 1ugnot/1000gas"
+  fixed: "-gas-fee 10000ugnot, or hangover fix sizes it"
+  evidence: "corpus/captures/fixed-onyx-deploy-hangoverdemo.txt (same package, fee sized by hangover fix, OK at height 1748567)"
+
+- id: onyx-chainid
+  capture: onyx-chainid.txt
+  class: signature
+  contains: ["onyx-1"]
+  summary: "a send signed for -chainid test5 and sent to Onyx: signature verification failed"
+  fixed: "-chainid onyx-1"
+  evidence: "corpus/captures/fixed-onyx-send.txt (same send with -chainid onyx-1, OK at height 1748576)"
+
+- id: onyx-send-ante-oog
+  capture: onyx-send-ante-oog.txt
+  class: out_of_gas
+  contains: ["hangover fix --"]
+  summary: "a 1ugnot send with -gas-wanted 100,000 ran out in the ante handler (313,500 used): signature checks and account writes cost gas before the send itself"
+  fixed: "-gas-wanted 1000000"
+  evidence: "corpus/captures/fixed-onyx-send.txt (OK at height 1748576)"
+
+- id: onyx-run-restricted
+  capture: onyx-run-restricted.txt
+  class: run_restricted
+  summary: "maketx run on Onyx: only the addresses in the vm run_submitters param may send MsgRun"
+  fixed: "call a realm function with maketx call, or read with vm/qeval"
+  evidence: "none: MsgRun stays closed to this key by design"
+
+- id: onyx-addpkg-oog-fixed
+  capture: fixed-onyx-deploy-whyfail.txt
+  class: success
+  summary: "hangover fix --send on Onyx: -gas-wanted 1,000,000 would have run out (8,445,431 measured); sized to 10,140,000 and OK at height 1748562"
+
+- id: onyx-whyfail-onchain
+  tx: "eT1cqzqcbVYnNATNicEDiKvwaC/zzmx96PEneQuar9M="
+  class: realm_panic
+  contains: ["bad_amount"]
+  summary: "hangoverdemo.Tip(500) on Onyx: a whyfail panic decoded exactly (code bad_amount, hangoverdemo.gno:25); casebook entry #1 on Onyx explains it"
+  fixed: "-args 5 (Tip takes 1..100)"
+  evidence: "corpus/captures/fixed-onyx-whyfail.txt (Tip 5: OK at height 1748594, tx hkCo8S8IpX3DvZrZqNE8tV46W3YNRXOW8AtnpJBajII=)"
+
+- id: onyx-whyfail-sim
+  capture: onyx-whyfail-sim.txt
+  class: realm_panic
+  contains: ["bad_amount"]
+  summary: "hangoverdemo.Tip(0) caught by gnokey's simulation on Onyx: the same structured code, nothing broadcast"
+  fixed: "-args 5 (Tip takes 1..100)"
+  evidence: "corpus/captures/fixed-onyx-whyfail.txt (OK at height 1748594)"

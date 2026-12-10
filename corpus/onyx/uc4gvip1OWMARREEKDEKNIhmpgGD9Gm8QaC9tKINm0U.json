@@ -1,0 +1,34 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "uc4gvip1OWMARREEKDEKNIhmpgGD9Gm8QaC9tKINm0U=",
+    "block_height": 1748569,
+    "success": false,
+    "gas_wanted": 5000000,
+    "gas_used": 741800,
+    "gas_fee": {
+     "amount": 5000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr",
+       "pkg_path": "gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo",
+       "func": "Claim",
+       "args": null,
+       "send": "",
+       "max_deposit": ""
+      }
+     }
+    ],
+    "response": {
+     "log": "recovered: unexpected node with location gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo:0:0\nstack:\ngoroutine 17232 [running]:\nruntime/debug.Stack()\n\t/usr/local/go/src/runtime/debug/stack.go:26 +0x5e\ngithub.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runTx.func1()\n\t/gnoroot/tm2/pkg/sdk/baseapp.go:964 +0x1b6\npanic({0x1685f00?, 0xc03b4a0800?})\n\t/usr/local/go/src/runtime/panic.go:783 +0x132\ngithub.com/gnolang/gno/gnovm/pkg/gnolang.(*defaultStore).GetBlockNode(0x1d28ee0?, {{0xc29800cf80, 0x40}, {0x0, 0x0}, {{0x0, 0x0}, {0x0, 0x0}, 0x0}})\n\t/gnoroot/gnovm/pkg/gnolang/store.go:947 +0xf4\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.(*VMKeeper).Call(_, {{0x1d00378, 0xc298052000}, 0x2, {0x1cfd760, 0xc005cbee50}, {0x1d00570, 0xc277d95a20}, {0xc27d41c8d0, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/keeper.go:1352 +0x1aa\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.handleMsgCall({_}, {{0x1d00378, 0xc298052000}, 0x2, {0x1cfd760, 0xc005cbee50}, {0x1d00570, 0xc277d95a20}, {0xc27d41c8d0, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/handler.go:56 +0x85\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.Process({_}, {{0x1d00378, 0xc298052000}, 0x2, {0x1cfd760, 0xc005cbee50}, {0x1d00570, 0xc277d95a20}, {0xc27d41c8d0, 0x6}, ...}, ...)\n... 34 more lines elided",
+     "error": "internal error"
+    }
+   }
+  ]
+ }
+}

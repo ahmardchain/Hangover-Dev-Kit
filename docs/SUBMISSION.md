@@ -21,7 +21,9 @@ to WebAssembly, querying Onyx from the browser), an MCP server for coding agents
 on-chain packages: p/…/whyfail (structured realm errors Hangover decodes exactly) and r/…/casebook
 (community explanations with votes).
 
-Proof: 37 real failures (Onyx txs and verbatim gnokey captures), each with evidence the fix works,
-tested in CI. Every Gno fact the rules rely on is listed with its source line or curl in docs/VERIFIED.md.
+Proof: 45 real failures (Onyx txs and verbatim gnokey captures), 39 of them with evidence the fix works,
+all tested in CI. Every Gno fact the rules rely on is listed with its source line or curl in docs/VERIFIED.md.
 
-**Links:** repo · playground · demo video · on-chain paths (fill in once published/deployed)
+**On-chain (live on Onyx):** https://onyx.testnets.gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail · https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook · https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo
+
+**Links:** repo · playground · demo video (fill in once published)
