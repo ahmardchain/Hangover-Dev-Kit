@@ -270,6 +270,17 @@ Inputs: `tx`, `output-file`, `command`, `fail-on-diagnosis` (default true). Outp
 - **The casebook is community text**, shown as such and never labelled verified.
 - The playground's WebAssembly engine is about 3 MB gzipped.
 
+## What's next
+
+Each item answers a limit above or a request we saw from builders. Nothing here is built yet unless it says so.
+
+- **Mainnet and new gno releases.** Network settings are onyx-1 only today. Add a profile per network, plus a CI job that reruns every corpus case against each new gno release tag and flags any error string that changed. The corpus tests and the source lines in `docs/VERIFIED.md` already exist, so the job reruns tests we already have.
+- **Right-sized deploys in CI.** The GitHub Action only explains failures today. Add a mode that runs `hangover fix` (simulate, then size gas, fee and deposit) before `addpkg`, so a deploy step gets its flags right the first time instead of failing and retrying.
+- **A community casebook on Onyx.** The CLI already looks up casebook entries on chain, so new entries reach users without a Hangover release. What is missing is the Onyx deploy (faucet GNOT and package approval, see above). After that, builders can submit failure signatures and vote on explanations.
+- **Explanations where failed txs are shown.** The engine already runs in the browser (WebAssembly) and outputs `--json`. Offer it to the gnoweb and Adena maintainers so a failed tx can show its cause next to it. This needs their agreement.
+- **`whyfail` as a convention.** Propose structured realm panics (`whyfail|code|detail`) to gno.land so tools can decode realm errors exactly, not by matching text.
+- **Honest usage numbers.** Publish corpus size and casebook entries, counted by CI from the repo and the chain. `go install` has no download counter, so we will not quote install numbers we cannot measure.
+
 ## Tests and verification
 
 - `go test ./...`: parsers, sizing math, whyfail spoof rejection, signatures, MCP protocol, CLI exit codes, and the corpus (37 failures + 1 success control, offline).

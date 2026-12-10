@@ -11,5 +11,5 @@ Record at 1280×720 or larger, terminal font 18px+.
 | 1:10–1:40 | Terminal: `hangover fix --send -- gnokey maketx addpkg … -gas-wanted 1000000 -max-deposit 1000ugnot …` on the local node | "Before broadcasting, `fix` simulates the deploy, sizes gas, fee and deposit with 20% headroom, and only sends with --send. OK at height N." |
 | 1:40–2:05 | Terminal: `hangover tx uTpD8oPVNwwUH48hbT5/FBwQ7trlQvLQcM+K8mtZxGQ=` | "Two values packed into one -args. The chain said *wrong number of arguments*; Hangover shows the exact split." |
 | 2:05–2:30 | `onchain/p/whyfail` code + `hangover explain` on `local-whyfail-onchain` with the casebook entry | "Realms can use whyfail for stable error codes. Hangover decodes them exactly, and only when the stack proves the realm raised it. The casebook realm adds community explanations." |
-| 2:30–2:50 | README corpus table, CI badge, `go run ./scripts/onyxstats failed.json` | "37 real failures with proof the fixes work, and every one of Onyx's 945 failed transactions gets a class. All in CI." |
-| 2:50–3:00 | Title card | "Hangover. Why it failed, and the command that works." |
+| 2:30–2:40 | README corpus table, CI badge | "Every example here is real, and CI checks the whole corpus on every push." |
+| 2:40–3:00 | Corpus numbers, then the links card | "37 real failures, 34 with proof that the fix works, and every one of Onyx's 945 failed transactions gets a class. Next: a CI check against each new gno release and a community casebook on Onyx. Repo, playground and on-chain paths are on screen." |
