@@ -106,3 +106,50 @@ func TestProtocolAndTools(t *testing.T) {
 		t.Error("a notification got a response")
 	}
 }
+
+func TestPrompts(t *testing.T) {
+	s := &Server{Engine: &diag.Engine{}, Version: "test"}
+	resps := rpc(t, s,
+		map[string]any{"method": "initialize", "params": map[string]any{"protocolVersion": "2025-06-18"}},
+		map[string]any{"method": "prompts/list"},
+		map[string]any{"method": "prompts/get", "params": map[string]any{"name": "debug_gnokey_failure", "arguments": map[string]string{"command": "gnokey maketx call -func Tip"}}},
+		map[string]any{"method": "prompts/get", "params": map[string]any{"name": "nope"}},
+	)
+	caps := resps[0]["result"].(map[string]any)["capabilities"].(map[string]any)
+	if _, ok := caps["prompts"]; !ok {
+		t.Errorf("initialize does not declare prompts: %v", caps)
+	}
+	list := resps[1]["result"].(map[string]any)["prompts"].([]any)
+	if len(list) != 1 || list[0].(map[string]any)["name"] != "debug_gnokey_failure" {
+		t.Fatalf("prompts/list = %v", list)
+	}
+	msgs := resps[2]["result"].(map[string]any)["messages"].([]any)
+	m := msgs[0].(map[string]any)
+	text := m["content"].(map[string]any)["text"].(string)
+	if m["role"] != "user" || !strings.HasPrefix(text, AgentPrompt) || !strings.Contains(text, "gnokey maketx call -func Tip") {
+		t.Errorf("prompts/get message = %v", m)
+	}
+	if e, _ := resps[3]["error"].(map[string]any); e == nil || e["code"] != float64(-32602) {
+		t.Errorf("unknown prompt: %v", resps[3])
+	}
+}
+
+func TestToolDocsMatch(t *testing.T) {
+	if len(ToolDocs) != len(Tools) {
+		t.Fatalf("%d tool docs for %d tools", len(ToolDocs), len(Tools))
+	}
+	for i, d := range ToolDocs {
+		tool := Tools[i]
+		if d.Name != tool["name"] {
+			t.Errorf("doc %d is %s, tool is %v", i, d.Name, tool["name"])
+		}
+		for _, req := range tool["inputSchema"].(map[string]any)["required"].([]string) {
+			if !strings.Contains(d.Inputs, "`"+req+"`") {
+				t.Errorf("%s doc inputs %q miss required %q", d.Name, d.Inputs, req)
+			}
+		}
+	}
+	if !strings.Contains(ToolDocs[2].Returns, "never broadcasts") || !strings.Contains(Tools[2]["description"].(string), "Never broadcasts") {
+		t.Error("fix_command must say it never broadcasts")
+	}
+}

@@ -80,6 +80,56 @@ var Tools = []map[string]any{
 	},
 }
 
+// AgentPrompt is the instruction text for coding agents. The web playground,
+// llms.txt and the README are generated from it (scripts/webexamples), and
+// the MCP server offers it as the debug_gnokey_failure prompt.
+const AgentPrompt = `When a gnokey command or a Gno.land transaction fails:
+1. Do not guess or bump -gas-wanted, -gas-fee or -max-deposit by hand.
+2. Call hangover explain_output with the full gnokey output (and the command), or explain_tx with the tx hash.
+3. Read the cause. If it is labelled "verified", trust it. If it is "inferred", say so to the user.
+4. For out of gas, insufficient fee or deposit-cap failures, call fix_command and use the command it returns.
+5. For namespace, compile, panic or signature failures, apply the fix it describes. Do not retry the same command unchanged.
+6. Never broadcast without the user's approval.`
+
+// ToolDoc is the human summary of a tool for the docs tables.
+type ToolDoc struct {
+	Name, Summary, Inputs, Returns string
+}
+
+// ToolDocs describes Tools for people; TestToolDocsMatch keeps them in step.
+var ToolDocs = []ToolDoc{
+	{"explain_tx", "Why did this Onyx transaction fail?", "`hash` (base64 as gnokey prints it, or hex)",
+		"class, cause labelled verified or inferred, fix, corrected command when one applies, facts with the query behind each"},
+	{"explain_output", "Why did this gnokey run fail?", "`output` (everything gnokey printed), optional `command`",
+		"the same diagnosis; with `command`, the corrected command sized from chain numbers"},
+	{"fix_command", "Size a gnokey maketx command before broadcasting", "`command` (a full `gnokey maketx ...` line)",
+		"the command with `-gas-wanted`, `-gas-fee` and `-max-deposit` from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs `-simulate only` and never broadcasts"},
+}
+
+// Prompts is the prompt list served by prompts/list.
+var Prompts = []map[string]any{
+	{
+		"name":        "debug_gnokey_failure",
+		"title":       "Debug a failed gnokey command",
+		"description": "How to handle a failed gnokey command or Gno.land transaction with Hangover's tools instead of guessing flags.",
+		"arguments": []map[string]any{
+			{"name": "output", "description": "the failed gnokey output, if you have it", "required": false},
+			{"name": "command", "description": "the gnokey command that failed, if you have it", "required": false},
+		},
+	},
+}
+
+func promptText(args map[string]string) string {
+	t := AgentPrompt
+	if c := args["command"]; c != "" {
+		t += "\n\nThe command that failed:\n" + c
+	}
+	if o := args["output"]; o != "" {
+		t += "\n\nWhat gnokey printed:\n" + o
+	}
+	return t
+}
+
 // Serve reads requests from r and writes responses to w until EOF.
 func (s *Server) Serve(ctx context.Context, r io.Reader, w io.Writer) error {
 	sc := bufio.NewScanner(r)
@@ -117,12 +167,32 @@ func (s *Server) handle(ctx context.Context, req request) (any, *rpcError) {
 	case "initialize":
 		return map[string]any{
 			"protocolVersion": protocolVersion,
-			"capabilities":    map[string]any{"tools": map[string]any{}},
+			"capabilities":    map[string]any{"tools": map[string]any{}, "prompts": map[string]any{}},
 			"serverInfo":      map[string]any{"name": "hangover", "version": s.Version},
 			"instructions":    "Use explain_output whenever a gnokey command fails, and fix_command before broadcasting an addpkg or call, instead of guessing -gas-wanted, -gas-fee or -max-deposit.",
 		}, nil
 	case "ping":
 		return map[string]any{}, nil
+	case "prompts/list":
+		return map[string]any{"prompts": Prompts}, nil
+	case "prompts/get":
+		var p struct {
+			Name      string            `json:"name"`
+			Arguments map[string]string `json:"arguments"`
+		}
+		if err := json.Unmarshal(req.Params, &p); err != nil {
+			return nil, &rpcError{-32602, "invalid params"}
+		}
+		if p.Name != "debug_gnokey_failure" {
+			return nil, &rpcError{-32602, "unknown prompt: " + p.Name}
+		}
+		return map[string]any{
+			"description": Prompts[0]["description"],
+			"messages": []map[string]any{{
+				"role":    "user",
+				"content": map[string]any{"type": "text", "text": promptText(p.Arguments)},
+			}},
+		}, nil
 	case "tools/list":
 		return map[string]any{"tools": Tools}, nil
 	case "tools/call":

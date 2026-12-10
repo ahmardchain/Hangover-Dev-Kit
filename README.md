@@ -255,13 +255,49 @@ hangover mcp                             MCP server on stdio
 
 Common flags: `--json` (exit code 1 when a failure was diagnosed, 2 on error), `--proof` (show the curl behind each fact), `--offline`, `--headroom 0.20`, `--rpc URL`, `--casebook PATH`. Environment overrides are in [`.env.example`](.env.example); Hangover reads no secrets and `fix` never broadcasts without `--send`.
 
-**MCP** (Claude Code, Cursor, any MCP client):
+### For AI agents (MCP)
+
+Coding agents guess gnokey flags too. Give them Hangover over MCP, so they read the cause before they retry.
+
+<!-- agents:start -->
+```bash
+go install github.com/ahmardchain/hangover/cmd/hangover@latest
+claude mcp add hangover -- hangover mcp
+```
+
+Other clients read an `mcpServers` file:
 
 ```json
 { "mcpServers": { "hangover": { "command": "hangover", "args": ["mcp"] } } }
 ```
 
-Tools: `explain_tx(hash)`, `explain_output(output, command?)`, `fix_command(command)` (simulation only, never broadcasts).
+- **Claude Code:** `claude mcp add` writes it for you (local scope by default; `--scope project` writes `.mcp.json` in the project root, `--scope user` writes `~/.claude.json`). ([docs](https://code.claude.com/docs/en/mcp))
+- **Cursor:** `~/.cursor/mcp.json` for every project, or `.cursor/mcp.json` in one project. ([docs](https://cursor.com/docs/context/mcp))
+- **Claude Desktop:** macOS `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows `%APPDATA%\Claude\claude_desktop_config.json` (Settings → Developer → Edit Config opens it). Use the absolute path to `hangover` here, e.g. the output of `echo $(go env GOPATH)/bin/hangover`: apps started from the dock may not have Go's bin folder on their PATH. ([docs](https://modelcontextprotocol.io/docs/develop/connect-local-servers))
+
+| Tool | Takes | Returns |
+|---|---|---|
+| `explain_tx`: Why did this Onyx transaction fail? | `hash` (base64 as gnokey prints it, or hex) | class, cause labelled verified or inferred, fix, corrected command when one applies, facts with the query behind each |
+| `explain_output`: Why did this gnokey run fail? | `output` (everything gnokey printed), optional `command` | the same diagnosis; with `command`, the corrected command sized from chain numbers |
+| `fix_command`: Size a gnokey maketx command before broadcasting | `command` (a full `gnokey maketx ...` line) | the command with `-gas-wanted`, `-gas-fee` and `-max-deposit` from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs `-simulate only` and never broadcasts |
+
+`fix_command` needs gnokey installed locally and never broadcasts. The server also supports MCP `prompts`: `prompts/get debug_gnokey_failure` returns the prompt below, with the failed command and output appended when the client passes them.
+
+**Prompt for your agent** (for `CLAUDE.md`, `AGENTS.md` or `.cursorrules`):
+
+```text
+When a gnokey command or a Gno.land transaction fails:
+1. Do not guess or bump -gas-wanted, -gas-fee or -max-deposit by hand.
+2. Call hangover explain_output with the full gnokey output (and the command), or explain_tx with the tx hash.
+3. Read the cause. If it is labelled "verified", trust it. If it is "inferred", say so to the user.
+4. For out of gas, insufficient fee or deposit-cap failures, call fix_command and use the command it returns.
+5. For namespace, compile, panic or signature failures, apply the fix it describes. Do not retry the same command unchanged.
+6. Never broadcast without the user's approval.
+```
+
+Tested with a real coding agent on corpus case `onyx-deposit-cap` and on a failing deploy whose returned command then worked first time: [docs/agent-demo.md](docs/agent-demo.md) (unedited; in one run the agent skipped step 2, and the transcript says so). Agents that read URLs can use [https://hangover-pied.vercel.app/llms.txt](https://hangover-pied.vercel.app/llms.txt).
+
+<!-- agents:end -->
 
 **GitHub Action**: explain a failed deploy step in the job summary.
 

@@ -129,6 +129,16 @@
     }
   }
 
+  // copy buttons in the static "Connect your AI agent" section
+  document.querySelectorAll("button[data-copy]").forEach((btn) => {
+    btn.onclick = async () => {
+      const text = document.getElementById(btn.dataset.copy).textContent;
+      try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+      catch { btn.textContent = "Select and copy"; }
+      setTimeout(() => (btn.textContent = "Copy"), 1500);
+    };
+  });
+
   // ---- draw ----
   function sec(title, ...body) {
     return el("div", { class: "sec" }, el("h3", { text: title }), ...body);

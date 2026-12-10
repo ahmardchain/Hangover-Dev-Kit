@@ -1,0 +1,49 @@
+# Hangover
+
+> Explains failed Gno.land transactions and gnokey commands (Onyx testnet, onyx-1), labels each claim verified (checked with a chain query) or inferred, and returns a corrected gnokey command with -gas-wanted, -gas-fee and -max-deposit sized from a simulation and live chain prices.
+
+Use it over MCP instead of guessing gnokey flags. Source: https://github.com/ahmardchain/hangover . Playground: https://hangover-pied.vercel.app .
+
+## Install
+
+    go install github.com/ahmardchain/hangover/cmd/hangover@latest
+
+## Connect (MCP over stdio)
+
+Claude Code:
+
+    claude mcp add hangover -- hangover mcp
+
+Clients that read an mcpServers JSON file:
+
+    { "mcpServers": { "hangover": { "command": "hangover", "args": ["mcp"] } } }
+
+- Claude Code: `claude mcp add` writes it for you (local scope by default; `--scope project` writes `.mcp.json` in the project root, `--scope user` writes `~/.claude.json`). (https://code.claude.com/docs/en/mcp)
+- Cursor: `~/.cursor/mcp.json` for every project, or `.cursor/mcp.json` in one project. (https://cursor.com/docs/context/mcp)
+- Claude Desktop: macOS `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows `%APPDATA%\Claude\claude_desktop_config.json` (Settings → Developer → Edit Config opens it). Use the absolute path to `hangover` here, e.g. the output of `echo $(go env GOPATH)/bin/hangover`: apps started from the dock may not have Go's bin folder on their PATH. (https://modelcontextprotocol.io/docs/develop/connect-local-servers)
+
+## Tools
+
+- explain_tx: Why did this Onyx transaction fail? Takes `hash` (base64 as gnokey prints it, or hex). Returns class, cause labelled verified or inferred, fix, corrected command when one applies, facts with the query behind each.
+- explain_output: Why did this gnokey run fail? Takes `output` (everything gnokey printed), optional `command`. Returns the same diagnosis; with `command`, the corrected command sized from chain numbers.
+- fix_command: Size a gnokey maketx command before broadcasting Takes `command` (a full `gnokey maketx ...` line). Returns the command with `-gas-wanted`, `-gas-fee` and `-max-deposit` from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs `-simulate only` and never broadcasts.
+
+fix_command needs gnokey installed locally and never broadcasts. The server also serves the MCP prompt debug_gnokey_failure with the text below.
+
+## Prompt for agents
+
+Add to CLAUDE.md, AGENTS.md or .cursorrules:
+
+    When a gnokey command or a Gno.land transaction fails:
+    1. Do not guess or bump -gas-wanted, -gas-fee or -max-deposit by hand.
+    2. Call hangover explain_output with the full gnokey output (and the command), or explain_tx with the tx hash.
+    3. Read the cause. If it is labelled "verified", trust it. If it is "inferred", say so to the user.
+    4. For out of gas, insufficient fee or deposit-cap failures, call fix_command and use the command it returns.
+    5. For namespace, compile, panic or signature failures, apply the fix it describes. Do not retry the same command unchanged.
+    6. Never broadcast without the user's approval.
+
+## More
+
+- Agent transcript: https://github.com/ahmardchain/hangover/blob/main/docs/agent-demo.md
+- README: https://github.com/ahmardchain/hangover#readme
+- Verified facts behind every rule: https://github.com/ahmardchain/hangover/blob/main/docs/VERIFIED.md

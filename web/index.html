@@ -87,6 +87,21 @@ details pre{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
 .bar div{height:100%;width:0;background:var(--red);transition:width .2s}
 .err{color:var(--red);font-weight:500}
 .share{font-size:14px;margin-top:22px;color:var(--mute)}
+.agents{border-top:1px solid var(--rule);background:var(--panel)}
+.agents h2{font:600 clamp(26px,3vw,36px)/1.1 "Source Serif 4",Georgia,serif;letter-spacing:-.01em;margin:0 0 8px}
+.agents h3{font:600 16px Inter,sans-serif;margin:24px 0 8px}
+.agents pre{background:var(--bg);padding-right:76px;white-space:pre-wrap;overflow-wrap:anywhere}
+.agrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.agents .sub{font-size:14px;font-weight:500;margin:14px 0 6px}
+.where{margin:12px 0 0;font-size:14px}
+.where dt{font-weight:600;margin-top:10px}
+.where dd{margin:2px 0 0;color:var(--mute)}
+.where code,.tools code,.agents .note code,.agents .sub code{font:13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.tools{width:100%;border-collapse:collapse;font-size:14px;background:var(--bg)}
+.tools th,.tools td{text-align:left;vertical-align:top;padding:8px;border:1px solid var(--rule)}
+.tools th{font-weight:600}
+.tools td span{color:var(--mute)}
+@media(max-width:820px){.agrid{grid-template-columns:minmax(0,1fr)}.tools,.tools tbody,.tools tr,.tools td{display:block;width:100%}.tools thead{display:none}.tools td{border-top:0}.tools tr{border-top:1px solid var(--rule)}}
 footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
 footer p{margin:0;max-width:90ch}
 @media(max-width:820px){.tool{grid-template-columns:minmax(0,1fr)}.side{display:contents}.panel{order:1}.slip{order:2}.examples{order:3}}
@@ -97,7 +112,7 @@ footer p{margin:0;max-width:90ch}
 <header class="band"><div class="wrap head"><div>
   <div class="tab">Hangover</div>
   <h1>Your gnokey said no. Here is why, and the command that works.</h1>
-  <p class="lede">Paste an Onyx transaction hash or gnokey's error output. The same engine as the <a href="https://github.com/ahmardchain/hangover">hangover CLI</a> runs in your browser and checks each claim against the live chain. No wallet, no server.</p>
+  <p class="lede">Paste an Onyx transaction hash or gnokey's error output. The same engine as the <a href="https://github.com/ahmardchain/hangover">hangover CLI</a> runs in your browser and checks each claim against the live chain. No wallet, no server. <a href="#agents">Using a coding agent?</a></p>
   </div>
   <dl class="figs">
     <div><dt>real failures in the corpus</dt><dd id="n-cases">33</dd></div>
@@ -139,6 +154,43 @@ footer p{margin:0;max-width:90ch}
     <p class="state">The diagnosis appears here.</p>
   </section>
 </div></main>
+
+<!-- agents:start -->
+<section class="band agents" id="agents" aria-labelledby="agents-h"><div class="wrap">
+<h2 id="agents-h">Connect your AI agent</h2>
+<p class="lede">Coding agents guess gnokey flags too. Give them Hangover over MCP, so they read the cause before they retry.</p>
+<div class="agrid"><div>
+<h3>1. Install</h3>
+<div class="cmd"><pre id="a-install">go install github.com/ahmardchain/hangover/cmd/hangover@latest</pre><button class="copy" type="button" data-copy="a-install">Copy</button></div><p class="note">Go 1.24 or newer. The binary lands in <code>$(go env GOPATH)/bin</code>.</p>
+<h3>2. Connect</h3>
+<p class="sub">Claude Code</p><div class="cmd"><pre id="a-claude">claude mcp add hangover -- hangover mcp</pre><button class="copy" type="button" data-copy="a-claude">Copy</button></div>
+<p class="sub">Cursor, Claude Desktop and other clients that read an <code>mcpServers</code> file</p><div class="cmd"><pre id="a-json">{ &#34;mcpServers&#34;: { &#34;hangover&#34;: { &#34;command&#34;: &#34;hangover&#34;, &#34;args&#34;: [&#34;mcp&#34;] } } }</pre><button class="copy" type="button" data-copy="a-json">Copy</button></div>
+<dl class="where">
+<dt>Claude Code</dt><dd><code>claude mcp add</code> writes it for you (local scope by default; <code>--scope project</code> writes <code>.mcp.json</code> in the project root, <code>--scope user</code> writes <code>~/.claude.json</code>). <a href="https://code.claude.com/docs/en/mcp">docs</a></dd>
+<dt>Cursor</dt><dd><code>~/.cursor/mcp.json</code> for every project, or <code>.cursor/mcp.json</code> in one project. <a href="https://cursor.com/docs/context/mcp">docs</a></dd>
+<dt>Claude Desktop</dt><dd>macOS <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>, Windows <code>%APPDATA%\Claude\claude_desktop_config.json</code> (Settings → Developer → Edit Config opens it). Use the absolute path to <code>hangover</code> here, e.g. the output of <code>echo $(go env GOPATH)/bin/hangover</code>: apps started from the dock may not have Go&#39;s bin folder on their PATH. <a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">docs</a></dd>
+</dl>
+</div><div>
+<h3>3. Tools the agent gets</h3>
+<table class="tools"><thead><tr><th>Tool</th><th>Takes</th><th>Returns</th></tr></thead><tbody>
+<tr><td><code>explain_tx</code><br><span>Why did this Onyx transaction fail?</span></td><td><code>hash</code> (base64 as gnokey prints it, or hex)</td><td>class, cause labelled verified or inferred, fix, corrected command when one applies, facts with the query behind each</td></tr>
+<tr><td><code>explain_output</code><br><span>Why did this gnokey run fail?</span></td><td><code>output</code> (everything gnokey printed), optional <code>command</code></td><td>the same diagnosis; with <code>command</code>, the corrected command sized from chain numbers</td></tr>
+<tr><td><code>fix_command</code><br><span>Size a gnokey maketx command before broadcasting</span></td><td><code>command</code> (a full <code>gnokey maketx ...</code> line)</td><td>the command with <code>-gas-wanted</code>, <code>-gas-fee</code> and <code>-max-deposit</code> from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs <code>-simulate only</code> and never broadcasts</td></tr>
+</tbody></table>
+<p class="note"><code>fix_command</code> runs your local gnokey with <code>-simulate only</code>, so it needs gnokey installed and never broadcasts. The explain tools need only the network. The server also offers this prompt as the MCP prompt <code>debug_gnokey_failure</code>.</p>
+<h3>4. Prompt for your agent</h3>
+<p class="sub">Paste into <code>CLAUDE.md</code>, <code>AGENTS.md</code> or <code>.cursorrules</code>.</p><div class="cmd"><pre id="a-prompt">When a gnokey command or a Gno.land transaction fails:
+1. Do not guess or bump -gas-wanted, -gas-fee or -max-deposit by hand.
+2. Call hangover explain_output with the full gnokey output (and the command), or explain_tx with the tx hash.
+3. Read the cause. If it is labelled &#34;verified&#34;, trust it. If it is &#34;inferred&#34;, say so to the user.
+4. For out of gas, insufficient fee or deposit-cap failures, call fix_command and use the command it returns.
+5. For namespace, compile, panic or signature failures, apply the fix it describes. Do not retry the same command unchanged.
+6. Never broadcast without the user&#39;s approval.</pre><button class="copy" type="button" data-copy="a-prompt">Copy</button></div>
+<p class="note">Tested with a real agent on corpus case <code>onyx-deposit-cap</code> and on a failing deploy: <a href="https://github.com/ahmardchain/hangover/blob/main/docs/agent-demo.md">unedited transcript</a>. In the second run the agent skipped step 2; the transcript says so.</p>
+<p class="note">Agents that read URLs can set themselves up from <a href="llms.txt">/llms.txt</a>.</p>
+</div></div></div></section>
+
+<!-- agents:end -->
 
 <footer class="band"><div class="wrap">
   <p>Every example is a real Onyx transaction or a verbatim gnokey capture from the repo's corpus. "✔ verified" means the cause was confirmed with a chain query you can rerun (open "proof"); "~ inferred" means it rests on the error text alone. The CLI adds what a browser cannot: <code>hangover fix</code> simulates your command with your gnokey and sizes gas, fee and deposit.</p>
