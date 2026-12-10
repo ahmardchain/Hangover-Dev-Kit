@@ -23,6 +23,9 @@ type Server struct {
 	Engine   *diag.Engine
 	Version  string
 	Headroom float64
+	// Remote serves only the explain tools (no local gnokey, so no
+	// fix_command), for the hosted HTTP endpoint.
+	Remote bool
 	// Fix lets tests replace the gnokey runner.
 	FixExec func(ctx context.Context, argv []string, stdin io.Reader) (string, error)
 }
@@ -134,32 +137,65 @@ func promptText(args map[string]string) string {
 func (s *Server) Serve(ctx context.Context, r io.Reader, w io.Writer) error {
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 1<<20), 32<<20)
-	enc := json.NewEncoder(w)
 	for sc.Scan() {
 		line := strings.TrimSpace(sc.Text())
 		if line == "" {
 			continue
 		}
-		var req request
-		if err := json.Unmarshal([]byte(line), &req); err != nil {
-			_ = enc.Encode(response{JSONRPC: "2.0", ID: json.RawMessage("null"), Error: &rpcError{-32700, "parse error"}})
+		out, ok := s.HandleMessage(ctx, []byte(line))
+		if !ok {
 			continue
 		}
-		if len(req.ID) == 0 { // notification
-			continue
-		}
-		res, rerr := s.handle(ctx, req)
-		out := response{JSONRPC: "2.0", ID: req.ID}
-		if rerr != nil {
-			out.Error = rerr
-		} else {
-			out.Result = res
-		}
-		if err := enc.Encode(out); err != nil {
+		if _, err := w.Write(append(out, '\n')); err != nil {
 			return err
 		}
 	}
 	return sc.Err()
+}
+
+func (s *Server) instructions() string {
+	if s.Remote {
+		return "Use explain_output whenever a gnokey command fails, or explain_tx with a tx hash, instead of guessing -gas-wanted, -gas-fee or -max-deposit. This hosted endpoint has no fix_command: for simulation-sized commands, run `hangover mcp` locally."
+	}
+	return "Use explain_output whenever a gnokey command fails, and fix_command before broadcasting an addpkg or call, instead of guessing -gas-wanted, -gas-fee or -max-deposit."
+}
+
+// HandleMessage answers one JSON-RPC message. ok is false for a notification,
+// which gets no response.
+func (s *Server) HandleMessage(ctx context.Context, msg []byte) (out []byte, ok bool) {
+	var req request
+	if err := json.Unmarshal(msg, &req); err != nil {
+		b, _ := json.Marshal(response{JSONRPC: "2.0", ID: json.RawMessage("null"), Error: &rpcError{-32700, "parse error"}})
+		return b, true
+	}
+	if len(req.ID) == 0 { // notification
+		return nil, false
+	}
+	res, rerr := s.handle(ctx, req)
+	r := response{JSONRPC: "2.0", ID: req.ID}
+	if rerr != nil {
+		r.Error = rerr
+	} else {
+		r.Result = res
+	}
+	b, err := json.Marshal(r)
+	if err != nil {
+		b, _ = json.Marshal(response{JSONRPC: "2.0", ID: req.ID, Error: &rpcError{-32603, "internal error"}})
+	}
+	return b, true
+}
+
+func (s *Server) tools() []map[string]any {
+	if !s.Remote {
+		return Tools
+	}
+	var t []map[string]any
+	for _, x := range Tools {
+		if x["name"] != "fix_command" {
+			t = append(t, x)
+		}
+	}
+	return t
 }
 
 func (s *Server) handle(ctx context.Context, req request) (any, *rpcError) {
@@ -169,7 +205,7 @@ func (s *Server) handle(ctx context.Context, req request) (any, *rpcError) {
 			"protocolVersion": protocolVersion,
 			"capabilities":    map[string]any{"tools": map[string]any{}, "prompts": map[string]any{}},
 			"serverInfo":      map[string]any{"name": "hangover", "version": s.Version},
-			"instructions":    "Use explain_output whenever a gnokey command fails, and fix_command before broadcasting an addpkg or call, instead of guessing -gas-wanted, -gas-fee or -max-deposit.",
+			"instructions":    s.instructions(),
 		}, nil
 	case "ping":
 		return map[string]any{}, nil
@@ -194,7 +230,7 @@ func (s *Server) handle(ctx context.Context, req request) (any, *rpcError) {
 			}},
 		}, nil
 	case "tools/list":
-		return map[string]any{"tools": Tools}, nil
+		return map[string]any{"tools": s.tools()}, nil
 	case "tools/call":
 		var p struct {
 			Name      string            `json:"name"`
@@ -234,6 +270,9 @@ func (s *Server) call(ctx context.Context, name string, args map[string]string) 
 		}
 		return s.Engine.Diagnose(ctx, diag.FailureFromOutput(args["output"], argv)), nil
 	case "fix_command":
+		if s.Remote {
+			return nil, fmt.Errorf("fix_command needs gnokey on your machine and is not offered by the hosted endpoint; install hangover and run `hangover mcp` locally")
+		}
 		argv := gnokey.SplitShell(args["command"])
 		if len(argv) == 0 {
 			return nil, fmt.Errorf("command is required")
