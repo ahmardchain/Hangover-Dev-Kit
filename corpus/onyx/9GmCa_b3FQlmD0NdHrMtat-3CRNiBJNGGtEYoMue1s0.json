@@ -1,0 +1,34 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "9GmCa/b3FQlmD0NdHrMtat+3CRNiBJNGGtEYoMue1s0=",
+    "block_height": 1528111,
+    "success": false,
+    "gas_wanted": 30000000,
+    "gas_used": 3915039,
+    "gas_fee": {
+     "amount": 30000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g19jjesxhxhgwwfy6dcwz8r92ywkjt2hpfwtjj58",
+       "pkg_path": "gno.land/r/g1h4uze80ughjth8g3pv9dqmempg9j29zzktvql4/brinewar/v7",
+       "func": "FindCove",
+       "args": null,
+       "send": "",
+       "max_deposit": ""
+      }
+     }
+    ],
+    "response": {
+     "log": "recovered: name FindCove not declared\nstack:\ngoroutine 2260 [running]:\nruntime/debug.Stack()\n\t/usr/local/go/src/runtime/debug/stack.go:26 +0x5e\ngithub.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runTx.func1()\n\t/gnoroot/tm2/pkg/sdk/baseapp.go:964 +0x1b6\npanic({0x1676360?, 0xc03ff61a00?})\n\t/usr/local/go/src/runtime/panic.go:783 +0x132\ngithub.com/gnolang/gno/gnovm/pkg/gnolang.(*StaticBlock).GetStaticTypeOf(0xc098add048, {0x1d102a0, 0xc178194700}, {0xc1c79de970, 0x8})\n\t/gnoroot/gnovm/pkg/gnolang/nodes.go:1957 +0x334\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.(*VMKeeper).Call(_, {{0x1ce82f8, 0xc1c7ec38f0}, 0x2, {0x1ce56e0, 0xc0cb55b880}, {0x1ce84f0, 0xc1c0bc4840}, {0xc1c61decb0, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/keeper.go:1346 +0x205\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.handleMsgCall({_}, {{0x1ce82f8, 0xc1c7ec38f0}, 0x2, {0x1ce56e0, 0xc0cb55b880}, {0x1ce84f0, 0xc1c0bc4840}, {0xc1c61decb0, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/handler.go:56 +0x85\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.Process({_}, {{0x1ce82f8, 0xc1c7ec38f0}, 0x2, {0x1ce56e0, 0xc0cb55b880}, {0x1ce84f0, 0xc1c0bc4840}, {0xc1c61decb0, 0x6}, ...}, ...)\n... 34 more lines elided",
+     "error": "internal error"
+    }
+   }
+  ]
+ }
+}

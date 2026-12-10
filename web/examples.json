@@ -105,6 +105,41 @@
   "source": "Onyx tx, queried live"
  },
  {
+  "id": "onyx-packed-args",
+  "class": "bad_call",
+  "summary": "survivor2.CreateSeason called with one -args '\"Season 2\" 7': two values packed into one argument (want 2, got 1)",
+  "tx": "uTpD8oPVNwwUH48hbT5/FBwQ7trlQvLQcM+K8mtZxGQ=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-noncrossing-call",
+  "class": "bad_call",
+  "summary": "MsgCall to rooms/v3.Debrief, a read-only function without `cur realm`: non-crossing functions cannot be called with MsgCall",
+  "tx": "5cVF7eyl8iCi6V0EeL8jtnLDLbJyQS2CArJtpjv29qc=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-undeclared-func",
+  "class": "bad_call",
+  "summary": "MsgCall to brinewar/v7.FindCove: name FindCove not declared (no such function in that version)",
+  "tx": "9GmCa/b3FQlmD0NdHrMtat+3CRNiBJNGGtEYoMue1s0=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-bad-arg",
+  "class": "bad_call",
+  "summary": "proofly3.Deposit with an empty last -args: error parsing int64 \"\"",
+  "tx": "ot0/gOUOB+qC7e1z481rSvkl7xVqYySgHBTSGhZcEZk=",
+  "source": "Onyx tx, queried live"
+ },
+ {
+  "id": "onyx-no-gnomod",
+  "class": "invalid_package_path",
+  "summary": "addpkg of warmpocket without a gnomod.toml in the package",
+  "tx": "aD4qG0+HvOtEmvS2uUPk5ny1wKfTvD3tUS+SXs+wXEE=",
+  "source": "Onyx tx, queried live"
+ },
+ {
   "id": "onyx-addpkg-unfunded",
   "class": "insufficient_funds",
   "summary": "first deploy from a fresh key on Onyx: the account does not exist yet (never funded)",

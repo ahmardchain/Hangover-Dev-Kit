@@ -1,0 +1,37 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "5cVF7eyl8iCi6V0EeL8jtnLDLbJyQS2CArJtpjv29qc=",
+    "block_height": 1560127,
+    "success": false,
+    "gas_wanted": 500000000,
+    "gas_used": 2779671,
+    "gas_fee": {
+     "amount": 1000000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g16kkgm94dqv3p3t777ygc8lqjpwhvm79azqwm28",
+       "pkg_path": "gno.land/r/g1ftppd2jpfx0p8cy08th4u9whwvqcpychhlad28/rooms/v3",
+       "func": "Debrief",
+       "args": [
+        "1",
+        "1"
+       ],
+       "send": "",
+       "max_deposit": ""
+      }
+     }
+    ],
+    "response": {
+     "log": "recovered: function Debrief is non-crossing and cannot be called with MsgCall; query with vm/qeval or use MsgRun\nstack:\ngoroutine 14823 [running]:\nruntime/debug.Stack()\n\t/usr/local/go/src/runtime/debug/stack.go:26 +0x5e\ngithub.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runTx.func1()\n\t/gnoroot/tm2/pkg/sdk/baseapp.go:964 +0x1b6\npanic({0x1676360?, 0xc15b45da60?})\n\t/usr/local/go/src/runtime/panic.go:783 +0x132\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.(*VMKeeper).Call(_, {{0x1ce82f8, 0xc0c6c1ade0}, 0x2, {0x1ce56e0, 0xc0c585ae50}, {0x1ce84f0, 0xc16ecfbce0}, {0xc1d20e4c20, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/keeper.go:1348 +0x1ea5\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.handleMsgCall({_}, {{0x1ce82f8, 0xc0c6c1ade0}, 0x2, {0x1ce56e0, 0xc0c585ae50}, {0x1ce84f0, 0xc16ecfbce0}, {0xc1d20e4c20, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/handler.go:56 +0x85\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.Process({_}, {{0x1ce82f8, 0xc0c6c1ade0}, 0x2, {0x1ce56e0, 0xc0c585ae50}, {0x1ce84f0, 0xc16ecfbce0}, {0xc1d20e4c20, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/handler.go:32 +0xfb\ngithub.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runMsgs(_, {{0x1ce82f8, 0xc0c6c1ade0}, 0x2, {0x1ce56e0, 0xc0c585ae50}, {0x1ce84f0, 0xc16ecfbce0}, {0xc1d20e4c20, 0x6}, ...}, ...)\n... 32 more lines elided",
+     "error": "internal error"
+    }
+   }
+  ]
+ }
+}

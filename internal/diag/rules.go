@@ -3,6 +3,7 @@ package diag
 import (
 	"context"
 	"fmt"
+	"github.com/ahmardchain/hangover/internal/gnokey"
 	"regexp"
 	"sort"
 	"strconv"
@@ -499,6 +500,84 @@ func ruleStaleApproval(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
 	return d
 }
 
+var (
+	reWrongArgs   = regexp.MustCompile(`wrong number of arguments in call to (\w+): want (\d+) got (\d+)`)
+	reNotDeclared = regexp.MustCompile(`name (\w+) not declared`)
+	reNonCrossing = regexp.MustCompile(`function (\w+) is non-crossing and cannot be called with MsgCall`)
+	reParseArg    = regexp.MustCompile(`error parsing (\w+) ("[^"]*")`)
+)
+
+// ruleBadCall: a MsgCall that does not match the function it names. The VM
+// reports these as recovered panics from Call (gno.land/pkg/sdk/vm/keeper.go:1355,
+// 1441, convert.go) or the name lookup (gnovm/pkg/gnolang/nodes.go:1856).
+func ruleBadCall(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
+	isCall := (f.Msg != nil && f.Msg.Type == "MsgCall") || (f.Cmd != nil && f.Cmd.Kind() == "call")
+	if !isCall {
+		return nil
+	}
+	pkg, fn := "", ""
+	if f.Msg != nil {
+		pkg, fn = f.Msg.PkgPath, f.Msg.Func
+	} else if f.Cmd != nil {
+		pkg, _ = f.Cmd.Get("pkgpath")
+		fn, _ = f.Cmd.Get("func")
+	}
+	help := "the realm's function list: " + strings.TrimSuffix(e.gnowebOr("https://onyx.testnets.gno.land"), "/") + "/" + strings.TrimPrefix(pkg, "gno.land/") + "$help"
+	d := &Diagnosis{Class: BadCall, Label: Verified}
+	switch {
+	case reWrongArgs.MatchString(f.Text):
+		m := reWrongArgs.FindStringSubmatch(f.Text)
+		want, _ := strconv.Atoi(m[2])
+		got, _ := strconv.Atoi(m[3])
+		d.Facts = append(d.Facts, Fact{Text: fmt.Sprintf("%s takes %d parameters counting `cur realm`; the call supplied %d", m[1], want, got)})
+		d.Explanation = fmt.Sprintf("%s.%s takes %d arguments after `cur realm`, but the call passed %d. Every -args flag is one argument, in order; `cur realm` is filled in by the chain and must not be passed.", pkg, m[1], want-1, got-1)
+		d.Fix = fmt.Sprintf("Pass exactly %d -args, in the order of the function's parameters; see %s.", want-1, help)
+		if f.Msg != nil && got < want {
+			for _, a := range f.Msg.Args {
+				if strings.ContainsAny(a, " \t") && (strings.Contains(a, `"`) || len(f.Msg.Args) < want-1) {
+					d.Facts = append(d.Facts, Fact{Text: fmt.Sprintf("one argument was %q: several values packed into a single -args", a)})
+					d.Fix = fmt.Sprintf("Give each value its own flag: -args %s. The shell quotes inside one -args are passed literally. ", strings.Join(splitPacked(a), " -args ")) + d.Fix
+					break
+				}
+			}
+		}
+	case reNonCrossing.MatchString(f.Text):
+		m := reNonCrossing.FindStringSubmatch(f.Text)
+		d.Explanation = fmt.Sprintf("%s does not take `cur realm` as its first parameter, so it is a read-only (non-crossing) function. MsgCall can only call crossing functions.", m[1])
+		d.Fix = fmt.Sprintf("Read it without a transaction: `gnokey query vm/qeval -data \"%s.%s(...)\" -remote https://rpc.onyx.testnets.gno.land:443`, or open %s. If it should change state, make it `func %s(cur realm, ...)`.", pkg, m[1], strings.TrimSuffix(help, "$help"), m[1])
+	case reParseArg.MatchString(f.Text):
+		m := reParseArg.FindStringSubmatch(f.Text)
+		d.Explanation = fmt.Sprintf("One of the -args could not be converted to the parameter's type: %s %s. Arguments are strings on the command line, parsed by the VM into the declared types.", m[1], m[2])
+		d.Fix = fmt.Sprintf("Give a valid %s for that parameter (an empty -args \"\" is not a number); see %s.", m[1], help)
+	case reNotDeclared.MatchString(f.Text):
+		m := reNotDeclared.FindStringSubmatch(f.Text)
+		if fn != "" && m[1] != fn {
+			return nil
+		}
+		d.Explanation = fmt.Sprintf("%s has no function named %s. Names are case-sensitive, and only exported (capitalised) functions can be called.", firstNonEmpty(pkg, "The package"), m[1])
+		d.Fix = "Check the name against " + help + "."
+	default:
+		return nil
+	}
+	return d
+}
+
+// splitPacked splits `"Season 2" 7` into shell-quoted words for display.
+func splitPacked(a string) []string {
+	var out []string
+	for _, w := range gnokey.SplitShell(a) {
+		out = append(out, gnokey.Quote(w))
+	}
+	return out
+}
+
+func (e *Engine) gnowebOr(def string) string {
+	if e.Chain != nil && e.Chain.Net.Gnoweb != "" {
+		return e.Chain.Net.Gnoweb
+	}
+	return def
+}
+
 func ruleCompile(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
 	isTC := strings.Contains(f.Text, "type check failed") || strings.Contains(f.Text, "gnoTypeCheckError")
 	errs := parseCompileErrors(f.Text)
@@ -547,7 +626,8 @@ func parseCompileErrors(text string) []CompileError {
 
 func ruleInvalidPath(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
 	if !strings.Contains(f.Text, "invalid package path") && !strings.Contains(f.Text, "does not match path element") &&
-		!strings.Contains(f.Text, "invalid domain:") && !strings.Contains(f.Text, "must be valid realm or p package path") {
+		!strings.Contains(f.Text, "invalid domain:") && !strings.Contains(f.Text, "must be valid realm or p package path") &&
+		!strings.Contains(f.Text, "invalid gnomod.toml") && !strings.Contains(f.Text, "gnomod.toml not in mem package") {
 		return nil
 	}
 	d := &Diagnosis{Class: InvalidPath, Label: Verified}
@@ -573,6 +653,12 @@ func ruleInvalidPath(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
 	case strings.Contains(f.Text, "unsorted files"):
 		d.Explanation = "The package's files must be sorted by name inside the message. gnokey does this for you; this tx was built by another client that did not."
 		d.Fix = "Sort the files by name before signing, or deploy with gnokey maketx addpkg."
+	case strings.Contains(f.Text, "gnomod.toml not in mem package"):
+		d.Explanation = "Every package needs a gnomod.toml among its files, and this addpkg carried none (gnovm/pkg/gnomod/parse.go:134)."
+		d.Fix = "Add gnomod.toml to the package directory (module = \"<the -pkgpath>\" and gno = \"0.9\"), then deploy again; `gno mod init <path>` writes it."
+	case strings.Contains(f.Text, "invalid gnomod.toml"):
+		d.Explanation = "The package's gnomod.toml is not valid: " + firstNonEmpty(detail, "see the chain's message") + " (gnovm/pkg/gnomod/file.go)."
+		d.Fix = "Set module = \"<the -pkgpath>\" (and gno = \"0.9\") in gnomod.toml, then deploy again."
 	case strings.Contains(f.Text, "invalid domain"):
 		d.Explanation = "Package paths must start with the chain domain, gno.land/."
 		d.Fix = "Use -pkgpath gno.land/r/<your-address>/<name> or gno.land/p/<your-address>/<name>."

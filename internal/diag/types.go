@@ -33,6 +33,7 @@ const (
 	UnspendableSend   Class = "unspendable_send"
 	NotApprover       Class = "not_pkg_approver"
 	StaleApproval     Class = "stale_approval"
+	BadCall           Class = "bad_call"
 	Unknown           Class = "unknown"
 	Success           Class = "success"
 )
@@ -58,6 +59,7 @@ var Classes = []struct {
 	{UnspendableSend, "coins were sent where nothing can spend them"},
 	{NotApprover, "only a package approver may enable packages"},
 	{StaleApproval, "the parked package changed after it was approved"},
+	{BadCall, "the call does not match the function"},
 	{Unknown, "no rule matched"},
 }
 

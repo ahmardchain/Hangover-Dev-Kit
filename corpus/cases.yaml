@@ -122,6 +122,45 @@
   fixed: "-max-deposit 26528000ugnot (need × 1.2)"
   evidence: "Lr1qWrX1/2BZEBt2Nn5g9x9YL8OE4Cz/8FK72NribGo= (height 1624220, same call with -max-deposit 25000000ugnot succeeded)"
 
+- id: onyx-packed-args
+  tx: "uTpD8oPVNwwUH48hbT5/FBwQ7trlQvLQcM+K8mtZxGQ="
+  class: bad_call
+  contains: ["-args 'Season 2' -args 7"]
+  summary: "survivor2.CreateSeason called with one -args '\"Season 2\" 7': two values packed into one argument (want 2, got 1)"
+  fixed: "-args 'Season 2' -args 7"
+  evidence: "none checked"
+
+- id: onyx-noncrossing-call
+  tx: "5cVF7eyl8iCi6V0EeL8jtnLDLbJyQS2CArJtpjv29qc="
+  class: bad_call
+  contains: ["vm/qeval"]
+  summary: "MsgCall to rooms/v3.Debrief, a read-only function without `cur realm`: non-crossing functions cannot be called with MsgCall"
+  fixed: "read it with gnokey query vm/qeval"
+  evidence: "n/a"
+
+- id: onyx-undeclared-func
+  tx: "9GmCa/b3FQlmD0NdHrMtat+3CRNiBJNGGtEYoMue1s0="
+  class: bad_call
+  summary: "MsgCall to brinewar/v7.FindCove: name FindCove not declared (no such function in that version)"
+  fixed: "call a function the realm exports (its $help page)"
+  evidence: "n/a"
+
+- id: onyx-bad-arg
+  tx: "ot0/gOUOB+qC7e1z481rSvkl7xVqYySgHBTSGhZcEZk="
+  class: bad_call
+  contains: ["int64"]
+  summary: "proofly3.Deposit with an empty last -args: error parsing int64 \"\""
+  fixed: "pass a number for that parameter"
+  evidence: "n/a"
+
+- id: onyx-no-gnomod
+  tx: "aD4qG0+HvOtEmvS2uUPk5ny1wKfTvD3tUS+SXs+wXEE="
+  class: invalid_package_path
+  contains: ["gnomod.toml"]
+  summary: "addpkg of warmpocket without a gnomod.toml in the package"
+  fixed: "add gnomod.toml (gno mod init <path>)"
+  evidence: "n/a"
+
 # ---------------- captured gnokey runs ----------------
 - id: onyx-addpkg-unfunded
   capture: onyx-addpkg-unfunded.txt

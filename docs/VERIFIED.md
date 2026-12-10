@@ -69,6 +69,11 @@ Each rule in `internal/diag/rules.go` matches text the chain or gnokey really pr
 | package_exists | `package already exists: <path>` | `keeper.go:902` | `local-addpkg-exists`, Onyx `Ohcg…` |
 | invalid_package_path (name) | `package name %q does not match path element %q`; a `/vN` suffix is skipped | `gnovm/pkg/gnolang/mempackage.go:265-283` | `local-addpkg-name-mismatch`, `local-addpkg-invalid-path` |
 | invalid_package_path (files) | `mempackage %q has unsorted files` | `tm2/pkg/std/memfile.go:130` | Onyx `c9I9…` |
+| invalid_package_path (gnomod) | `gnomod.toml not in mem package %s (name=%s)` / `invalid gnomod.toml: 'module' is required` | `gnovm/pkg/gnomod/parse.go:134`, `gnovm/pkg/gnomod/file.go:118` | Onyx `aD4q…` |
+| bad_call (arity) | `wrong number of arguments in call to %s: want %d got %d` (the count includes `cur realm`) | `gno.land/pkg/sdk/vm/keeper.go:1441` | Onyx `uTpD…` (two values packed in one `-args`) |
+| bad_call (non-crossing) | `function %s is non-crossing and cannot be called with MsgCall; query with vm/qeval or use MsgRun` | `keeper.go:1355` | Onyx `5cVF…`; `gnokey query vm/qeval -data "<pkg>.<expr>"` works (ran it) |
+| bad_call (argument type) | `error parsing int64 "": …` | `gno.land/pkg/sdk/vm/convert.go:108` (one format per integer type) | Onyx `ot0/…` |
+| bad_call (no such function) | `name %s not declared` | `gnovm/pkg/gnolang/nodes.go:1856` | Onyx `9GmC…` |
 | compile_error | type-check errors (`<file>:<line>:<col>: <msg>`) | — | `local-addpkg-typecheck` |
 | realm_panic | `panic: <msg>` + frames `<Func> at <pkg>/<file>:<line>` in the VM's stack | — | `local-call-panic`, `local-call-panic-onchain`, Onyx `ig78…` |
 | signature | `signature verification failed; verify correct account, sequence, and chain-id` | `ante.go:302`, `ante.go:363` | `local-addpkg-chainid` (Hangover reads the node's real chain id from `/status`) |
@@ -78,6 +83,26 @@ Each rule in `internal/diag/rules.go` matches text the chain or gnokey really pr
 | unspendable_send | `… a package submitted under the "inert" policy cannot carry a payment, because init() runs in a later message …` | `keeper.go:1028` | Onyx `VG8k…` |
 | not_pkg_approver | `address %s is not a pkg approver` | `gno.land/pkg/sdk/vm/keeper_inert.go:78` | Onyx `ADBq…` |
 | stale_approval | `the parked package at %s is not the submission that was approved (approved the one from height %d, parked one is from height %d); it was re-submitted after review` (and the source-hash variant) | `keeper_inert.go:131-148` | Onyx `fdjG…` |
+
+## 4b. Coverage of every failed Onyx transaction
+
+`go run ./scripts/onyxstats failed.json` classifies, offline, every tx the indexer returns for
+`getTransactions(where:{success:{eq:false}})`: on 2026-12-10, 945 txs (heights 88,989 to 1,745,114),
+all 945 got a class (none left as unknown). A seeded random sample of 30 was checked by hand against
+the chain's own message (`go run ./scripts/onyxstats failed.json sample`); all 30 matched.
+
+| class | txs |
+|---|---|
+| realm_panic | 568 |
+| out_of_gas | 210 |
+| insufficient_funds | 73 |
+| package_not_live | 32 |
+| bad_call | 22 |
+| invalid_package_path | 16 |
+| package_exists | 12 |
+| unspendable_send | 5 |
+| not_pkg_approver | 4 |
+| namespace_unauthorized, storage_deposit_cap, stale_approval | 1 each |
 
 ## 5. Behaviour under the inert policy
 

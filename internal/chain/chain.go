@@ -275,6 +275,23 @@ func ParseTxSnapshot(raw []byte) (Tx, error) {
 	return out.Data.Txs[0].toTx(), nil
 }
 
+// ParseTxSnapshots decodes a saved indexer response holding many txs.
+func ParseTxSnapshots(raw []byte) ([]Tx, error) {
+	var out struct {
+		Data struct {
+			Txs []gqlTx `json:"getTransactions"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return nil, err
+	}
+	txs := make([]Tx, len(out.Data.Txs))
+	for i, g := range out.Data.Txs {
+		txs[i] = g.toTx()
+	}
+	return txs, nil
+}
+
 // TxsAtHeight returns every tx in a block.
 func (c *Client) TxsAtHeight(ctx context.Context, height int64) ([]Tx, Proof, error) {
 	q := fmt.Sprintf(`{ getTransactions(where:{block_height:{eq:%d}}) { %s } }`, height, txFields)

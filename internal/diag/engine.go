@@ -174,6 +174,7 @@ var rules = []rule{
 	ruleUnspendableSend,
 	ruleNotApprover,
 	ruleStaleApproval,
+	ruleBadCall,
 	ruleCompile,
 	ruleInvalidPath,
 	rulePkgNotLive,

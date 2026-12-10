@@ -1,0 +1,36 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "uTpD8oPVNwwUH48hbT5/FBwQ7trlQvLQcM+K8mtZxGQ=",
+    "block_height": 1495107,
+    "success": false,
+    "gas_wanted": 10000000,
+    "gas_used": 2113032,
+    "gas_fee": {
+     "amount": 10000000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g16hucg22xp3nvd95sr7qawwfs5hujwpelcx033j",
+       "pkg_path": "gno.land/r/g16hucg22xp3nvd95sr7qawwfs5hujwpelcx033j/survivor2",
+       "func": "CreateSeason",
+       "args": [
+        "\"Season 2\" 7"
+       ],
+       "send": "45000000ugnot",
+       "max_deposit": ""
+      }
+     }
+    ],
+    "response": {
+     "log": "recovered: wrong number of arguments in call to CreateSeason: want 3 got 2\nstack:\ngoroutine 2260 [running]:\nruntime/debug.Stack()\n\t/usr/local/go/src/runtime/debug/stack.go:26 +0x5e\ngithub.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runTx.func1()\n\t/gnoroot/tm2/pkg/sdk/baseapp.go:964 +0x1b6\npanic({0x1676360?, 0xc0b88a5070?})\n\t/usr/local/go/src/runtime/panic.go:783 +0x132\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.(*VMKeeper).Call(_, {{0x1ce82f8, 0xc0c9697d70}, 0x2, {0x1ce56e0, 0xc0a6930340}, {0x1ce84f0, 0xc1012cf8c0}, {0xc0fef1cae0, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/keeper.go:1434 +0x1ca5\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.handleMsgCall({_}, {{0x1ce82f8, 0xc164328990}, 0x2, {0x1ce56e0, 0xc0a6930340}, {0x1ce84f0, 0xc1012cf8c0}, {0xc0fef1cae0, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/handler.go:56 +0x85\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.Process({_}, {{0x1ce82f8, 0xc164328990}, 0x2, {0x1ce56e0, 0xc0a6930340}, {0x1ce84f0, 0xc1012cf8c0}, {0xc0fef1cae0, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/handler.go:32 +0xfb\ngithub.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runMsgs(_, {{0x1ce82f8, 0xc164328990}, 0x2, {0x1ce56e0, 0xc0a6930340}, {0x1ce84f0, 0xc1012cf8c0}, {0xc0fef1cae0, 0x6}, ...}, ...)\n... 32 more lines elided",
+     "error": "internal error"
+    }
+   }
+  ]
+ }
+}
