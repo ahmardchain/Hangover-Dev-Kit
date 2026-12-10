@@ -20,7 +20,7 @@ go build -o hangover ./cmd/hangover
 ./hangover tx nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs/liJm0Cs=
 ```
 
-That is a real failed call on Onyx. Or run the playground locally (static files, no backend):
+That is a real failed call on Onyx. Or open the playground, no install and no wallet: **https://hangover-pied.vercel.app** ([that same tx](https://hangover-pied.vercel.app/?tx=nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs%2FliJm0Cs%3D)). To run it locally (static files, no backend):
 
 ```bash
 scripts/build-web.sh && python3 -m http.server -d web 8000
