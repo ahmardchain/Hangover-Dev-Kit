@@ -28,7 +28,13 @@ const (
 	claudeAdd = "claude mcp add hangover -- hangover mcp"
 	jsonCfg   = `{ "mcpServers": { "hangover": { "command": "hangover", "args": ["mcp"] } } }`
 	demoURL   = repo + "/blob/main/docs/agent-demo.md"
+	hosted    = site + "/mcp"
+	hostedAdd = "claude mcp add --transport http hangover-hosted " + site + "/mcp"
 )
+
+// hostedLimits mirrors internal/mcp/http.go.
+var hostedLimits = fmt.Sprintf("explain_tx and explain_output only (no fix_command: there is no gnokey on the server). Stateless Streamable HTTP, one JSON-RPC message per POST. At most %d requests per minute per IP and %d per minute overall, per server instance; requests up to %d KiB and %d seconds. No accounts, no keys, nothing stored. For unlimited use and fix_command, install it and run `hangover mcp` locally.",
+	mcp.PerIPPerMinute, mcp.AllPerMinute, mcp.MaxBody>>10, int(mcp.RequestTimeout.Seconds()))
 
 // client config locations, each checked against the vendor's docs on 2026-12-10.
 type client struct{ Name, Where, Doc string }
@@ -64,6 +70,10 @@ func section() string {
 		w(`<dt>%s</dt><dd>%s <a href="%s">docs</a></dd>`, html.EscapeString(c.Name), h(c.Where), c.Doc)
 	}
 	w(`</dl>`)
+	w(`<h3>No install: hosted endpoint</h3>`)
+	w(`<p class="sub">For clients that connect to a URL (Streamable HTTP):</p>%s`, pre("a-hosted", hosted))
+	w(`<p class="sub">Claude Code</p>%s`, pre("a-hosted-claude", hostedAdd))
+	w(`<p class="note">%s</p>`, h(hostedLimits))
 	w(`</div><div>`)
 	w(`<h3>3. Tools the agent gets</h3>`)
 	w(`<table class="tools"><thead><tr><th>Tool</th><th>Takes</th><th>Returns</th></tr></thead><tbody>`)
@@ -107,6 +117,12 @@ func llms() string {
 		w("- %s: %s (%s)", c.Name, c.Where, c.Doc)
 	}
 	w("")
+	w("## Hosted endpoint (no install)")
+	w("")
+	w("    %s", hosted)
+	w("")
+	w("Claude Code: `%s`. %s", hostedAdd, hostedLimits)
+	w("")
 	w("## Tools")
 	w("")
 	for _, d := range mcp.ToolDocs {
@@ -140,6 +156,8 @@ func readme() string {
 	for _, c := range clients {
 		w("- **%s:** %s ([docs](%s))", c.Name, c.Where, c.Doc)
 	}
+	w("")
+	w("**No install:** a hosted endpoint at `%s` (Streamable HTTP). Claude Code: `%s`. %s", hosted, hostedAdd, hostedLimits)
 	w("")
 	w("| Tool | Takes | Returns |\n|---|---|---|")
 	for _, d := range mcp.ToolDocs {

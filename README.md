@@ -275,11 +275,13 @@ Other clients read an `mcpServers` file:
 - **Cursor:** `~/.cursor/mcp.json` for every project, or `.cursor/mcp.json` in one project. ([docs](https://cursor.com/docs/context/mcp))
 - **Claude Desktop:** macOS `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows `%APPDATA%\Claude\claude_desktop_config.json` (Settings → Developer → Edit Config opens it). Use the absolute path to `hangover` here, e.g. the output of `echo $(go env GOPATH)/bin/hangover`: apps started from the dock may not have Go's bin folder on their PATH. ([docs](https://modelcontextprotocol.io/docs/develop/connect-local-servers))
 
+**No install:** a hosted endpoint at `https://hangover-pied.vercel.app/mcp` (Streamable HTTP). Claude Code: `claude mcp add --transport http hangover-hosted https://hangover-pied.vercel.app/mcp`. explain_tx and explain_output only (no fix_command: there is no gnokey on the server). Stateless Streamable HTTP, one JSON-RPC message per POST. At most 20 requests per minute per IP and 300 per minute overall, per server instance; requests up to 256 KiB and 25 seconds. No accounts, no keys, nothing stored. For unlimited use and fix_command, install it and run `hangover mcp` locally.
+
 | Tool | Takes | Returns |
 |---|---|---|
 | `explain_tx`: Why did this Onyx transaction fail? | `hash` (base64 as gnokey prints it, or hex) | class, cause labelled verified or inferred, fix, corrected command when one applies, facts with the query behind each |
 | `explain_output`: Why did this gnokey run fail? | `output` (everything gnokey printed), optional `command` | the same diagnosis; with `command`, the corrected command sized from chain numbers |
-| `fix_command`: Size a gnokey maketx command before broadcasting | `command` (a full `gnokey maketx ...` line) | the command with `-gas-wanted`, `-gas-fee` and `-max-deposit` from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs `-simulate only` and never broadcasts |
+| `fix_command`: Size a gnokey maketx command before broadcasting. | `command` (a full `gnokey maketx ...` line) | the command with `-gas-wanted`, `-gas-fee` and `-max-deposit` from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs `-simulate only` and never broadcasts |
 
 `fix_command` needs gnokey installed locally and never broadcasts. The server also supports MCP `prompts`: `prompts/get debug_gnokey_failure` returns the prompt below, with the failed command and output appended when the client passes them.
 
