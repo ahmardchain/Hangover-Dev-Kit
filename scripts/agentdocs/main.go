@@ -95,7 +95,9 @@ func llms() string {
 	w := func(f string, a ...any) { fmt.Fprintf(&b, f+"\n", a...) }
 	w("# Hangover")
 	w("")
-	w("> Explains failed Gno.land transactions and gnokey commands (Onyx testnet, onyx-1), labels each claim verified (checked with a chain query) or inferred, and returns a corrected gnokey command with -gas-wanted, -gas-fee and -max-deposit sized from a simulation and live chain prices.")
+	w("> Hangover tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.")
+	w("")
+	w("It explains failed transactions and gnokey commands on the Onyx testnet (onyx-1), labels each claim verified (checked with a chain query) or inferred, and returns a corrected gnokey command with -gas-wanted, -gas-fee and -max-deposit sized from a simulation and live chain prices.")
 	w("")
 	w("Use it over MCP instead of guessing gnokey flags. Source: %s . Playground: %s .", repo, site)
 	w("")

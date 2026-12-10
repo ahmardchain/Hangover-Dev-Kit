@@ -52,7 +52,7 @@
   contains: ["veripulse"]
   summary: "call to veripulse.CreateTask crashed with \"unexpected node … veripulse:0:0\": the package is parked (inert) and was never enabled; its source imports the removed \"std\" package"
   fixed: "port veripulse off \"std\" (kb: std-package-removed) and re-submit; call once `hangover pkg` says live"
-  evidence: "the package is still inert today (hangover pkg gno.land/r/g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy/veripulse)"
+  evidence: "none: the package is still inert today (hangover pkg gno.land/r/g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy/veripulse)"
 
 - id: onyx-deploy-and-call
   tx: "dghHlrL/ibE4S9ExM99CcuaPIhvsmg9z18kAnu2FNXk="

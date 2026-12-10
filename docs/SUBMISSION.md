@@ -4,6 +4,8 @@
 
 **Tagline:** Your gnokey said no. Hangover tells you why, and hands you the command that works.
 
+**One-line description:** Hangover tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.
+
 **Description:**
 Hangover explains failed Gno.land transactions. Give it an Onyx tx hash, gnokey's error output, or the
 gnokey command you are about to run. It names the cause, explains it in plain English, marks each claim
@@ -21,7 +23,7 @@ to WebAssembly, querying Onyx from the browser), an MCP server for coding agents
 on-chain packages: p/…/whyfail (structured realm errors Hangover decodes exactly) and r/…/casebook
 (community explanations with votes).
 
-Proof: 45 real failures (Onyx txs and verbatim gnokey captures), 39 of them with evidence the fix works,
+Proof: 45 real failures (Onyx txs and verbatim gnokey captures), 31 of them with evidence the fix works,
 all tested in CI. Every Gno fact the rules rely on is listed with its source line or curl in docs/VERIFIED.md.
 
 **On-chain (live on Onyx):** https://onyx.testnets.gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail · https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook · https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo
