@@ -1,0 +1,354 @@
+// Command hangover explains failed gno.land transactions and gnokey runs, and
+// prints the gnokey command that works.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/ahmardchain/hangover/internal/casebook"
+	"github.com/ahmardchain/hangover/internal/chain"
+	"github.com/ahmardchain/hangover/internal/diag"
+	"github.com/ahmardchain/hangover/internal/fix"
+	"github.com/ahmardchain/hangover/internal/gnokey"
+	"github.com/ahmardchain/hangover/internal/mcp"
+	"github.com/ahmardchain/hangover/internal/render"
+)
+
+var version = "dev"
+
+const usage = `hangover: your gnokey said no. Hangover tells you why, and hands you the command that works.
+
+Usage:
+  hangover tx <hash>                     explain a failed transaction (Onyx by default)
+  gnokey maketx ... 2>&1 | hangover explain [--cmd '<the gnokey command>']
+                                         explain gnokey output read from stdin
+  hangover fix [--send] -- gnokey maketx ...
+                                         simulate, then print the command with right-sized
+                                         -gas-wanted, -gas-fee and -max-deposit
+  hangover pkg <pkgpath>                 is a package live, parked (inert) or absent, and why
+  hangover classes                       list the failure classes
+  hangover mcp                           run the MCP server on stdio (explain_tx, explain_output, fix_command)
+  hangover version
+
+Common flags:
+  --json        machine-readable output; exit code 1 when a failure was diagnosed
+  --proof       print the curl command behind every fact
+  --offline     do not query the network (explain only)
+  --headroom    fraction added on top of measured usage (default 0.20)
+  --rpc URL     RPC endpoint to read from (default the network's public RPC)
+  --casebook P  casebook realm to consult (default $HANGOVER_CASEBOOK or the deployed one)
+
+Environment: HANGOVER_RPC, HANGOVER_CASEBOOK, HANGOVER_GNO (gno binary for lint checks).
+`
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
+
+type common struct {
+	json, proof, offline, noColor bool
+	headroom                      float64
+	rpc, casebook                 string
+}
+
+func (c *common) register(fs *flag.FlagSet) {
+	fs.BoolVar(&c.json, "json", false, "JSON output")
+	fs.BoolVar(&c.proof, "proof", false, "print the query behind each fact")
+	fs.BoolVar(&c.offline, "offline", false, "do not query the network")
+	fs.BoolVar(&c.noColor, "no-color", false, "no ANSI colors")
+	fs.Float64Var(&c.headroom, "headroom", 0.20, "headroom over measured usage")
+	fs.StringVar(&c.rpc, "rpc", os.Getenv("HANGOVER_RPC"), "RPC endpoint override")
+	fs.StringVar(&c.casebook, "casebook", envOr("HANGOVER_CASEBOOK", casebook.DefaultPath), "casebook realm path ('' to disable)")
+}
+
+func (c *common) engine() *diag.Engine {
+	e := &diag.Engine{Headroom: c.headroom, Lint: gnoLint}
+	if !c.offline {
+		cl := chain.New(chain.Onyx)
+		cl.RPCOverride = c.rpc
+		e.Chain = cl
+		if c.casebook != "" {
+			e.Casebook = casebook.Reader(cl, c.casebook)
+		}
+	}
+	return e
+}
+
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprint(stderr, usage)
+		return 2
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer cancel()
+	sub, rest := args[0], args[1:]
+	var c common
+	fs := flag.NewFlagSet(sub, flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	c.register(fs)
+	switch sub {
+	case "tx":
+		if err := fs.Parse(reorder(rest)); err != nil {
+			return 2
+		}
+		if fs.NArg() != 1 {
+			fmt.Fprintln(stderr, "usage: hangover tx <hash>")
+			return 2
+		}
+		if c.offline {
+			fmt.Fprintln(stderr, "hangover tx reads the chain; drop --offline")
+			return 2
+		}
+		d, err := c.engine().DiagnoseTx(ctx, fs.Arg(0))
+		if err != nil {
+			fmt.Fprintln(stderr, "hangover:", err)
+			return 2
+		}
+		return emit(stdout, c, d)
+	case "explain":
+		var cmdline string
+		fs.StringVar(&cmdline, "cmd", "", "the gnokey command that produced the output")
+		if err := fs.Parse(reorder(rest)); err != nil {
+			return 2
+		}
+		in, err := io.ReadAll(io.LimitReader(stdin, 16<<20))
+		if err != nil {
+			fmt.Fprintln(stderr, "hangover:", err)
+			return 2
+		}
+		text := string(in)
+		if fs.NArg() > 0 { // text given as arguments
+			text = strings.Join(fs.Args(), " ")
+		}
+		var argv []string
+		if cmdline != "" {
+			argv = gnokey.SplitShell(cmdline)
+		}
+		d := c.engine().Diagnose(ctx, diag.FailureFromOutput(text, argv))
+		return emit(stdout, c, d)
+	case "fix":
+		var send bool
+		fs.BoolVar(&send, "send", false, "broadcast the corrected command after printing it")
+		if err := fs.Parse(rest); err != nil {
+			return 2
+		}
+		argv := fs.Args()
+		if len(argv) > 0 && argv[0] == "--" {
+			argv = argv[1:]
+		}
+		if len(argv) == 0 {
+			fmt.Fprintln(stderr, "usage: hangover fix [--send] -- gnokey maketx ...")
+			return 2
+		}
+		if !c.json {
+			fmt.Fprintln(stderr, "simulating with gnokey -simulate only (nothing is broadcast)…")
+		}
+		res, err := fix.Run(ctx, argv, fix.Options{Headroom: c.headroom, Engine: c.engine(), Stdin: stdin, Stderr: stderr, Send: send})
+		if err != nil {
+			fmt.Fprintln(stderr, "hangover:", err)
+			return 2
+		}
+		return emitFix(stdout, c, res, send)
+	case "pkg":
+		if err := fs.Parse(reorder(rest)); err != nil {
+			return 2
+		}
+		if fs.NArg() != 1 {
+			fmt.Fprintln(stderr, "usage: hangover pkg <pkgpath>")
+			return 2
+		}
+		d, err := pkgStatus(ctx, c.engine(), fs.Arg(0))
+		if err != nil {
+			fmt.Fprintln(stderr, "hangover:", err)
+			return 2
+		}
+		return emit(stdout, c, d)
+	case "classes":
+		for _, k := range diag.Classes {
+			fmt.Fprintf(stdout, "%-24s %s\n", k.Class, k.Title)
+		}
+		return 0
+	case "mcp":
+		if err := fs.Parse(rest); err != nil {
+			return 2
+		}
+		srv := mcp.Server{Engine: c.engine(), Version: version, Headroom: c.headroom}
+		if err := srv.Serve(ctx, stdin, stdout); err != nil && err != io.EOF {
+			fmt.Fprintln(stderr, "hangover mcp:", err)
+			return 1
+		}
+		return 0
+	case "version", "--version", "-v":
+		fmt.Fprintln(stdout, "hangover", version)
+		return 0
+	case "help", "-h", "--help":
+		fmt.Fprint(stdout, usage)
+		return 0
+	}
+	fmt.Fprintf(stderr, "unknown command %q\n\n%s", sub, usage)
+	return 2
+}
+
+func emit(w io.Writer, c common, d diag.Diagnosis) int {
+	if c.json {
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(d)
+	} else {
+		render.Text(w, d, render.Options{Proof: c.proof, Color: !c.noColor && isTerminal(w)})
+	}
+	if d.Failed() {
+		return 1
+	}
+	return 0
+}
+
+func emitFix(w io.Writer, c common, r *fix.Result, send bool) int {
+	if c.json {
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(r)
+		if r.OK {
+			return 0
+		}
+		return 1
+	}
+	o := render.Options{Proof: c.proof, Color: !c.noColor && isTerminal(w)}
+	if r.Diagnosis != nil {
+		fmt.Fprintln(w, "The simulation failed for a reason flag sizing cannot fix:")
+		fmt.Fprintln(w)
+		render.Text(w, *r.Diagnosis, o)
+		return 1
+	}
+	fmt.Fprintf(w, "measured: %d gas", r.GasUsed)
+	if r.StorageBytes > 0 {
+		fmt.Fprintf(w, ", %d bytes of storage (%dugnot deposit)", r.StorageBytes, r.StorageFee)
+	}
+	fmt.Fprintf(w, " · gas price %s\n\n", r.GasPrice)
+	fmt.Fprintln(w, r.Command)
+	fmt.Fprintln(w)
+	for _, n := range r.Notes {
+		fmt.Fprintln(w, "# "+n)
+	}
+	if send {
+		fmt.Fprintln(w)
+		fmt.Fprintln(w, "---- gnokey ----")
+		fmt.Fprint(w, r.Sent)
+		if r.SentDiagnosis != nil {
+			fmt.Fprintln(w)
+			render.Text(w, *r.SentDiagnosis, o)
+			return 1
+		}
+	}
+	return 0
+}
+
+func pkgStatus(ctx context.Context, e *diag.Engine, path string) (diag.Diagnosis, error) {
+	if e.Chain == nil {
+		return diag.Diagnosis{}, fmt.Errorf("hangover pkg reads the chain; drop --offline")
+	}
+	// Reuse the not-live rule by presenting a synthetic call failure.
+	meta, proof, err := e.Chain.PkgMeta(ctx, path)
+	if err != nil {
+		return diag.Diagnosis{}, err
+	}
+	if meta.Status == "live" {
+		return diag.Diagnosis{Class: diag.Success, Label: diag.Verified, Title: "the package is live",
+			Explanation: fmt.Sprintf("%s is live (creator %s).", path, meta.Creator), Fix: "Nothing to fix.",
+			Facts: []diag.Fact{{Text: path + " is live", Proof: &proof}}, Input: diag.InputSummary{Origin: "pkg", PkgPath: path}}, nil
+	}
+	f := diag.Failure{Origin: "pkg", Text: "unexpected node with location " + path + ":0:0", Msg: &chain.Msg{PkgPath: path}}
+	d := e.Diagnose(ctx, f)
+	d.Facts = d.Facts[1:] // drop the synthetic "the node failed with" fact
+	switch meta.Status {
+	case "absent":
+		d.Explanation = path + " does not exist: nothing was ever deployed or parked there."
+		d.Fix = "Deploy it, or check the path."
+	case "inert":
+		d.Explanation = strings.Replace(d.Explanation, "You called "+path+", but that package is parked", path+" is parked", 1)
+	}
+	return d, nil
+}
+
+// gnoLint type-checks files with a local `gno` binary, if one is installed.
+func gnoLint(ctx context.Context, pkgPath string, files map[string]string) (string, error) {
+	bin := os.Getenv("HANGOVER_GNO")
+	if bin == "" {
+		p, err := exec.LookPath("gno")
+		if err != nil {
+			return "", err
+		}
+		bin = p
+	}
+	dir, err := os.MkdirTemp("", "hangover-lint-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(dir)
+	for name, body := range files {
+		if strings.Contains(name, "/") || strings.Contains(name, "..") {
+			continue
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil {
+			return "", err
+		}
+	}
+	if _, ok := files["gnomod.toml"]; !ok {
+		_ = os.WriteFile(filepath.Join(dir, "gnomod.toml"), []byte(fmt.Sprintf("module = %q\ngno = \"0.9\"\n", pkgPath)), 0o600)
+	}
+	cctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(cctx, bin, "lint", ".")
+	cmd.Dir = dir
+	out, _ := cmd.CombinedOutput()
+	return string(out), nil
+}
+
+// reorder moves flags ahead of positional args so `hangover tx HASH --json`
+// works with the standard flag package.
+func reorder(args []string) []string {
+	var flags, pos []string
+	valueFlags := map[string]bool{"--headroom": true, "-headroom": true, "--rpc": true, "-rpc": true, "--casebook": true, "-casebook": true, "--cmd": true, "-cmd": true}
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		if a == "--" {
+			pos = append(pos, args[i+1:]...)
+			break
+		}
+		if strings.HasPrefix(a, "-") && a != "-" {
+			flags = append(flags, a)
+			if valueFlags[a] && i+1 < len(args) {
+				flags = append(flags, args[i+1])
+				i++
+			}
+			continue
+		}
+		pos = append(pos, a)
+	}
+	return append(flags, pos...)
+}
+
+func envOr(k, def string) string {
+	if v, ok := os.LookupEnv(k); ok {
+		return v
+	}
+	return def
+}
+
+func isTerminal(w io.Writer) bool {
+	f, ok := w.(*os.File)
+	if !ok {
+		return false
+	}
+	st, err := f.Stat()
+	return err == nil && st.Mode()&os.ModeCharDevice != 0
+}

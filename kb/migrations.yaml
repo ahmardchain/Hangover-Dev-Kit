@@ -1,0 +1,71 @@
+# Known migrations: compile errors that come from code written against an
+# older Gno API, mapped to the current spelling.
+#
+# Every entry is verified twice:
+#   1. `source` points at the current API in gnolang/gno v1.8.1-rc.1 (the
+#      release Onyx runs) and master b58faede (2026-12-09).
+#   2. `broken` and `fixed` are real packages under testdata/: `gno lint`
+#      (v1.8.1-rc.1) prints `error` for `broken` and passes `fixed`.
+#      tests in kb/kb_test.go keep those files and this table in step, and
+#      scripts/verify-migrations.sh re-runs gno lint on them.
+#
+# `match` is a Go regexp tested against the compile error text.
+# `import` entries also fire on a static scan of the source (no compiler
+# needed), which is how Hangover explains a package parked on Onyx.
+
+migrations:
+  - id: banker-newbanker-arity
+    match: 'not enough arguments in call to banker\.NewBanker'
+    title: banker.NewBanker now takes the realm as a second argument
+    old: banker.NewBanker(banker.BankerTypeRealmSend)
+    new: banker.NewBanker(banker.BankerTypeRealmSend, cur)
+    hint: >-
+      Pass your function's `cur realm` (the function must be crossing:
+      `func F(cur realm, ...)`). The banker is bound to that realm.
+    source: gnovm/stdlibs/chain/banker/banker.gno:117 `func NewBanker(bt BankerType, rlm realm) Banker`
+    broken: testdata/migrations/bankerarity
+    fixed: testdata/migrations-fixed/bankerarity
+    error: 'not enough arguments in call to banker.NewBanker'
+
+  - id: std-package-removed
+    match: '(stdlibs/std: no such file or directory|unknown import path "std"|could not import std\b|package std is not in std)'
+    import: std
+    title: the `std` package no longer exists
+    old: import "std"
+    new: import "chain", "chain/runtime", "chain/banker" (and cur realm)
+    hint: >-
+      `std` was split up. Addresses and coins are in `chain`, the banker is
+      `chain/banker`, chain height and ID are `chain/runtime`, and the
+      caller is `cur.Previous()` inside a crossing function
+      `func F(cur realm, ...)`.
+    source: gnovm/stdlibs/ has no std/ directory; chain/, chain/runtime/, chain/banker/ exist
+    broken: testdata/migrations/stdimport
+    error: 'stdlibs/std: no such file or directory'
+
+  - id: runtime-previousrealm-moved
+    match: 'undefined: runtime\.(PreviousRealm|CurrentRealm|OriginCaller|OriginSend)'
+    title: runtime.PreviousRealm and friends moved out of chain/runtime
+    old: runtime.PreviousRealm().Address()
+    new: cur.Previous().Address()
+    hint: >-
+      Inside a crossing function `func F(cur realm, ...)` use
+      `cur.Previous()`. The unchecked forms now live in
+      `chain/runtime/unsafe` (`unsafe.PreviousRealm()`), which the security
+      guide warns against.
+    source: gnovm/stdlibs/chain/runtime/unsafe/unsafe.gno:26 `func PreviousRealm() runtime.Realm`; docs/resources/gno-interrealm-v2.md:431 `cur.Previous().Address()`
+    broken: testdata/migrations/runtimeprev
+    fixed: testdata/migrations-fixed/runtimeprev
+    error: 'undefined: runtime.PreviousRealm'
+
+  - id: crossing-builtin-removed
+    match: 'undefined: crossing'
+    title: crossing() was replaced by a `cur realm` first parameter
+    old: "func Inc() int { crossing(); ... }"
+    new: "func Inc(cur realm) int { ... }"
+    hint: >-
+      Interrealm v2 marks a crossing function by its first parameter
+      `cur realm`, and callers write `pkg.Inc(cross)`.
+    source: docs/resources/gno-interrealm-v2.md (v1.8.1-rc.1)
+    broken: testdata/migrations/crossingcall
+    fixed: testdata/migrations-fixed/crossingcall
+    error: 'undefined: crossing'

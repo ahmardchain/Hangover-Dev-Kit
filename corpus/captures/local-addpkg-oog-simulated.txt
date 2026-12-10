@@ -1,0 +1,23 @@
+# captured: 2026-12-10T02:29:43Z
+# gnokey: v1.8.1-rc.1 (built from module source)
+# exit: 1
+# remote: local gnoland v1.8.1-rc.1, chain-id hangover-local (permissionless code policy)
+# command: /tmp/claude-0/s/938702366794/scratchpad/bin/gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -pkgdir testdata/pkgs/counter -gas-fee 1000ugnot -gas-wanted 1000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+GAS WANTED: 1000000
+GAS USED:   3623589
+HEIGHT:     0
+STORAGE DELTA:  5063 bytes
+STORAGE FEE:    506300ugnot
+TOTAL TX COST:  507300ugnot
+EVENTS:     [{"bytes_delta":5063,"fee_delta":{"denom":"ugnot","amount":506300},"pkg_path":"gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter"}]
+INFO:       suggested gas-wanted (gas used + 5%): 3804769
+TX HASH:    
+PKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter
+--= Error =--
+Data: out of gas error
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:gas used (3623589) exceeds tx's gas wanted (1000000) during operation: simulation
+--= /Error =--
+

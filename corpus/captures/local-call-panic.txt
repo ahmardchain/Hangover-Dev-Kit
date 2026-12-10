@@ -1,0 +1,35 @@
+# captured: 2026-12-10T02:29:49Z
+# gnokey: v1.8.1-rc.1 (built from module source)
+# exit: 1
+# remote: local gnoland v1.8.1-rc.1, chain-id hangover-local (permissionless code policy)
+# command: /tmp/claude-0/s/938702366794/scratchpad/bin/gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -func Inc -args 0 -gas-fee 10000ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+GAS WANTED: 10000000
+GAS USED:   1126236
+HEIGHT:     0
+EVENTS:     []
+INFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 1182548
+TX HASH:    
+--= Error =--
+Data: counter: Inc: step must be positive, got 0
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: errors.FmtError{format:"counter: Inc: step must be positive, got 0", args:[]interface {}(nil)}
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: counter: Inc: step must be positive, got 0
+Stacktrace:
+panic: counter: Inc: step must be positive, got 0
+Inc at gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter/counter.gno:17
+
+
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:88
+    1  gno/tm2/pkg/errors/errors.go:103
+    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567
+    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521
+    4  toolchain/runtime/panic.go:783
+    5  gno/gnovm/pkg/gnolang/machine.go:1891
+... 28 more lines elided,events:[]
+--= /Error =--
+

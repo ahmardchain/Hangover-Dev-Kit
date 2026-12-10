@@ -1,0 +1,36 @@
+# captured: 2026-12-10T02:29:44Z
+# gnokey: v1.8.1-rc.1 (built from module source)
+# exit: 1
+# remote: local gnoland v1.8.1-rc.1, chain-id hangover-local (permissionless code policy)
+# command: /tmp/claude-0/s/938702366794/scratchpad/bin/gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter -pkgdir testdata/pkgs/counter -gas-fee 10000ugnot -gas-wanted 10000000 -chainid onyx-1 -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+GAS WANTED: 10000000
+GAS USED:   0
+HEIGHT:     0
+EVENTS:     []
+INFO:       suggested gas-wanted (gas used + 5%): 0
+TX HASH:    
+PKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter
+--= Error =--
+Data: unauthorized error
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:--= Error =--
+Data: std.UnauthorizedError{abciError:std.abciError{}}
+Msg Traces:
+    0  gno/tm2/pkg/std/errors.go:86 - signature verification failed; verify correct account, sequence, and chain-id
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:93
+    1  gno/tm2/pkg/std/errors.go:86
+    2  gno/tm2/pkg/sdk/auth/ante.go:363
+    3  gno/gno.land/pkg/gnoland/app.go:242
+    4  gno/tm2/pkg/sdk/baseapp.go:1057
+    5  gno/tm2/pkg/sdk/helpers.go:127
+    6  gno/tm2/pkg/sdk/baseapp.go:503
+    7  gno/tm2/pkg/sdk/baseapp.go:466
+    8  gno/tm2/pkg/bft/abci/client/local_client.go:193
+    9  gno/tm2/pkg/bft/appconn/app_conn.go:144
+   10  gno/tm2/pkg/bft/rpc/core/abci.go:31
+... 17 more lines elided
+--= /Error =--
+

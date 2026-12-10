@@ -1,0 +1,35 @@
+# captured: 2026-12-10T02:29:54Z
+# gnokey: v1.8.1-rc.1 (built from module source)
+# exit: 1
+# remote: local gnoland v1.8.1-rc.1, chain-id hangover-local (permissionless code policy)
+# command: /tmp/claude-0/s/938702366794/scratchpad/bin/gnokey maketx send -to g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr -send 1ugnot -gas-fee 99999999999999ugnot -gas-wanted 1000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+GAS WANTED: 1000000
+GAS USED:   0
+HEIGHT:     0
+EVENTS:     []
+INFO:       suggested gas-wanted (gas used + 5%): 0
+TX HASH:    
+--= Error =--
+Data: insufficient funds error
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:--= Error =--
+Data: std.InsufficientFundsError{abciError:std.abciError{}}
+Msg Traces:
+    0  gno/tm2/pkg/std/errors.go:90 - insufficient funds to pay for fees; 9999999461700ugnot < 99999999999999ugnot
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:93
+    1  gno/tm2/pkg/std/errors.go:90
+    2  gno/tm2/pkg/sdk/auth/ante.go:527
+    3  gno/tm2/pkg/sdk/auth/ante.go:213
+    4  gno/gno.land/pkg/gnoland/app.go:242
+    5  gno/tm2/pkg/sdk/baseapp.go:1057
+    6  gno/tm2/pkg/sdk/helpers.go:127
+    7  gno/tm2/pkg/sdk/baseapp.go:503
+    8  gno/tm2/pkg/sdk/baseapp.go:466
+    9  gno/tm2/pkg/bft/abci/client/local_client.go:193
+   10  gno/tm2/pkg/bft/appconn/app_conn.go:144
+... 18 more lines elided
+--= /Error =--
+

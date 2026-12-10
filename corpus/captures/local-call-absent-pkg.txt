@@ -1,0 +1,35 @@
+# captured: 2026-12-10T02:29:24Z
+# gnokey: v1.8.1-rc.1 (built from module source)
+# exit: 1
+# remote: local gnoland v1.8.1-rc.1, chain-id hangover-local (permissionless code policy)
+# command: /tmp/claude-0/s/938702366794/scratchpad/bin/gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/counter1 -func Inc -args 0 -gas-fee 10000ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+GAS WANTED: 10000000
+GAS USED:   741732
+HEIGHT:     0
+EVENTS:     []
+INFO:       suggested gas-wanted (gas used + 5%): 778819
+TX HASH:    
+--= Error =--
+Data: internal error
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:recovered: unexpected node with location gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/counter1:0:0
+stack:
+goroutine 127 [running]:
+runtime/debug.Stack()
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.25.9.linux-amd64/src/runtime/debug/stack.go:26 +0x5e
+github.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runTx.func1()
+	/tmp/claude-0/s/938702366794/scratchpad/gno181/tm2/pkg/sdk/baseapp.go:964 +0x1b6
+panic({0x1773a60?, 0xc003c1a890?})
+	/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.25.9.linux-amd64/src/runtime/panic.go:783 +0x132
+github.com/gnolang/gno/gnovm/pkg/gnolang.(*defaultStore).GetBlockNode(0x1e155c0?, {{0xc016e4c580, 0x3c}, {0x0, 0x0}, {{0x0, 0x0}, {0x0, 0x0}, 0x0}})
+	/tmp/claude-0/s/938702366794/scratchpad/gno181/gnovm/pkg/gnolang/store.go:947 +0xf4
+github.com/gnolang/gno/gno.land/pkg/sdk/vm.(*VMKeeper).Call(_, {{0x1dec998, 0xc019602ae0}, 0x1, {0x1de9d80, 0xc007113a10}, {0x1decb90, 0xc016e28420}, {0xc015dbecc0, 0xe}, ...}, ...)
+	/tmp/claude-0/s/938702366794/scratchpad/gno181/gno.land/pkg/sdk/vm/keeper.go:1352 +0x1aa
+github.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.handleMsgCall({_}, {{0x1dec998, 0xc019602ae0}, 0x1, {0x1de9d80, 0xc007113a10}, {0x1decb90, 0xc016e28420}, {0xc015dbecc0, 0xe}, ...}, ...)
+	/tmp/claude-0/s/938702366794/scratchpad/gno181/gno.land/pkg/sdk/vm/handler.go:56 +0x85
+github.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.Process({_}, {{0x1dec998, 0xc019602ae0}, 0x1, {0x1de9d80, 0xc007113a10}, {0x1decb90, 0xc016e28420}, {0xc015dbecc0, 0xe}, ...}, ...)
+... 48 more lines elided
+--= /Error =--
+

@@ -1,0 +1,36 @@
+# captured: 2026-12-10T02:29:44Z
+# gnokey: v1.8.1-rc.1 (built from module source)
+# exit: 1
+# remote: local gnoland v1.8.1-rc.1, chain-id hangover-local (permissionless code policy)
+# command: /tmp/claude-0/s/938702366794/scratchpad/bin/gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/bankerarity -pkgdir testdata/migrations/bankerarity -gas-fee 10000ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+GAS WANTED: 10000000
+GAS USED:   967209
+HEIGHT:     0
+EVENTS:     []
+INFO:       vm.version=develop, suggested gas-wanted (gas used + 5%): 1015570
+TX HASH:    
+PKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/bankerarity
+--= Error =--
+Data: invalid gno package; type check failed
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: vm.TypeCheckError{abciError:vm.abciError{}}
+Msg Traces:
+    0  gno/gno.land/pkg/sdk/vm/errors.go:137 - gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/bankerarity/bankerarity.gno:6:50: not enough arguments in call to banker.NewBanker
+	have (banker.BankerType)
+	want (banker.BankerType, banker.realm)
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:93
+    1  gno/gno.land/pkg/sdk/vm/errors.go:137
+    2  gno/gno.land/pkg/sdk/vm/keeper.go:1214
+    3  gno/gno.land/pkg/sdk/vm/handler.go:47
+    4  gno/gno.land/pkg/sdk/vm/handler.go:30
+    5  gno/tm2/pkg/sdk/baseapp.go:833
+    6  gno/tm2/pkg/sdk/baseapp.go:1104
+    7  gno/tm2/pkg/sdk/helpers.go:127
+    8  gno/tm2/pkg/sdk/baseapp.go:503
+... 21 more lines elided,events:[]
+--= /Error =--
+
