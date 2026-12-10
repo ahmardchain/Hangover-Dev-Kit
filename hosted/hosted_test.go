@@ -1,4 +1,4 @@
-package handler
+package hosted
 
 import (
 	"net/http"
@@ -18,7 +18,7 @@ func TestHostedOnline(t *testing.T) {
 	r := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(body))
 	r.Header.Set("X-Forwarded-For", "9.9.9.9")
 	w := httptest.NewRecorder()
-	Handler(w, r)
+	Handler().ServeHTTP(w, r)
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "storage_deposit_cap") || !strings.Contains(w.Body.String(), `\"label\":\"verified\"`) && !strings.Contains(w.Body.String(), `"label":"verified"`) {
 		t.Fatalf("%d %.600s", w.Code, w.Body)
 	}

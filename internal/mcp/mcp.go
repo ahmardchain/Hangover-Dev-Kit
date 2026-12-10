@@ -105,7 +105,7 @@ var ToolDocs = []ToolDoc{
 		"class, cause labelled verified or inferred, fix, corrected command when one applies, facts with the query behind each"},
 	{"explain_output", "Why did this gnokey run fail?", "`output` (everything gnokey printed), optional `command`",
 		"the same diagnosis; with `command`, the corrected command sized from chain numbers"},
-	{"fix_command", "Size a gnokey maketx command before broadcasting", "`command` (a full `gnokey maketx ...` line)",
+	{"fix_command", "Size a gnokey maketx command before broadcasting.", "`command` (a full `gnokey maketx ...` line)",
 		"the command with `-gas-wanted`, `-gas-fee` and `-max-deposit` from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs `-simulate only` and never broadcasts"},
 }
 
