@@ -4,7 +4,7 @@
 ![network](https://img.shields.io/badge/network-onyx--1%20(gno%20v1.8.1--rc.1)-2e6f8e)
 ![corpus](https://img.shields.io/badge/corpus-45%20real%20failures-e3120b)
 
-**Your gnokey said no. Hangover tells you why, and hands you the command that works.**
+**Failed Gno transaction? Know why. Get the fix.**
 
 Hangover tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.
 
@@ -18,21 +18,17 @@ It ships as a CLI, a no-wallet web playground (the same engine compiled to WebAs
 
 Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail).
 
-## Try it in 30 seconds
+## For judges: try it in 30 seconds
 
-```bash
-git clone https://github.com/ahmardchain/hangover && cd hangover
-go build -o hangover ./cmd/hangover
-./hangover tx nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs/liJm0Cs=
-```
+Open the playground: **https://hangover-pied.vercel.app**. No install, no wallet. Each link below runs a real Onyx failure on load:
 
-That is a real failed call on Onyx. Or open the playground, no install and no wallet: **https://hangover-pied.vercel.app** ([that same tx](https://hangover-pied.vercel.app/?tx=nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs%2FliJm0Cs%3D)). To run it locally (static files, no backend):
+| Click | What you'll see |
+|---|---|
+| [Deposit cap too low](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap) | `storage_deposit_cap` ✔ verified: the call adds 221,063 bytes, so it must lock 22,106,300ugnot at the live 100ugnot per byte, and `-max-deposit` was 20,000,000ugnot → the corrected command with `-max-deposit 26528000ugnot`, and the math behind it |
+| [Raw "internal error"](https://hangover-pied.vercel.app/?ex=onyx-call-own-parked) | our own call made before Onyx's approvers enabled the package: the chain said only "internal error" (under *what the chain said, verbatim*); Hangover says `package_not_live`: the package was enabled after the call, so call it again (marked ~ inferred, because it is live now) |
+| [Structured realm panic](https://hangover-pied.vercel.app/?ex=onyx-whyfail-onchain) | `realm_panic` ✔ verified: a whyfail panic decoded exactly (code `bad_amount`, "n must be 1..100, got 500"), the on-chain source at `hangoverdemo.gno:25`, and casebook entry #1 read from Onyx |
 
-```bash
-scripts/build-web.sh && python3 -m http.server -d web 8000
-```
-
-Then open http://localhost:8000. Every example in its list is a real failure and runs in one click; `?ex=<case-id>` or `?tx=<hash>` links run on load.
+Then paste any failed Onyx tx hash, or gnokey output, into the box.
 
 ## The problem
 
@@ -265,6 +261,30 @@ Other Gnome Tavern tools look at Gno transactions too. They answer different que
 costcard is the closest: it measures gas and deposits from real transactions. It works forward from code you are about to merge and reports a cost. Hangover works backward from a failure that already happened (a tx hash or gnokey's output, including transactions that never reached a block), names the cause, and outputs a fixed gnokey command whose `-gas-wanted`, `-gas-fee` and `-max-deposit` come from a simulation and live chain prices. The others measure what code costs; Hangover tells you why a transaction failed and what to send instead.
 
 ## Usage
+
+### Install the CLI
+
+```bash
+go install github.com/ahmardchain/hangover/cmd/hangover@latest
+```
+
+Or build from source:
+
+```bash
+git clone https://github.com/ahmardchain/hangover && cd hangover
+go build -o hangover ./cmd/hangover
+./hangover tx nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs/liJm0Cs=
+```
+
+That is a real failed call on Onyx ([the same tx in the playground](https://hangover-pied.vercel.app/?tx=nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs%2FliJm0Cs%3D)). To run the playground locally (static files, no backend):
+
+```bash
+scripts/build-web.sh && python3 -m http.server -d web 8000
+```
+
+Then open http://localhost:8000. Every example in its list is a real failure and runs in one click; `?ex=<case-id>` or `?tx=<hash>` links run on load.
+
+### Commands
 
 ```text
 hangover tx <hash>                       explain a failed Onyx transaction (base64 or hex hash)

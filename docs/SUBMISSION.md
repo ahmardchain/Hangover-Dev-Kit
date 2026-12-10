@@ -2,7 +2,7 @@
 
 **Name:** Hangover
 
-**Tagline:** Your gnokey said no. Hangover tells you why, and hands you the command that works.
+**Tagline:** Failed Gno transaction? Know why. Get the fix.
 
 **One-line description:** Hangover tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.
 

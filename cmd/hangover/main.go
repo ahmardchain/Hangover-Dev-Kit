@@ -25,7 +25,7 @@ import (
 
 var version = "dev"
 
-const usage = `hangover: your gnokey said no. Hangover tells you why, and hands you the command that works.
+const usage = `hangover: Failed Gno transaction? Know why. Get the fix.
 
 Usage:
   hangover tx <hash>                     explain a failed transaction (Onyx by default)
