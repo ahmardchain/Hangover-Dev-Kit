@@ -1,0 +1,15 @@
+# Demo video script (under 3 minutes)
+
+Everything shown is real: Onyx transactions from `corpus/cases.yaml` and commands from this repo.
+Record at 1280×720 or larger, terminal font 18px+.
+
+| Time | Screen | Say |
+|---|---|---|
+| 0:00–0:15 | Playground, `?ex=onyx-call-inert-pkg` loading | "Your gnokey said no. On Onyx, this call failed with just *internal error*." |
+| 0:15–0:45 | The slip: `package_not_live ✔ verified`, why, fix, facts | "Hangover looked it up: the package is parked by the inert policy, and it will never be enabled, because its source imports `std`, which no longer exists. Each fact has the query behind it." Open one proof. |
+| 0:45–1:10 | Click `onyx-deposit-cap` | "Here a call needed 22.1M ugnot of storage deposit with a 20M cap. Hangover computes the deposit from the live storage price and rewrites the command." Point at the copy button and the math note. |
+| 1:10–1:40 | Terminal: `hangover fix --send -- gnokey maketx addpkg … -gas-wanted 1000000 -max-deposit 1000ugnot …` on the local node | "Before broadcasting, `fix` simulates the deploy, sizes gas, fee and deposit with 20% headroom, and only sends with --send. OK at height N." |
+| 1:40–2:05 | Terminal: `hangover tx uTpD8oPVNwwUH48hbT5/FBwQ7trlQvLQcM+K8mtZxGQ=` | "Two values packed into one -args. The chain said *wrong number of arguments*; Hangover shows the exact split." |
+| 2:05–2:30 | `onchain/p/whyfail` code + `hangover explain` on `local-whyfail-onchain` with the casebook entry | "Realms can use whyfail for stable error codes. Hangover decodes them exactly, and only when the stack proves the realm raised it. The casebook realm adds community explanations." |
+| 2:30–2:50 | README corpus table, CI badge, `go run ./scripts/onyxstats failed.json` | "37 real failures with proof the fixes work, and every one of Onyx's 945 failed transactions gets a class. All in CI." |
+| 2:50–3:00 | Title card | "Hangover. Why it failed, and the command that works." |
