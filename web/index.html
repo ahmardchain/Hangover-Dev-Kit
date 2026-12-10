@@ -118,7 +118,7 @@ footer p{margin:0;max-width:90ch}
 <header class="band"><div class="wrap head"><div>
   <div class="tab">Hangover</div>
   <h1>Failed Gno transaction? Know why. Get the fix.</h1>
-  <p class="lede">Paste an Onyx transaction hash or gnokey's error output. The same engine as the <a href="https://github.com/ahmardchain/hangover">hangover CLI</a> runs in your browser and checks each claim against the live chain. No wallet, no server. <a href="classes.html">All failure classes</a> · <a href="#agents">Using a coding agent?</a></p>
+  <p class="lede">Paste an Onyx transaction hash or gnokey's error output. The same engine as the <a href="https://github.com/ahmardchain/Hangover-Dev-Kit">hangover CLI</a> runs in your browser and checks each claim against the live chain. No wallet, no server. <a href="classes.html">All failure classes</a> · <a href="#agents">Using a coding agent?</a></p>
   </div>
   <dl class="figs">
     <div><dt>real failures in the corpus</dt><dd id="n-cases">33</dd></div>
@@ -167,7 +167,7 @@ footer p{margin:0;max-width:90ch}
 <p class="lede">Coding agents guess gnokey flags too. Give them Hangover over MCP, so they read the cause before they retry.</p>
 <div class="agrid"><div>
 <h3>1. Install: download the binary or go install</h3>
-<p class="sub">Linux or macOS, no Go needed</p><div class="cmd"><pre id="a-download">curl -fsSL https://github.com/ahmardchain/hangover/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover &amp;&amp; sudo mv hangover /usr/local/bin/</pre><button class="copy" type="button" data-copy="a-download">Copy</button></div><p class="note">Windows and every other build: <a href="https://github.com/ahmardchain/hangover/releases/latest">latest release</a>.</p>
+<p class="sub">Linux or macOS, no Go needed</p><div class="cmd"><pre id="a-download">curl -fsSL https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover &amp;&amp; sudo mv hangover /usr/local/bin/</pre><button class="copy" type="button" data-copy="a-download">Copy</button></div><p class="note">Windows and every other build: <a href="https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest">latest release</a>.</p>
 <p class="sub">Or with Go 1.24+</p><div class="cmd"><pre id="a-install">go install github.com/ahmardchain/hangover/cmd/hangover@latest</pre><button class="copy" type="button" data-copy="a-install">Copy</button></div><p class="note">The binary lands in <code>$(go env GOPATH)/bin</code>.</p>
 <h3>2. Connect</h3>
 <p class="sub">Claude Code</p><div class="cmd"><pre id="a-claude">claude mcp add hangover -- hangover mcp</pre><button class="copy" type="button" data-copy="a-claude">Copy</button></div>
@@ -201,7 +201,7 @@ footer p{margin:0;max-width:90ch}
 5. For namespace, compile, panic or signature failures, apply the fix it describes. Do not retry the same command unchanged.
 6. Before a first deploy, call doctor. To deploy or call, use the deploy and call tools: show the user the sized command and pass confirm &#34;yes&#34; only after they approve it.
 7. Never broadcast without the user&#39;s approval.</pre><button class="copy" type="button" data-copy="a-prompt">Copy</button></div>
-<p class="note">Tested with a real agent on corpus case <code>onyx-deposit-cap</code> and on a failing deploy: <a href="https://github.com/ahmardchain/hangover/blob/main/docs/agent-demo.md">unedited transcript</a>. In the second run the agent skipped step 2; the transcript says so.</p>
+<p class="note">Tested with a real agent on corpus case <code>onyx-deposit-cap</code> and on a failing deploy: <a href="https://github.com/ahmardchain/Hangover-Dev-Kit/blob/main/docs/agent-demo.md">unedited transcript</a>. In the second run the agent skipped step 2; the transcript says so.</p>
 <p class="note">Agents that read URLs can set themselves up from <a href="llms.txt">/llms.txt</a>.</p>
 </div></div></div></section>
 

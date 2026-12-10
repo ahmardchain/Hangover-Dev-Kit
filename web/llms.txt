@@ -4,13 +4,13 @@
 
 It explains failed transactions and gnokey commands on the Onyx testnet (onyx-1), labels each claim verified (checked with a chain query) or inferred, and returns a corrected gnokey command with -gas-wanted, -gas-fee and -max-deposit sized from a simulation and live chain prices.
 
-Use it over MCP instead of guessing gnokey flags. Source: https://github.com/ahmardchain/hangover . Playground: https://hangover-pied.vercel.app .
+Use it over MCP instead of guessing gnokey flags. Source: https://github.com/ahmardchain/Hangover-Dev-Kit . Playground: https://hangover-pied.vercel.app .
 
 ## Install
 
-Download the binary (Linux or macOS; Windows builds are on https://github.com/ahmardchain/hangover/releases/latest):
+Download the binary (Linux or macOS; Windows builds are on https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest):
 
-    curl -fsSL https://github.com/ahmardchain/hangover/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/
+    curl -fsSL https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/
 
 Or with Go 1.24+:
 
@@ -62,6 +62,6 @@ Add to CLAUDE.md, AGENTS.md or .cursorrules:
 
 ## More
 
-- Agent transcript: https://github.com/ahmardchain/hangover/blob/main/docs/agent-demo.md
-- README: https://github.com/ahmardchain/hangover#readme
-- Verified facts behind every rule: https://github.com/ahmardchain/hangover/blob/main/docs/VERIFIED.md
+- Agent transcript: https://github.com/ahmardchain/Hangover-Dev-Kit/blob/main/docs/agent-demo.md
+- README: https://github.com/ahmardchain/Hangover-Dev-Kit#readme
+- Verified facts behind every rule: https://github.com/ahmardchain/Hangover-Dev-Kit/blob/main/docs/VERIFIED.md

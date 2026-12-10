@@ -23,10 +23,10 @@ import (
 
 const (
 	site      = "https://hangover-pied.vercel.app"
-	repo      = "https://github.com/ahmardchain/hangover"
+	repo      = "https://github.com/ahmardchain/Hangover-Dev-Kit"
 	install   = "go install github.com/ahmardchain/hangover/cmd/hangover@latest"
-	download  = "curl -fsSL https://github.com/ahmardchain/hangover/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/"
-	releases  = "https://github.com/ahmardchain/hangover/releases/latest"
+	download  = "curl -fsSL https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/"
+	releases  = "https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest"
 	claudeAdd = "claude mcp add hangover -- hangover mcp"
 	jsonCfg   = `{ "mcpServers": { "hangover": { "command": "hangover", "args": ["mcp"] } } }`
 	demoURL   = repo + "/blob/main/docs/agent-demo.md"

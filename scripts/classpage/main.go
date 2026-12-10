@@ -23,7 +23,7 @@ import (
 
 const (
 	site = "https://hangover-pied.vercel.app"
-	repo = "https://github.com/ahmardchain/hangover"
+	repo = "https://github.com/ahmardchain/Hangover-Dev-Kit"
 )
 
 // Preferred examples: our own Onyx failures with proof the fix works.

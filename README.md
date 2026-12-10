@@ -1,6 +1,6 @@
-# Hangover
+# Hangover Dev Kit
 
-[![ci](https://github.com/ahmardchain/hangover/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmardchain/hangover/actions/workflows/ci.yml)
+[![ci](https://github.com/ahmardchain/Hangover-Dev-Kit/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmardchain/Hangover-Dev-Kit/actions/workflows/ci.yml)
 ![network](https://img.shields.io/badge/network-onyx--1%20(gno%20v1.8.1--rc.1)-2e6f8e)
 ![corpus](https://img.shields.io/badge/corpus-45%20real%20failures-e3120b)
 
@@ -12,9 +12,9 @@
 
 ![Hangover Dev Kit in a terminal: doctor passes, a guessed-gas gnokey deploy fails, hangover explain names out_of_gas, hangover deploy sizes the flags and the package goes live, hangover call decodes a realm panic](docs/img/demo.gif)
 
-*Real recording against Onyx: deploy fails, Hangover explains it, the sized deploy succeeds.* [Full quality (MP4)](docs/img/demo.mp4) · script: [docs/demo.tape](docs/demo.tape)
+*Real recording against Onyx, cut to 25 s: deploy fails, Hangover explains it, the sized deploy succeeds.* [Full uncut recording (78 s)](docs/img/demo.mp4) · script: [docs/demo.tape](docs/demo.tape) · cut: [scripts/cut-demo.sh](scripts/cut-demo.sh)
 
-<sub>Recorded with [vhs](https://github.com/charmbracelet/vhs) using the faucet-funded test key `hangover-test` (g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr). The guessed-gas deploy and the `Tip 500` call fail in simulation, so nothing is broadcast and they have no tx hash. The sized deploy of `tipjar/v5` is tx `JhM4rlLK1DNK9m2G+S2z9BJDUjHkDTdsbkSxqrx+myA=` at height 1,753,963. Onyx's approvers enabled it 45 s later (09:02:18Z → 09:03:03Z); that wait is shown in real time, not cut, so the recording runs 78 s. `$ONYX` points at a local relay to rpc.onyx.testnets.gno.land, because the recording sandbox has no direct DNS.</sub>
+<sub>Recorded with [vhs](https://github.com/charmbracelet/vhs) using the faucet-funded test key `hangover-test` (g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr). The guessed-gas deploy and the `Tip 500` call fail in simulation, so nothing is broadcast and they have no tx hash. The sized deploy of `tipjar/v5` is tx `JhM4rlLK1DNK9m2G+S2z9BJDUjHkDTdsbkSxqrx+myA=` at height 1,753,963. Onyx's approvers enabled it 45 s later (09:02:18Z → 09:03:03Z). The GIF replaces that wait with a title card; the full uncut recording (78 s) shows it in real time. `$ONYX` points at a local relay to rpc.onyx.testnets.gno.land, because the recording sandbox has no direct DNS.</sub>
 
 Hangover is a failure doctor for [Gno.land](https://gno.land). It classifies all 945 failed transactions on Onyx (up to height 1,745,114). Give it a failed Onyx transaction hash, the error gnokey printed, or the gnokey command you are about to run. It tells you the cause class, explains it in plain English, marks each claim **✔ verified** (checked against the live chain, with the query shown) or **~ inferred** (from the error text alone), and prints the corrected gnokey command with right-sized `-gas-wanted`, `-gas-fee` and `-max-deposit`.
 
@@ -308,10 +308,10 @@ costcard is the closest: it measures gas and deposits from real transactions. It
 Download a release binary (Linux or macOS, amd64 or arm64; no Go needed):
 
 ```bash
-curl -fsSL https://github.com/ahmardchain/hangover/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/
+curl -fsSL https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/
 ```
 
-Windows zips and checksums are on the [latest release](https://github.com/ahmardchain/hangover/releases/latest). Every `v*` tag builds these with [a workflow](.github/workflows/release.yml).
+Windows zips and checksums are on the [latest release](https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest). Every `v*` tag builds these with [a workflow](.github/workflows/release.yml).
 
 Or with Go 1.24+:
 
@@ -328,7 +328,7 @@ go install github.com/gnolang/gno/gno.land/cmd/gnokey@v1.8.1-rc.1
 Or build from source:
 
 ```bash
-git clone https://github.com/ahmardchain/hangover && cd hangover
+git clone https://github.com/ahmardchain/Hangover-Dev-Kit && cd Hangover-Dev-Kit
 go build -o hangover ./cmd/hangover
 ./hangover tx nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs/liJm0Cs=
 ```
@@ -366,7 +366,7 @@ Common flags: `--json` (exit code 1 when a failure was diagnosed, 2 on error), `
 ```yaml
 - run: gnokey maketx addpkg … 2>&1 | tee gnokey.log
   continue-on-error: true
-- uses: ahmardchain/hangover@main
+- uses: ahmardchain/Hangover-Dev-Kit@main
   with:
     output-file: gnokey.log
 ```
@@ -436,7 +436,7 @@ Tested with a real coding agent on corpus case `onyx-deposit-cap` and on a faili
 
 **The hosted `/mcp` endpoint has no `fix_command`, `doctor`, `deploy` or `call`.** The server at hangover-pied.vercel.app/mcp offers `explain_tx` and `explain_output` only, because those tools run your gnokey with your key. Run `hangover mcp` locally for them.
 
-**`go install …@latest` gave an old version.** The Go module proxy caches `@latest` for a while after a new tag. Ask for the tag directly, for example `go install github.com/ahmardchain/hangover/cmd/hangover@v0.1.2`, or download the binary from the [latest release](https://github.com/ahmardchain/hangover/releases/latest). `hangover version` shows what you have.
+**`go install …@latest` gave an old version.** The Go module proxy caches `@latest` for a while after a new tag. Ask for the tag directly, for example `go install github.com/ahmardchain/hangover/cmd/hangover@v0.2.0`, or download the binary from the [latest release](https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest). `hangover version` shows what you have.
 
 ## Known limits
 

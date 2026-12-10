@@ -4,7 +4,7 @@ Every claim in the README can be checked with a command below. You need Go 1.24+
 Nothing here needs a wallet or a key.
 
 ```bash
-git clone https://github.com/ahmardchain/hangover && cd hangover
+git clone https://github.com/ahmardchain/Hangover-Dev-Kit && cd Hangover-Dev-Kit
 go build -o hangover ./cmd/hangover
 ```
 

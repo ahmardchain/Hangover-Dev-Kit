@@ -34,4 +34,4 @@ all tested in CI. Every Gno fact the rules rely on is listed with its source lin
 
 **On-chain (live on Onyx):** https://onyx.testnets.gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail · https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook · https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo
 
-**Links:** repo https://github.com/ahmardchain/hangover · playground https://hangover-pied.vercel.app · demo video (fill in once recorded)
+**Links:** repo https://github.com/ahmardchain/Hangover-Dev-Kit · playground https://hangover-pied.vercel.app · demo video (fill in once recorded)
