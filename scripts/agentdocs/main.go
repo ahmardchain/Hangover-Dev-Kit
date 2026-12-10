@@ -25,6 +25,8 @@ const (
 	site      = "https://hangover-pied.vercel.app"
 	repo      = "https://github.com/ahmardchain/hangover"
 	install   = "go install github.com/ahmardchain/hangover/cmd/hangover@latest"
+	download  = "curl -fsSL https://github.com/ahmardchain/hangover/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/"
+	releases  = "https://github.com/ahmardchain/hangover/releases/latest"
 	claudeAdd = "claude mcp add hangover -- hangover mcp"
 	jsonCfg   = `{ "mcpServers": { "hangover": { "command": "hangover", "args": ["mcp"] } } }`
 	demoURL   = repo + "/blob/main/docs/agent-demo.md"
@@ -60,8 +62,9 @@ func section() string {
 	w(`<h2 id="agents-h">Connect your AI agent</h2>`)
 	w(`<p class="lede">Coding agents guess gnokey flags too. Give them Hangover over MCP, so they read the cause before they retry.</p>`)
 	w(`<div class="agrid"><div>`)
-	w(`<h3>1. Install</h3>`)
-	w(`%s<p class="note">Go 1.24 or newer. The binary lands in <code>$(go env GOPATH)/bin</code>.</p>`, pre("a-install", install))
+	w(`<h3>1. Install: download the binary or go install</h3>`)
+	w(`<p class="sub">Linux or macOS, no Go needed</p>%s<p class="note">Windows and every other build: <a href="%s">latest release</a>.</p>`, pre("a-download", download), releases)
+	w(`<p class="sub">Or with Go 1.24+</p>%s<p class="note">The binary lands in <code>$(go env GOPATH)/bin</code>.</p>`, pre("a-install", install))
 	w(`<h3>2. Connect</h3>`)
 	w(`<p class="sub">Claude Code</p>%s`, pre("a-claude", claudeAdd))
 	w(`<p class="sub">Cursor, Claude Desktop and other clients that read an <code>mcpServers</code> file</p>%s`, pre("a-json", jsonCfg))
@@ -102,6 +105,12 @@ func llms() string {
 	w("Use it over MCP instead of guessing gnokey flags. Source: %s . Playground: %s .", repo, site)
 	w("")
 	w("## Install")
+	w("")
+	w("Download the binary (Linux or macOS; Windows builds are on %s):", releases)
+	w("")
+	w("    %s", download)
+	w("")
+	w("Or with Go 1.24+:")
 	w("")
 	w("    %s", install)
 	w("")
@@ -152,7 +161,9 @@ func llms() string {
 func readme() string {
 	var b strings.Builder
 	w := func(f string, a ...any) { fmt.Fprintf(&b, f+"\n", a...) }
-	w("```bash\n%s\n%s\n```", install, claudeAdd)
+	w("Download the binary or `go install` it ([Install the CLI](#install-the-cli)), then connect it:")
+	w("")
+	w("```bash\n%s\n```", claudeAdd)
 	w("")
 	w("Other clients read an `mcpServers` file:\n\n```json\n%s\n```\n", jsonCfg)
 	for _, c := range clients {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"os"
+	osexec "os/exec"
 	"strings"
 	"testing"
 
@@ -84,5 +85,16 @@ func TestSimulationFailureIsDiagnosed(t *testing.T) {
 func TestRejectsNonMaketx(t *testing.T) {
 	if _, err := Run(context.Background(), []string{"gnokey", "list"}, Options{Engine: &diag.Engine{}}); err == nil {
 		t.Error("gnokey list accepted")
+	}
+}
+
+func TestGnokeyMissing(t *testing.T) {
+	argv := strings.Fields("gnokey maketx call -pkgpath gno.land/r/demo/x -func F -gas-fee 1000ugnot -gas-wanted 1000000 -chainid onyx-1 mykey")
+	exec := func(ctx context.Context, argv []string, stdin io.Reader) (string, error) {
+		return "", &osexec.Error{Name: argv[0], Err: osexec.ErrNotFound}
+	}
+	_, err := Run(context.Background(), argv, Options{Engine: &diag.Engine{}, Exec: exec, Stderr: io.Discard})
+	if err == nil || !strings.Contains(err.Error(), "not installed or not on PATH") || !strings.Contains(err.Error(), "gno.land/cmd/gnokey@v1.8.1-rc.1") {
+		t.Fatalf("want a gnokey-not-found error, got %v", err)
 	}
 }

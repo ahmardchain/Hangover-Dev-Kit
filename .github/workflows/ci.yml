@@ -30,7 +30,7 @@ jobs:
       - name: build the playground (WebAssembly) and check examples.json is current
         run: |
           scripts/build-web.sh
-          git diff --exit-code web/examples.json web/index.html web/llms.txt README.md
+          git diff --exit-code web/examples.json web/index.html web/llms.txt web/classes.html README.md
 
   action:
     # The repo's own GitHub Action, on a real capture: it must report the class.

@@ -6,6 +6,7 @@ package fix
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -99,7 +100,10 @@ func Run(ctx context.Context, argv []string, o Options) (*Result, error) {
 		stdinCopy, _ = io.ReadAll(stdin)
 		stdin = bytes.NewReader(stdinCopy)
 	}
-	out, _ := o.Exec(ctx, res.SimArgv, stdin)
+	out, execErr := o.Exec(ctx, res.SimArgv, stdin)
+	if errors.Is(execErr, exec.ErrNotFound) {
+		return nil, fmt.Errorf("%s is not installed or not on PATH: fix needs gnokey to simulate. Install the release the network runs (Onyx: v1.8.1-rc.1) with `go install github.com/gnolang/gno/gno.land/cmd/gnokey@v1.8.1-rc.1`, or put its full path in the command", res.SimArgv[0])
+	}
 	res.Simulation = out
 	parsed := gnokey.ParseOutput(out)
 
@@ -111,6 +115,9 @@ func Run(ctx context.Context, argv []string, o Options) (*Result, error) {
 		return res, nil
 	}
 	if parsed.GasUsed <= 0 {
+		if execErr != nil {
+			return nil, fmt.Errorf("gnokey failed (%v) and printed no GAS USED; its output was:\n%s", execErr, out)
+		}
 		return nil, fmt.Errorf("gnokey printed no GAS USED; its output was:\n%s", out)
 	}
 	res.GasUsed = parsed.GasUsed

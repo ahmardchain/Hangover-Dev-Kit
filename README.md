@@ -10,7 +10,7 @@ Hangover tells Gno.land builders exactly why a transaction failed and hands back
 
 **[Live playground](https://hangover-pied.vercel.app)** · [Connect your AI agent](#use-it-from-your-ai-agent-mcp) · [Live on Onyx](#on-chain-components) · [Verify every claim](VERIFY.md)
 
-[![The Hangover playground: one click on a real Onyx failure gives the cause, marked verified, the fix and the corrected gnokey command](docs/img/playground.png)](https://hangover-pied.vercel.app)
+[![Recorded from the Hangover playground: clicking the real Onyx failure "storage deposit cap" gives the cause, marked verified, and the corrected gnokey command](docs/img/demo.gif)](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap)
 
 Hangover is a failure doctor for [Gno.land](https://gno.land). It classifies all 945 failed transactions on Onyx (up to height 1,745,114). Give it a failed Onyx transaction hash, the error gnokey printed, or the gnokey command you are about to run. It tells you the cause class, explains it in plain English, marks each claim **✔ verified** (checked against the live chain, with the query shown) or **~ inferred** (from the error text alone), and prints the corrected gnokey command with right-sized `-gas-wanted`, `-gas-fee` and `-max-deposit`.
 
@@ -29,6 +29,18 @@ Open the playground: **https://hangover-pied.vercel.app**. No install, no wallet
 | [Structured realm panic](https://hangover-pied.vercel.app/?ex=onyx-whyfail-onchain) | `realm_panic` ✔ verified: a whyfail panic decoded exactly (code `bad_amount`, "n must be 1..100, got 500"), the on-chain source at `hangoverdemo.gno:25`, and casebook entry #1 read from Onyx |
 
 Then paste any failed Onyx tx hash, or gnokey output, into the box.
+
+## Project overview
+
+**Problem.** On Onyx a failed transaction often comes back as a raw string (a calling package that is not live reports only `internal error`), an out-of-gas number that is only a lower bound, or a bare panic, and the gnokey flags that would have worked are left to guesswork. Builders in this hackathon hand-tune `-gas-wanted`, `-gas-fee` and `-max-deposit` in their READMEs ([seven of them quoted below](#the-problem)), and the chain shows the cost: 945 failed transactions on Onyx up to height 1,745,114.
+
+**Solution.** One engine, four ways in:
+- **CLI:** `hangover tx`, `explain` and `fix` diagnose a hash, an error or a command, and `fix` simulates and prints a corrected gnokey command ([Usage](#usage)).
+- **Playground:** the same engine in WebAssembly, so anyone can diagnose a failure with no install and no wallet ([try it](#for-judges-try-it-in-30-seconds)).
+- **MCP:** coding agents call the same diagnosis and get a corrected command back ([Use it from your AI agent](#use-it-from-your-ai-agent-mcp)).
+- **On-chain:** realms panic with structured `whyfail` errors that Hangover decodes exactly, and anyone can add an explanation to the `casebook` ([On-chain components](#on-chain-components)).
+
+**Why it's Gno-native.** `whyfail` and `casebook` are Gno packages live on Onyx. A realm panic is traced to its source line by reading the deployed code with `vm/qfile`. Onyx's inert-package policy (addpkg parks a package until an approver enables it) is read from `vm/qpkgmeta_json`, so the raw `internal error` it causes gets a real cause. Storage deposits are computed from the live chain's storage price, not a hard-coded constant ([How it works](#how-it-works)).
 
 ## The problem
 
@@ -132,25 +144,30 @@ flowchart LR
 
 ## Failure classes
 
-| Class | Meaning | Typical fix Hangover gives |
-|---|---|---|
-| `out_of_gas` | ran out of gas, in simulation or on chain | sized `-gas-wanted`/`-gas-fee` from a simulation |
-| `insufficient_fee` | fee below the minimum gas price | the minimum fee for your `-gas-wanted` |
-| `storage_deposit_cap` | storage deposit above `-max-deposit` | `-max-deposit` = bytes × storage price × 1.2 |
-| `insufficient_funds` | cannot pay fee, deposit or send | the faucet, or the much lower fee you actually need |
-| `namespace_unauthorized` | not your namespace | your address namespace path (checked live) |
-| `package_exists` | path already taken | the next free `/vN` path (checked live) |
-| `invalid_package_path` | name/path mismatch, unsorted files, missing gnomod | the matching path, or the file fix |
-| `compile_error` | does not type-check | the API migration from [`kb/migrations.yaml`](kb/migrations.yaml) |
-| `realm_panic` | the realm refused | the panicking line from on-chain source; exact code for `whyfail` panics |
-| `bad_call` | call does not match the function | the right `-args` count, split packed args, or `vm/qeval` for read-only functions |
-| `signature` | chain id, account or sequence | the node's real chain id (read from `/status`) |
-| `tx_decode` | gnokey too old for the network | the matching gnokey release |
-| `package_not_live` | called an absent or parked (inert) package | wait, split deploy and call, or why it will never be enabled |
-| `run_restricted` | MsgRun outside the allowlist | use a realm call; `run_submitters` shown |
-| `unspendable_send` | coins sent with an inert addpkg | drop `-send`, fund later |
-| `not_pkg_approver` | creator tried to enable their own package | wait for the approver |
-| `stale_approval` | package re-submitted after review | stop re-submitting |
+The same list, with a real failure to run for each class, is on the site: **[hangover-pied.vercel.app/classes.html](https://hangover-pied.vercel.app/classes.html)**.
+
+<!-- classes:start -->
+| Class | Meaning | Typical fix Hangover gives | Real example |
+|---|---|---|---|
+| `out_of_gas` | the transaction ran out of gas | sized `-gas-wanted`/`-gas-fee` from a simulation | [run it](https://hangover-pied.vercel.app/?ex=onyx-addpkg-oog) |
+| `insufficient_fee` | the fee is below the chain's minimum gas price | the minimum fee for your `-gas-wanted` | [run it](https://hangover-pied.vercel.app/?ex=onyx-addpkg-fee) |
+| `storage_deposit_cap` | the storage deposit needed is above -max-deposit | `-max-deposit` = bytes × storage price × 1.2 | [run it](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap) |
+| `insufficient_funds` | the account cannot pay the fee, deposit or send | the faucet, or the much lower fee you actually need | [run it](https://hangover-pied.vercel.app/?ex=onyx-lock-deposit-funds) |
+| `namespace_unauthorized` | the key may not deploy under that namespace | your address namespace path (checked live) | [run it](https://hangover-pied.vercel.app/?ex=onyx-namespace) |
+| `package_exists` | a package already exists at that path | the next free `/vN` path (checked live) | [run it](https://hangover-pied.vercel.app/?ex=onyx-pkg-exists) |
+| `invalid_package_path` | the package path or files are not valid | the matching path, or the file fix | [run it](https://hangover-pied.vercel.app/?ex=onyx-unsorted-files) |
+| `compile_error` | the package does not type-check | the API migration from [`kb/migrations.yaml`](kb/migrations.yaml) | [run it](https://hangover-pied.vercel.app/?ex=local-addpkg-typecheck) |
+| `realm_panic` | the realm panicked | the panicking line from on-chain source; exact code for `whyfail` panics | [run it](https://hangover-pied.vercel.app/?ex=onyx-whyfail-onchain) |
+| `signature` | signature verification failed (chain-id, account or sequence) | the node's real chain id (read from `/status`) | [run it](https://hangover-pied.vercel.app/?ex=onyx-chainid) |
+| `tx_decode` | the node could not decode the transaction (client too old) | the matching gnokey release | [run it](https://hangover-pied.vercel.app/?ex=onyx-old-gnokey) |
+| `package_not_live` | the package called is not live (absent, or parked by the inert policy) | wait, split deploy and call, or why it will never be enabled | [run it](https://hangover-pied.vercel.app/?ex=onyx-call-own-parked) |
+| `run_restricted` | MsgRun is restricted to an allowlist on this chain | use a realm call; `run_submitters` shown | [run it](https://hangover-pied.vercel.app/?ex=onyx-run-restricted) |
+| `unspendable_send` | coins were sent where nothing can spend them | drop `-send`, fund later | [run it](https://hangover-pied.vercel.app/?ex=onyx-addpkg-send) |
+| `not_pkg_approver` | only a package approver may enable packages | wait for the approver | [run it](https://hangover-pied.vercel.app/?ex=onyx-enable-not-approver) |
+| `stale_approval` | the parked package changed after it was approved | stop re-submitting | [run it](https://hangover-pied.vercel.app/?ex=onyx-stale-approval) |
+| `bad_call` | the call does not match the function | the right `-args` count, split packed args, or `vm/qeval` for read-only functions | [run it](https://hangover-pied.vercel.app/?ex=onyx-packed-args) |
+| `unknown` | no rule matched | none guessed: the chain's message is shown verbatim, and the casebook is consulted | none (no rule matched) |
+<!-- classes:end -->
 
 `hangover classes` prints the list. Anything else is reported as `unknown`, with the chain's message verbatim, never guessed.
 
@@ -264,8 +281,24 @@ costcard is the closest: it measures gas and deposits from real transactions. It
 
 ### Install the CLI
 
+Download a release binary (Linux or macOS, amd64 or arm64; no Go needed):
+
+```bash
+curl -fsSL https://github.com/ahmardchain/hangover/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/
+```
+
+Windows zips and checksums are on the [latest release](https://github.com/ahmardchain/hangover/releases/latest). Every `v*` tag builds these with [a workflow](.github/workflows/release.yml).
+
+Or with Go 1.24+:
+
 ```bash
 go install github.com/ahmardchain/hangover/cmd/hangover@latest
+```
+
+`fix` also needs `gnokey` on your PATH, at the release the network runs (Onyx: v1.8.1-rc.1):
+
+```bash
+go install github.com/gnolang/gno/gno.land/cmd/gnokey@v1.8.1-rc.1
 ```
 
 Or build from source:
@@ -314,8 +347,9 @@ Inputs: `tx`, `output-file`, `command`, `fail-on-diagnosis` (default true). Outp
 Coding agents guess gnokey flags too. Give them Hangover over MCP, so they read the cause before they retry.
 
 <!-- agents:start -->
+Download the binary or `go install` it ([Install the CLI](#install-the-cli)), then connect it:
+
 ```bash
-go install github.com/ahmardchain/hangover/cmd/hangover@latest
 claude mcp add hangover -- hangover mcp
 ```
 
@@ -355,6 +389,20 @@ Tested with a real coding agent on corpus case `onyx-deposit-cap` and on a faili
 
 <!-- agents:end -->
 
+## Troubleshooting
+
+**`fix` says gnokey is not installed or not on PATH.** `fix` runs gnokey to simulate your command, so it needs a gnokey binary. Install the release the network runs (`go install github.com/gnolang/gno/gno.land/cmd/gnokey@v1.8.1-rc.1` for Onyx), or write gnokey's full path as the first word of the command you pass.
+
+**`signature verification failed; verify correct account, sequence, and chain-id`.** Most often the `-chainid` is wrong (Onyx is `onyx-1`). Hangover reads the node's real chain id from `/status` and says so, marked ✔ verified ([real case](https://hangover-pied.vercel.app/?ex=onyx-chainid)). If the chain id is right, check that the key and account sequence are the ones you meant.
+
+**`hangover tx <hash>` can't find the transaction.** Onyx's RPC has `tx_index` off, so lookup by hash goes through the Onyx indexer. If the indexer is down you get `indexer: …`; with `-remote` pointing at a network Hangover has no indexer for, you get `no tx indexer known for …`. Pipe the output gnokey printed into `hangover explain` instead (or paste it into the playground): that needs no indexer.
+
+**The playground is slow the first time.** It downloads the engine as WebAssembly, about 3 MB gzipped (11.6 MB unpacked). The browser caches it, so later visits are quick.
+
+**The hosted `/mcp` endpoint has no `fix_command`.** The server at hangover-pied.vercel.app/mcp offers `explain_tx` and `explain_output` only, because sizing a command means simulating it with your gnokey and key. Run `hangover mcp` locally for `fix_command`.
+
+**`go install …@latest` gave an old version.** The Go module proxy caches `@latest` for a while after a new tag. Ask for the tag directly, for example `go install github.com/ahmardchain/hangover/cmd/hangover@v0.1.2`, or download the binary from the [latest release](https://github.com/ahmardchain/hangover/releases/latest). `hangover version` shows what you have.
+
 ## Known limits
 
 - **Onyx first.** Network constants (indexer, gnoweb, release) are for onyx-1. With `-remote` pointing elsewhere, chain checks go to that node, but tx lookup by hash needs an indexer.
@@ -389,6 +437,20 @@ Each item answers a limit above or a request we saw from builders. Nothing here 
 ## Team
 
 Built by [ahmardchain](https://github.com/ahmardchain), solo, for the Gnome Tavern hackathon.
+
+## Community
+
+- Hackathon: [Gnome Tavern on DoraHacks](https://dorahacks.io/hackathon/gnome-tavern/detail).
+- Issues and pull requests are welcome: a failure Hangover gets wrong or calls `unknown` is the most useful report. Include the tx hash or the exact gnokey output.
+- **Add a casebook entry.** If you know what a realm panic means, put it on chain so every Hangover user sees it next time. When `hangover` meets an unmatched panic it prints this command with the signature filled in:
+
+  ```bash
+  gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook -func Add \
+    -args '<signature>' -args '<what it means>' -args '<how to fix it>' \
+    -gas-fee 10000ugnot -gas-wanted 10000000 -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <your-key>
+  ```
+
+  Entries are community text: Hangover shows them as such and never marks them verified.
 
 ## License
 

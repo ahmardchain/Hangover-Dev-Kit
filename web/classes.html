@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hangover: Gno.land failure classes</title>
+<meta name="description" content="Every failure class Hangover recognizes on Gno.land (Onyx), what it means, the fix Hangover gives, and a real failure to run in the playground.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#555c61,#9aa8b0);--red:light-dark(#e3120b,#ff5a4e);--slate:light-dark(#2e6f8e,#7cc0de);--panel:light-dark(#e3ecf0,#18252c);--rule:light-dark(#cfd9de,#2a3a43)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--slate)}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+header{border-bottom:1px solid var(--rule)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;padding:4px 12px;margin-bottom:14px;text-decoration:none}
+h1{font:600 clamp(30px,4vw,44px)/1.08 "Source Serif 4",Georgia,serif;letter-spacing:-.02em;margin:0 0 10px}
+.lede{color:var(--mute);margin:0;max-width:70ch}
+.cls{border-top:1px solid var(--rule);padding:18px 0;display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:6px 28px}
+.cls h2{font:15px "JetBrains Mono",ui-monospace,monospace;color:var(--red);margin:3px 0 0;overflow-wrap:anywhere}
+.cls p{margin:0 0 6px}.cls .m{font-weight:600}
+.cls .ex{font-size:14px;color:var(--mute)}
+code{font:14px "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+@media(max-width:700px){.cls{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<a class="tab" href="./">Hangover</a>
+<h1>Failure classes</h1>
+<p class="lede">Every class Hangover can name on Gno.land, what it means, and the fix it gives. The list is the engine's own, the same one <code>hangover classes</code> prints. Each "see a real one" link opens a real failure in the <a href="./">playground</a> and runs it.</p>
+</div></header>
+<main class="band"><div class="wrap">
+<section class="cls" id="out_of_gas"><h2>out_of_gas</h2><div>
+<p class="m">The transaction ran out of gas</p>
+<p>Fix Hangover gives: sized <code>-gas-wanted</code>/<code>-gas-fee</code> from a simulation</p>
+<p class="ex"><a href="./?ex=onyx-addpkg-oog">See a real one</a> (Onyx tx): addpkg of bolisong with -gas-wanted 1,000,000 ran out at 2,001,101 in AddInertPackagePreprocess</p>
+</div></section>
+<section class="cls" id="insufficient_fee"><h2>insufficient_fee</h2><div>
+<p class="m">The fee is below the chain&#39;s minimum gas price</p>
+<p>Fix Hangover gives: the minimum fee for your <code>-gas-wanted</code></p>
+<p class="ex"><a href="./?ex=onyx-addpkg-fee">See a real one</a> (gnokey capture): -gas-fee 1ugnot for -gas-wanted 10,000,000 on Onyx; the minimum is 10000ugnot at 1ugnot/1000gas</p>
+</div></section>
+<section class="cls" id="storage_deposit_cap"><h2>storage_deposit_cap</h2><div>
+<p class="m">The storage deposit needed is above -max-deposit</p>
+<p>Fix Hangover gives: <code>-max-deposit</code> = bytes × storage price × 1.2</p>
+<p class="ex"><a href="./?ex=onyx-deposit-cap">See a real one</a> (Onyx tx): rubricbench.FillDummies needed 22,106,300ugnot of storage deposit (221,063 bytes) but -max-deposit was 20,000,000ugnot</p>
+</div></section>
+<section class="cls" id="insufficient_funds"><h2>insufficient_funds</h2><div>
+<p class="m">The account cannot pay the fee, deposit or send</p>
+<p>Fix Hangover gives: the faucet, or the much lower fee you actually need</p>
+<p class="ex"><a href="./?ex=onyx-lock-deposit-funds">See a real one</a> (Onyx tx): game13.ClaimAndMint: the account could not lock the storage deposit (lockStorageDeposit: insufficient coins)</p>
+</div></section>
+<section class="cls" id="namespace_unauthorized"><h2>namespace_unauthorized</h2><div>
+<p class="m">The key may not deploy under that namespace</p>
+<p>Fix Hangover gives: your address namespace path (checked live)</p>
+<p class="ex"><a href="./?ex=onyx-namespace">See a real one</a> (Onyx tx): addpkg to gno.land/p/kodam27/questlib: the key is not authorized to deploy to namespace kodam27</p>
+</div></section>
+<section class="cls" id="package_exists"><h2>package_exists</h2><div>
+<p class="m">A package already exists at that path</p>
+<p>Fix Hangover gives: the next free <code>/vN</code> path (checked live)</p>
+<p class="ex"><a href="./?ex=onyx-pkg-exists">See a real one</a> (Onyx tx): package already exists: gno.land/r/g1u97n…/gnodice</p>
+</div></section>
+<section class="cls" id="invalid_package_path"><h2>invalid_package_path</h2><div>
+<p class="m">The package path or files are not valid</p>
+<p>Fix Hangover gives: the matching path, or the file fix</p>
+<p class="ex"><a href="./?ex=onyx-unsorted-files">See a real one</a> (Onyx tx): addpkg built by hand with files [veripulse.gno, gnomod.toml]: mempackage has unsorted files</p>
+</div></section>
+<section class="cls" id="compile_error"><h2>compile_error</h2><div>
+<p class="m">The package does not type-check</p>
+<p>Fix Hangover gives: the API migration from <a href="https://github.com/ahmardchain/hangover/blob/main/kb/migrations.yaml"><code>kb/migrations.yaml</code></a></p>
+<p class="ex"><a href="./?ex=local-addpkg-typecheck">See a real one</a> (gnokey capture): old API: not enough arguments in call to banker.NewBanker</p>
+</div></section>
+<section class="cls" id="realm_panic"><h2>realm_panic</h2><div>
+<p class="m">The realm panicked</p>
+<p>Fix Hangover gives: the panicking line from on-chain source; exact code for <code>whyfail</code> panics</p>
+<p class="ex"><a href="./?ex=onyx-whyfail-onchain">See a real one</a> (Onyx tx): hangoverdemo.Tip(500) on Onyx: a whyfail panic decoded exactly (code bad_amount, hangoverdemo.gno:25); casebook entry #1 on Onyx explains it</p>
+</div></section>
+<section class="cls" id="signature"><h2>signature</h2><div>
+<p class="m">Signature verification failed (chain-id, account or sequence)</p>
+<p>Fix Hangover gives: the node&#39;s real chain id (read from <code>/status</code>)</p>
+<p class="ex"><a href="./?ex=onyx-chainid">See a real one</a> (gnokey capture): a send signed for -chainid test5 and sent to Onyx: signature verification failed</p>
+</div></section>
+<section class="cls" id="tx_decode"><h2>tx_decode</h2><div>
+<p class="m">The node could not decode the transaction (client too old)</p>
+<p>Fix Hangover gives: the matching gnokey release</p>
+<p class="ex"><a href="./?ex=onyx-old-gnokey">See a real one</a> (gnokey capture): gnokey v1.5.0 against Onyx: tx decode error, non-canonical encoding of std.Tx</p>
+</div></section>
+<section class="cls" id="package_not_live"><h2>package_not_live</h2><div>
+<p class="m">The package called is not live (absent, or parked by the inert policy)</p>
+<p>Fix Hangover gives: wait, split deploy and call, or why it will never be enabled</p>
+<p class="ex"><a href="./?ex=onyx-call-own-parked">See a real one</a> (Onyx tx): hangoverdemo.Claim right after Hangover&#39;s own addpkg: the chain says only &#34;internal error&#34;; the package is parked until an approver enables it</p>
+</div></section>
+<section class="cls" id="run_restricted"><h2>run_restricted</h2><div>
+<p class="m">MsgRun is restricted to an allowlist on this chain</p>
+<p>Fix Hangover gives: use a realm call; <code>run_submitters</code> shown</p>
+<p class="ex"><a href="./?ex=onyx-run-restricted">See a real one</a> (gnokey capture): maketx run on Onyx: only the addresses in the vm run_submitters param may send MsgRun</p>
+</div></section>
+<section class="cls" id="unspendable_send"><h2>unspendable_send</h2><div>
+<p class="m">Coins were sent where nothing can spend them</p>
+<p>Fix Hangover gives: drop <code>-send</code>, fund later</p>
+<p class="ex"><a href="./?ex=onyx-addpkg-send">See a real one</a> (Onyx tx): addpkg of tavernpoll with -send 1000000ugnot: an inert submission cannot carry a payment</p>
+</div></section>
+<section class="cls" id="not_pkg_approver"><h2>not_pkg_approver</h2><div>
+<p class="m">Only a package approver may enable packages</p>
+<p>Fix Hangover gives: wait for the approver</p>
+<p class="ex"><a href="./?ex=onyx-enable-not-approver">See a real one</a> (Onyx tx): the creator sent MsgEnablePackage for their own package: address g1j32d… is not a pkg approver</p>
+</div></section>
+<section class="cls" id="stale_approval"><h2>stale_approval</h2><div>
+<p class="m">The parked package changed after it was approved</p>
+<p>Fix Hangover gives: stop re-submitting</p>
+<p class="ex"><a href="./?ex=onyx-stale-approval">See a real one</a> (Onyx tx): the approver&#39;s enable of tengen/v3/cup was refused: the author re-submitted the addpkg (height 1651596) after the reviewed one (1651514)</p>
+</div></section>
+<section class="cls" id="bad_call"><h2>bad_call</h2><div>
+<p class="m">The call does not match the function</p>
+<p>Fix Hangover gives: the right <code>-args</code> count, split packed args, or <code>vm/qeval</code> for read-only functions</p>
+<p class="ex"><a href="./?ex=onyx-packed-args">See a real one</a> (Onyx tx): survivor2.CreateSeason called with one -args &#39;&#34;Season 2&#34; 7&#39;: two values packed into one argument (want 2, got 1)</p>
+</div></section>
+<section class="cls" id="unknown"><h2>unknown</h2><div>
+<p class="m">No rule matched</p>
+<p>Fix Hangover gives: none guessed: the chain&#39;s message is shown verbatim, and the casebook is consulted</p>
+<p class="ex">No corpus example: anything no rule matches lands here, with the chain's message verbatim.</p>
+</div></section>
+</div></main>
+<footer class="band"><div class="wrap"><p>Generated from <code>internal/diag/types.go</code> by <code>scripts/classpage</code>. Source: <a href="https://github.com/ahmardchain/hangover">github.com/ahmardchain/hangover</a></p></div></footer>
+</body>
+</html>

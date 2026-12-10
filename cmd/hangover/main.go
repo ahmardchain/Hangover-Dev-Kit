@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -24,6 +25,17 @@ import (
 )
 
 var version = "dev"
+
+// A release build sets version with -ldflags; a `go install …@v0.1.x` build
+// gets it from the module version recorded in the binary.
+func init() {
+	if version != "dev" {
+		return
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		version = bi.Main.Version
+	}
+}
 
 const usage = `hangover: Failed Gno transaction? Know why. Get the fix.
 

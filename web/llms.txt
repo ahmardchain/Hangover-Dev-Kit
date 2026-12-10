@@ -8,6 +8,12 @@ Use it over MCP instead of guessing gnokey flags. Source: https://github.com/ahm
 
 ## Install
 
+Download the binary (Linux or macOS; Windows builds are on https://github.com/ahmardchain/hangover/releases/latest):
+
+    curl -fsSL https://github.com/ahmardchain/hangover/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/
+
+Or with Go 1.24+:
+
     go install github.com/ahmardchain/hangover/cmd/hangover@latest
 
 ## Connect (MCP over stdio)

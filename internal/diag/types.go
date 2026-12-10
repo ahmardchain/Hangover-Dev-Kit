@@ -38,29 +38,32 @@ const (
 	Success           Class = "success"
 )
 
-// Classes lists every class with a one-line title, for docs and --list.
+// Classes lists every class with a one-line title and the fix Hangover
+// gives, for `hangover classes`, the README table and the playground's
+// class reference (scripts/classpage). Fix is markdown.
 var Classes = []struct {
 	Class Class
 	Title string
+	Fix   string
 }{
-	{OutOfGas, "the transaction ran out of gas"},
-	{InsufficientFee, "the fee is below the chain's minimum gas price"},
-	{StorageDeposit, "the storage deposit needed is above -max-deposit"},
-	{InsufficientFunds, "the account cannot pay the fee, deposit or send"},
-	{Namespace, "the key may not deploy under that namespace"},
-	{PkgExists, "a package already exists at that path"},
-	{InvalidPath, "the package path or files are not valid"},
-	{Compile, "the package does not type-check"},
-	{Panic, "the realm panicked"},
-	{SigFailure, "signature verification failed (chain-id, account or sequence)"},
-	{TxDecode, "the node could not decode the transaction (client too old)"},
-	{PkgNotLive, "the package called is not live (absent, or parked by the inert policy)"},
-	{RunRestricted, "MsgRun is restricted to an allowlist on this chain"},
-	{UnspendableSend, "coins were sent where nothing can spend them"},
-	{NotApprover, "only a package approver may enable packages"},
-	{StaleApproval, "the parked package changed after it was approved"},
-	{BadCall, "the call does not match the function"},
-	{Unknown, "no rule matched"},
+	{OutOfGas, "the transaction ran out of gas", "sized `-gas-wanted`/`-gas-fee` from a simulation"},
+	{InsufficientFee, "the fee is below the chain's minimum gas price", "the minimum fee for your `-gas-wanted`"},
+	{StorageDeposit, "the storage deposit needed is above -max-deposit", "`-max-deposit` = bytes × storage price × 1.2"},
+	{InsufficientFunds, "the account cannot pay the fee, deposit or send", "the faucet, or the much lower fee you actually need"},
+	{Namespace, "the key may not deploy under that namespace", "your address namespace path (checked live)"},
+	{PkgExists, "a package already exists at that path", "the next free `/vN` path (checked live)"},
+	{InvalidPath, "the package path or files are not valid", "the matching path, or the file fix"},
+	{Compile, "the package does not type-check", "the API migration from [`kb/migrations.yaml`](kb/migrations.yaml)"},
+	{Panic, "the realm panicked", "the panicking line from on-chain source; exact code for `whyfail` panics"},
+	{SigFailure, "signature verification failed (chain-id, account or sequence)", "the node's real chain id (read from `/status`)"},
+	{TxDecode, "the node could not decode the transaction (client too old)", "the matching gnokey release"},
+	{PkgNotLive, "the package called is not live (absent, or parked by the inert policy)", "wait, split deploy and call, or why it will never be enabled"},
+	{RunRestricted, "MsgRun is restricted to an allowlist on this chain", "use a realm call; `run_submitters` shown"},
+	{UnspendableSend, "coins were sent where nothing can spend them", "drop `-send`, fund later"},
+	{NotApprover, "only a package approver may enable packages", "wait for the approver"},
+	{StaleApproval, "the parked package changed after it was approved", "stop re-submitting"},
+	{BadCall, "the call does not match the function", "the right `-args` count, split packed args, or `vm/qeval` for read-only functions"},
+	{Unknown, "no rule matched", "none guessed: the chain's message is shown verbatim, and the casebook is consulted"},
 }
 
 // Label says how a diagnosis was reached.
