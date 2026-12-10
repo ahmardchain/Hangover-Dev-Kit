@@ -14,6 +14,7 @@ import (
 	"github.com/ahmardchain/hangover/internal/diag"
 	"github.com/ahmardchain/hangover/internal/fix"
 	"github.com/ahmardchain/hangover/internal/gnokey"
+	"github.com/ahmardchain/hangover/internal/loop"
 )
 
 const protocolVersion = "2025-06-18"
@@ -28,6 +29,9 @@ type Server struct {
 	Remote bool
 	// Fix lets tests replace the gnokey runner.
 	FixExec func(ctx context.Context, argv []string, stdin io.Reader) (string, error)
+	// Loop runs doctor, deploy and call; nil means a default Env on the
+	// engine's network.
+	Loop *loop.Env
 }
 
 type request struct {
@@ -81,7 +85,59 @@ var Tools = []map[string]any{
 			"required":   []string{"command"},
 		},
 	},
+	{
+		"name":        "doctor",
+		"description": "Check the local setup before a deploy or call, against the live node: gnokey release vs the network's (tx decode risk), the node's chain id vs the one you sign for, that the key exists and is funded (faucet link if not), that it may deploy under the namespace (r/sys/names), that the package path is free, and the live gas and storage prices. Read-only: never signs or broadcasts.",
+		"inputSchema": map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"key":     map[string]any{"type": "string", "description": "gnokey key name (optional)"},
+				"pkgpath": map[string]any{"type": "string", "description": "the package path you mean to deploy to (optional)"},
+				"home":    map[string]any{"type": "string", "description": "gnokey -home (optional)"},
+				"chainid": map[string]any{"type": "string", "description": "chain id (default onyx-1)"},
+				"remote":  map[string]any{"type": "string", "description": "gnokey -remote (default the Onyx RPC)"},
+			},
+		},
+	},
+	{
+		"name":        "deploy",
+		"description": "Deploy a package: simulate the addpkg with the user's gnokey, size -gas-wanted, -gas-fee and -max-deposit, and return the sized command. It broadcasts ONLY when confirm is \"yes\", which you may set only after showing the user the sized command and getting their explicit approval in this conversation. After sending it waits for the package to be enabled (inert policy) and confirms it is live. On any failure it returns Hangover's diagnosis. The key must unlock without a typed password; otherwise run `hangover deploy` in a terminal.",
+		"inputSchema": map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"pkgdir":  map[string]any{"type": "string", "description": "directory of the package"},
+				"pkgpath": map[string]any{"type": "string", "description": "package path to deploy to"},
+				"key":     map[string]any{"type": "string", "description": "gnokey key name"},
+				"confirm": map[string]any{"type": "string", "enum": []string{"no", "yes"}, "description": "\"yes\" only after the user approved this exact deploy; anything else returns the sized command without broadcasting"},
+				"home":    map[string]any{"type": "string", "description": "gnokey -home (optional)"},
+				"chainid": map[string]any{"type": "string", "description": "chain id (default onyx-1)"},
+				"remote":  map[string]any{"type": "string", "description": "gnokey -remote (default the Onyx RPC)"},
+			},
+			"required": []string{"pkgdir", "pkgpath", "key"},
+		},
+	},
+	{
+		"name":        "call",
+		"description": "Call a realm function: simulate the MsgCall with the user's gnokey and size it. If the simulation fails (a realm panic, a bad argument), return the diagnosis, with whyfail codes decoded and the casebook consulted, and broadcast nothing. Otherwise it broadcasts ONLY when confirm is \"yes\", which you may set only after the user explicitly approved this call. The key must unlock without a typed password.",
+		"inputSchema": map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"target":  map[string]any{"type": "string", "description": "PKGPATH.Func, e.g. gno.land/r/demo/counter.Increment"},
+				"args":    map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "the function's arguments, one string each"},
+				"key":     map[string]any{"type": "string", "description": "gnokey key name"},
+				"confirm": map[string]any{"type": "string", "enum": []string{"no", "yes"}, "description": "\"yes\" only after the user approved this exact call"},
+				"send":    map[string]any{"type": "string", "description": "coins to send, e.g. 1000ugnot (optional)"},
+				"home":    map[string]any{"type": "string", "description": "gnokey -home (optional)"},
+				"chainid": map[string]any{"type": "string", "description": "chain id (default onyx-1)"},
+				"remote":  map[string]any{"type": "string", "description": "gnokey -remote (default the Onyx RPC)"},
+			},
+			"required": []string{"target", "key"},
+		},
+	},
 }
+
+// localOnly are the tools that need the user's own gnokey and keys.
+var localOnly = map[string]bool{"fix_command": true, "doctor": true, "deploy": true, "call": true}
 
 // AgentPrompt is the instruction text for coding agents. The web playground,
 // llms.txt and the README are generated from it (scripts/webexamples), and
@@ -92,7 +148,8 @@ const AgentPrompt = `When a gnokey command or a Gno.land transaction fails:
 3. Read the cause. If it is labelled "verified", trust it. If it is "inferred", say so to the user.
 4. For out of gas, insufficient fee or deposit-cap failures, call fix_command and use the command it returns.
 5. For namespace, compile, panic or signature failures, apply the fix it describes. Do not retry the same command unchanged.
-6. Never broadcast without the user's approval.`
+6. Before a first deploy, call doctor. To deploy or call, use the deploy and call tools: show the user the sized command and pass confirm "yes" only after they approve it.
+7. Never broadcast without the user's approval.`
 
 // ToolDoc is the human summary of a tool for the docs tables.
 type ToolDoc struct {
@@ -107,6 +164,12 @@ var ToolDocs = []ToolDoc{
 		"the same diagnosis; with `command`, the corrected command sized from chain numbers"},
 	{"fix_command", "Size a gnokey maketx command before broadcasting.", "`command` (a full `gnokey maketx ...` line)",
 		"the command with `-gas-wanted`, `-gas-fee` and `-max-deposit` from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs `-simulate only` and never broadcasts"},
+	{"doctor", "Is my setup ready to deploy?", "optional `key`, `pkgpath`, `home`, `chainid`, `remote`",
+		"✔/✗ per check (gnokey release, chain id, key, funds, namespace, path free, gas and storage price) with the query behind each. Read-only"},
+	{"deploy", "Deploy a package with sized flags.", "`pkgdir`, `pkgpath`, `key`, `confirm`",
+		"the sized addpkg; with `confirm: \"yes\"` (only after the user approves) it sends, waits for the enable and checks the package is live; the diagnosis on failure"},
+	{"call", "Call a realm function with sized flags.", "`target` (PKGPATH.Func), `args`, `key`, `confirm`",
+		"the diagnosis if the simulation fails (nothing sent); otherwise the sized call, sent only with `confirm: \"yes\"` after the user approves"},
 }
 
 // Prompts is the prompt list served by prompts/list.
@@ -133,6 +196,32 @@ func promptText(args map[string]string) string {
 	return t
 }
 
+func (s *Server) loop() *loop.Env {
+	if s.Loop != nil {
+		return s.Loop
+	}
+	e := &loop.Env{Engine: s.Engine, Headroom: s.Headroom, Exec: s.FixExec}
+	if s.Engine != nil && s.Engine.Chain != nil {
+		e.Net, e.RPCOverride = s.Engine.Chain.Net, s.Engine.Chain.RPCOverride
+	}
+	e.Defaults()
+	return e
+}
+
+// target builds the gnokey target. MCP owns stdin, so gnokey always gets an
+// empty password line on its own stdin, never the protocol stream.
+func target(a map[string]string) loop.Target {
+	empty := ""
+	return loop.Target{Key: a["key"], Home: a["home"], ChainID: a["chainid"], Remote: a["remote"], Password: &empty}
+}
+
+// sendOptions: a broadcast happens only for confirm == "yes". There is no
+// prompt over MCP: the agent must have asked the user.
+func sendOptions(a map[string]string) loop.SendOptions {
+	yes := strings.EqualFold(strings.TrimSpace(a["confirm"]), "yes")
+	return loop.SendOptions{Yes: yes, Confirm: func(string) bool { return false }}
+}
+
 // Serve reads requests from r and writes responses to w until EOF.
 func (s *Server) Serve(ctx context.Context, r io.Reader, w io.Writer) error {
 	sc := bufio.NewScanner(r)
@@ -155,9 +244,9 @@ func (s *Server) Serve(ctx context.Context, r io.Reader, w io.Writer) error {
 
 func (s *Server) instructions() string {
 	if s.Remote {
-		return "Use explain_output whenever a gnokey command fails, or explain_tx with a tx hash, instead of guessing -gas-wanted, -gas-fee or -max-deposit. This hosted endpoint has no fix_command: for simulation-sized commands, run `hangover mcp` locally."
+		return "Use explain_output whenever a gnokey command fails, or explain_tx with a tx hash, instead of guessing -gas-wanted, -gas-fee or -max-deposit. This hosted endpoint has no fix_command, doctor, deploy or call (they need your gnokey and keys): run `hangover mcp` locally for those."
 	}
-	return "Use explain_output whenever a gnokey command fails, and fix_command before broadcasting an addpkg or call, instead of guessing -gas-wanted, -gas-fee or -max-deposit."
+	return "Use doctor before a first deploy, deploy and call (or fix_command) to size addpkg and call instead of guessing -gas-wanted, -gas-fee or -max-deposit, and explain_output whenever a gnokey command fails. deploy and call broadcast only with confirm: \"yes\", which you may set only after the user approved the exact command."
 }
 
 // HandleMessage answers one JSON-RPC message. ok is false for a notification,
@@ -191,7 +280,7 @@ func (s *Server) tools() []map[string]any {
 	}
 	var t []map[string]any
 	for _, x := range Tools {
-		if x["name"] != "fix_command" {
+		if !localOnly[x["name"].(string)] {
 			t = append(t, x)
 		}
 	}
@@ -233,8 +322,8 @@ func (s *Server) handle(ctx context.Context, req request) (any, *rpcError) {
 		return map[string]any{"tools": s.tools()}, nil
 	case "tools/call":
 		var p struct {
-			Name      string            `json:"name"`
-			Arguments map[string]string `json:"arguments"`
+			Name      string         `json:"name"`
+			Arguments map[string]any `json:"arguments"`
 		}
 		if err := json.Unmarshal(req.Params, &p); err != nil {
 			return nil, &rpcError{-32602, "invalid params"}
@@ -249,7 +338,25 @@ func (s *Server) handle(ctx context.Context, req request) (any, *rpcError) {
 	return nil, &rpcError{-32601, "method not found: " + req.Method}
 }
 
-func (s *Server) call(ctx context.Context, name string, args map[string]string) (any, error) {
+func (s *Server) call(ctx context.Context, name string, raw map[string]any) (any, error) {
+	args := map[string]string{}
+	var list []string
+	for k, v := range raw {
+		switch x := v.(type) {
+		case string:
+			args[k] = x
+		case []any:
+			for _, e := range x {
+				list = append(list, fmt.Sprint(e))
+			}
+		case nil:
+		default:
+			args[k] = fmt.Sprint(x)
+		}
+	}
+	if localOnly[name] && s.Remote {
+		return nil, fmt.Errorf("%s needs gnokey and your keys on your machine and is not offered by the hosted endpoint; install hangover and run `hangover mcp` locally", name)
+	}
 	switch name {
 	case "explain_tx":
 		if args["hash"] == "" {
@@ -282,6 +389,22 @@ func (s *Server) call(ctx context.Context, name string, args map[string]string) 
 			return nil, err
 		}
 		return res, nil
+	case "doctor":
+		return s.loop().Doctor(ctx, loop.DoctorOptions{Target: target(args), PkgPath: args["pkgpath"]}), nil
+	case "deploy":
+		if args["pkgdir"] == "" || args["pkgpath"] == "" || args["key"] == "" {
+			return nil, fmt.Errorf("pkgdir, pkgpath and key are required")
+		}
+		return s.loop().Deploy(ctx, loop.DeployOptions{Target: target(args), PkgDir: args["pkgdir"], PkgPath: args["pkgpath"]}, sendOptions(args))
+	case "call":
+		path, fn, err := loop.SplitTarget(args["target"])
+		if err != nil {
+			return nil, err
+		}
+		if args["key"] == "" {
+			return nil, fmt.Errorf("key is required")
+		}
+		return s.loop().Call(ctx, loop.CallOptions{Target: target(args), PkgPath: path, Func: fn, Args: list, Send: args["send"]}, sendOptions(args))
 	}
 	return nil, fmt.Errorf("unknown tool %q", name)
 }

@@ -35,7 +35,7 @@ const (
 )
 
 // hostedLimits mirrors internal/mcp/http.go.
-var hostedLimits = fmt.Sprintf("explain_tx and explain_output only (no fix_command: there is no gnokey on the server). Stateless Streamable HTTP, one JSON-RPC message per POST. At most %d requests per minute per IP and %d per minute overall, per server instance; requests up to %d KiB and %d seconds. No accounts, no keys, nothing stored. For unlimited use and fix_command, install it and run `hangover mcp` locally.",
+var hostedLimits = fmt.Sprintf("explain_tx and explain_output only (no fix_command, doctor, deploy or call: they need your gnokey and keys). Stateless Streamable HTTP, one JSON-RPC message per POST. At most %d requests per minute per IP and %d per minute overall, per server instance; requests up to %d KiB and %d seconds. No accounts, no keys, nothing stored. For unlimited use and the local tools, install it and run `hangover mcp` locally.",
 	mcp.PerIPPerMinute, mcp.AllPerMinute, mcp.MaxBody>>10, int(mcp.RequestTimeout.Seconds()))
 
 // client config locations, each checked against the vendor's docs on 2026-12-10.
@@ -98,7 +98,7 @@ func llms() string {
 	w := func(f string, a ...any) { fmt.Fprintf(&b, f+"\n", a...) }
 	w("# Hangover")
 	w("")
-	w("> Hangover tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.")
+	w("> Hangover Dev Kit tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.")
 	w("")
 	w("It explains failed transactions and gnokey commands on the Onyx testnet (onyx-1), labels each claim verified (checked with a chain query) or inferred, and returns a corrected gnokey command with -gas-wanted, -gas-fee and -max-deposit sized from a simulation and live chain prices.")
 	w("")
@@ -140,7 +140,7 @@ func llms() string {
 		w("- %s: %s Takes %s. Returns %s.", d.Name, d.Summary, d.Inputs, d.Returns)
 	}
 	w("")
-	w("fix_command needs gnokey installed locally and never broadcasts. The server also serves the MCP prompt debug_gnokey_failure with the text below.")
+	w("fix_command, doctor, deploy and call need gnokey installed locally. fix_command and doctor never broadcast; deploy and call broadcast only with confirm \"yes\", which an agent may set only after the user approves the exact command. The server also serves the MCP prompt debug_gnokey_failure with the text below.")
 	w("")
 	w("## Prompt for agents")
 	w("")

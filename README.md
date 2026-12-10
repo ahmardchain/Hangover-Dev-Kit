@@ -4,15 +4,21 @@
 ![network](https://img.shields.io/badge/network-onyx--1%20(gno%20v1.8.1--rc.1)-2e6f8e)
 ![corpus](https://img.shields.io/badge/corpus-45%20real%20failures-e3120b)
 
-**Failed Gno transaction? Know why. Get the fix.**
+**Hangover Dev Kit: the Gno.land dev loop that explains itself.** Check your setup, deploy, call and watch with right-sized flags, and when something fails, get why and the command that works.
 
-Hangover tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.
+**Failed Gno transaction? Know why. Get the fix.** Hangover Dev Kit tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.
 
 **[Live playground](https://hangover-pied.vercel.app)** · [Connect your AI agent](#use-it-from-your-ai-agent-mcp) · [Live on Onyx](#on-chain-components) · [Verify every claim](VERIFY.md)
 
-[![Recorded from the Hangover playground: clicking the real Onyx failure "storage deposit cap" gives the cause, marked verified, and the corrected gnokey command](docs/img/demo.gif)](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap)
+![Hangover Dev Kit in a terminal: doctor passes, a guessed-gas gnokey deploy fails, hangover explain names out_of_gas, hangover deploy sizes the flags and the package goes live, hangover call decodes a realm panic](docs/img/demo.gif)
+
+*Real recording against Onyx: deploy fails, Hangover explains it, the sized deploy succeeds.* [Full quality (MP4)](docs/img/demo.mp4) · script: [docs/demo.tape](docs/demo.tape)
+
+<sub>Recorded with [vhs](https://github.com/charmbracelet/vhs) using the faucet-funded test key `hangover-test` (g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr). The guessed-gas deploy and the `Tip 500` call fail in simulation, so nothing is broadcast and they have no tx hash. The sized deploy of `tipjar/v5` is tx `JhM4rlLK1DNK9m2G+S2z9BJDUjHkDTdsbkSxqrx+myA=` at height 1,753,963. Onyx's approvers enabled it 45 s later (09:02:18Z → 09:03:03Z); that wait is shown in real time, not cut, so the recording runs 78 s. `$ONYX` points at a local relay to rpc.onyx.testnets.gno.land, because the recording sandbox has no direct DNS.</sub>
 
 Hangover is a failure doctor for [Gno.land](https://gno.land). It classifies all 945 failed transactions on Onyx (up to height 1,745,114). Give it a failed Onyx transaction hash, the error gnokey printed, or the gnokey command you are about to run. It tells you the cause class, explains it in plain English, marks each claim **✔ verified** (checked against the live chain, with the query shown) or **~ inferred** (from the error text alone), and prints the corrected gnokey command with right-sized `-gas-wanted`, `-gas-fee` and `-max-deposit`.
+
+Around that engine sits the dev loop: `hangover doctor` checks your setup against the live chain, `hangover deploy` and `hangover call` size the flags by simulation and ask before they broadcast, and `hangover watch` follows a parked package until Onyx's approvers enable it.
 
 It ships as a CLI, a no-wallet web playground (the same engine compiled to WebAssembly), an MCP server for coding agents, and two on-chain packages: `p/…/whyfail` for structured realm errors and `r/…/casebook` for community explanations.
 
@@ -21,6 +27,8 @@ Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tave
 ## For judges: try it in 30 seconds
 
 Open the playground: **https://hangover-pied.vercel.app**. No install, no wallet. Each link below runs a real Onyx failure on load:
+
+[![The Hangover playground: one click on a real Onyx failure gives the cause, marked verified, the fix and the corrected gnokey command](docs/img/playground.png)](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap)
 
 | Click | What you'll see |
 |---|---|
@@ -35,12 +43,26 @@ Then paste any failed Onyx tx hash, or gnokey output, into the box.
 **Problem.** On Onyx a failed transaction often comes back as a raw string (a calling package that is not live reports only `internal error`), an out-of-gas number that is only a lower bound, or a bare panic, and the gnokey flags that would have worked are left to guesswork. Builders in this hackathon hand-tune `-gas-wanted`, `-gas-fee` and `-max-deposit` in their READMEs ([seven of them quoted below](#the-problem)), and the chain shows the cost: 945 failed transactions on Onyx up to height 1,745,114.
 
 **Solution.** One engine, four ways in:
-- **CLI:** `hangover tx`, `explain` and `fix` diagnose a hash, an error or a command, and `fix` simulates and prints a corrected gnokey command ([Usage](#usage)).
+- **CLI:** the dev loop (`doctor`, `deploy`, `call`, `watch`) runs every step with sized flags and explains any failure on the spot, and `tx`, `explain` and `fix` diagnose a hash, an error or a command ([The dev loop](#the-dev-loop), [Usage](#usage)).
 - **Playground:** the same engine in WebAssembly, so anyone can diagnose a failure with no install and no wallet ([try it](#for-judges-try-it-in-30-seconds)).
-- **MCP:** coding agents call the same diagnosis and get a corrected command back ([Use it from your AI agent](#use-it-from-your-ai-agent-mcp)).
+- **MCP:** coding agents call the same diagnosis, check the setup with `doctor`, and `deploy` or `call` only after the user confirms ([Use it from your AI agent](#use-it-from-your-ai-agent-mcp)).
 - **On-chain:** realms panic with structured `whyfail` errors that Hangover decodes exactly, and anyone can add an explanation to the `casebook` ([On-chain components](#on-chain-components)).
 
 **Why it's Gno-native.** `whyfail` and `casebook` are Gno packages live on Onyx. A realm panic is traced to its source line by reading the deployed code with `vm/qfile`. Onyx's inert-package policy (addpkg parks a package until an approver enables it) is read from `vm/qpkgmeta_json`, so the raw `internal error` it causes gets a real cause. Storage deposits are computed from the live chain's storage price, not a hard-coded constant ([How it works](#how-it-works)).
+
+## The dev loop
+
+Five steps, one tool. Every row is a real run against Onyx with our faucet-funded test key; the full output of each is in `corpus/captures/onyx-loop-*.txt`, and the tx hashes are on chain.
+
+| Step | Command | What it printed (real output) |
+|---|---|---|
+| **1. doctor** | `hangover doctor -pkgpath gno.land/r/<addr>/tipjar/v3 hangover-test` | `✔ gnokey v1.8.1-rc.1, the release onyx-1 runs` · `✔ the node is onyx-1, the same as -chainid` · `✔ 96.17016 GNOT` · `✔ may deploy under gno.land/{r,p}/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/…` · `✔ gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/tipjar/v3 is free` · `✔ 1ugnot/1000gas` · `✔ 100ugnot per byte stored` → `Ready to deploy.` ([capture](corpus/captures/onyx-loop-doctor.txt)) |
+| **2. deploy** | `hangover deploy -pkgdir ./tipjar -pkgpath gno.land/r/<addr>/tipjar/v2 hangover-test` | `sized 3073491 gas measured → -gas-wanted 3690000 -gas-fee 3690ugnot` · `sent OK at height 1750496` (tx `gVTYTUW75WtXYXtGuyNQ9sk+r1br+t4jNbFeCF3JvVk=`) · `05:22:37Z … is inert (waiting for a package approver to enable it)` · `05:23:22Z … is live` ([capture](corpus/captures/onyx-loop-deploy.txt)) |
+| **3. call** | `hangover call gno.land/r/<addr>/tipjar/v2.Tip 5 hangover-test` | `sized 1688883 gas measured → -gas-wanted 2030000 -gas-fee 2030ugnot -max-deposit 2000ugnot` · `sent ✔ OK at height 1750520` (tx `TYmyMCyhh5Bv+rdoK1P7vUJkgJT6TX+n7ebU/SMEtyg=`) ([capture](corpus/captures/onyx-loop-call-ok.txt)) |
+| **4. watch** | `hangover watch gno.land/r/<addr>/tipjar/v2` | `05:24:15Z watch gno.land/r/g1ktg…zgzr/tipjar/v2 is live`, exit 0 ([capture](corpus/captures/onyx-loop-watch.txt)) |
+| **5. debug** | `hangover call gno.land/r/<addr>/hangoverdemo.Tip 500 hangover-test` | `✗ the simulation failed, so nothing was broadcast` → `cause: realm_panic ✔ verified`, the whyfail code `"bad_amount"`, the source line `hangoverdemo.gno:25`, and casebook entry #1 ([capture](corpus/captures/onyx-loop-call-panic.txt)). Any other failure: `hangover explain` or `hangover tx <hash>` |
+
+Every broadcast asks `[y/N]` first unless you pass `--yes`, and signing stays in gnokey: Hangover asks for the key password once (no echo) and hands it to gnokey on stdin. `deploy` exits 0 when the package is live, 3 if it is still parked when `--wait` (default 10m) runs out, and 1 with a diagnosis on any failure.
 
 ## The problem
 
@@ -275,6 +297,8 @@ Other Gnome Tavern tools look at Gno transactions too. They answer different que
 | [Assayer](https://github.com/longbds0108/Assayer) | How does each call's gas grow as the realm's state grows, and at what size does it stop fitting in a block? Measures with `gno test` at growing sizes, plus 21 static bug rules, with reports on chain | before deploying a realm |
 | Security analyzers | Is this realm code unsafe? | code review |
 
+Of these, and of the other developer-tool entries we found and read (deploy-receipt, callsite-ledger, timefork, realmcheck, journeyman), Hangover is the only one that covers the loop from setup to deploy to debugging, with failure diagnosis built in: `doctor` before you deploy, sized `deploy` and `call`, `watch` while a package is parked, and a diagnosis whenever a step fails. We did not read every one of the roughly 170 Gnome Tavern repositories, so this is a claim about the tools named here.
+
 costcard is the closest: it measures gas and deposits from real transactions. It works forward from code you are about to merge and reports a cost. Hangover works backward from a failure that already happened (a tx hash or gnokey's output, including transactions that never reached a block), names the cause, and outputs a fixed gnokey command whose `-gas-wanted`, `-gas-fee` and `-max-deposit` come from a simulation and live chain prices. The others measure what code costs; Hangover tells you why a transaction failed and what to send instead.
 
 ## Usage
@@ -320,6 +344,11 @@ Then open http://localhost:8000. Every example in its list is a real failure and
 ### Commands
 
 ```text
+hangover doctor [-pkgpath PATH] [KEY]    check gnokey release, chain id, key, funds, namespace, path, gas and storage price
+hangover deploy -pkgdir DIR -pkgpath PATH KEY
+                                         sized addpkg → confirm → send → wait for enable → live
+hangover call PKGPATH.Func [ARGS…] KEY   sized call → confirm → send; on failure, the diagnosis
+hangover watch PKGPATH                   poll until live (exit 0) or absent (exit 1)
 hangover tx <hash>                       explain a failed Onyx transaction (base64 or hex hash)
 gnokey maketx … 2>&1 | hangover explain [--cmd '<the gnokey command>']
 hangover fix [--send] -- gnokey maketx … simulate, then print the right-sized command (--send runs it)
@@ -328,7 +357,9 @@ hangover classes                         list failure classes
 hangover mcp                             MCP server on stdio
 ```
 
-Common flags: `--json` (exit code 1 when a failure was diagnosed, 2 on error), `--proof` (show the curl behind each fact), `--offline`, `--headroom 0.20`, `--rpc URL`, `--casebook PATH`. Environment overrides are in [`.env.example`](.env.example); Hangover reads no secrets and `fix` never broadcasts without `--send`.
+Dev-loop flags: `-home DIR`, `-chainid ID`, `-remote URL`, `-gnokey BIN`, `--yes` (no confirmation prompt), `--password-stdin` (read the key password from the first line of stdin, for scripts), `--wait 10m` / `--no-wait` (deploy), `--interval 15s`, `--timeout` (watch).
+
+Common flags: `--json` (exit code 1 when a failure was diagnosed, 2 on error), `--proof` (show the curl behind each fact), `--offline`, `--headroom 0.20`, `--rpc URL`, `--casebook PATH`. Environment overrides are in [`.env.example`](.env.example); Hangover reads no secrets `fix` never broadcasts without `--send`, and `deploy` and `call` never broadcast without a yes.
 
 **GitHub Action**: explain a failed deploy step in the job summary.
 
@@ -363,13 +394,16 @@ Other clients read an `mcpServers` file:
 - **Cursor:** `~/.cursor/mcp.json` for every project, or `.cursor/mcp.json` in one project. ([docs](https://cursor.com/docs/context/mcp))
 - **Claude Desktop:** macOS `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows `%APPDATA%\Claude\claude_desktop_config.json` (Settings → Developer → Edit Config opens it). Use the absolute path to `hangover` here, e.g. the output of `echo $(go env GOPATH)/bin/hangover`: apps started from the dock may not have Go's bin folder on their PATH. ([docs](https://modelcontextprotocol.io/docs/develop/connect-local-servers))
 
-**No install:** a hosted endpoint at `https://hangover-pied.vercel.app/mcp` (Streamable HTTP). Claude Code: `claude mcp add --transport http hangover-hosted https://hangover-pied.vercel.app/mcp`. explain_tx and explain_output only (no fix_command: there is no gnokey on the server). Stateless Streamable HTTP, one JSON-RPC message per POST. At most 20 requests per minute per IP and 300 per minute overall, per server instance; requests up to 256 KiB and 25 seconds. No accounts, no keys, nothing stored. For unlimited use and fix_command, install it and run `hangover mcp` locally.
+**No install:** a hosted endpoint at `https://hangover-pied.vercel.app/mcp` (Streamable HTTP). Claude Code: `claude mcp add --transport http hangover-hosted https://hangover-pied.vercel.app/mcp`. explain_tx and explain_output only (no fix_command, doctor, deploy or call: they need your gnokey and keys). Stateless Streamable HTTP, one JSON-RPC message per POST. At most 20 requests per minute per IP and 300 per minute overall, per server instance; requests up to 256 KiB and 25 seconds. No accounts, no keys, nothing stored. For unlimited use and the local tools, install it and run `hangover mcp` locally.
 
 | Tool | Takes | Returns |
 |---|---|---|
 | `explain_tx`: Why did this Onyx transaction fail? | `hash` (base64 as gnokey prints it, or hex) | class, cause labelled verified or inferred, fix, corrected command when one applies, facts with the query behind each |
 | `explain_output`: Why did this gnokey run fail? | `output` (everything gnokey printed), optional `command` | the same diagnosis; with `command`, the corrected command sized from chain numbers |
 | `fix_command`: Size a gnokey maketx command before broadcasting. | `command` (a full `gnokey maketx ...` line) | the command with `-gas-wanted`, `-gas-fee` and `-max-deposit` from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs `-simulate only` and never broadcasts |
+| `doctor`: Is my setup ready to deploy? | optional `key`, `pkgpath`, `home`, `chainid`, `remote` | ✔/✗ per check (gnokey release, chain id, key, funds, namespace, path free, gas and storage price) with the query behind each. Read-only |
+| `deploy`: Deploy a package with sized flags. | `pkgdir`, `pkgpath`, `key`, `confirm` | the sized addpkg; with `confirm: "yes"` (only after the user approves) it sends, waits for the enable and checks the package is live; the diagnosis on failure |
+| `call`: Call a realm function with sized flags. | `target` (PKGPATH.Func), `args`, `key`, `confirm` | the diagnosis if the simulation fails (nothing sent); otherwise the sized call, sent only with `confirm: "yes"` after the user approves |
 
 `fix_command` needs gnokey installed locally and never broadcasts. The server also supports MCP `prompts`: `prompts/get debug_gnokey_failure` returns the prompt below, with the failed command and output appended when the client passes them.
 
@@ -382,7 +416,8 @@ When a gnokey command or a Gno.land transaction fails:
 3. Read the cause. If it is labelled "verified", trust it. If it is "inferred", say so to the user.
 4. For out of gas, insufficient fee or deposit-cap failures, call fix_command and use the command it returns.
 5. For namespace, compile, panic or signature failures, apply the fix it describes. Do not retry the same command unchanged.
-6. Never broadcast without the user's approval.
+6. Before a first deploy, call doctor. To deploy or call, use the deploy and call tools: show the user the sized command and pass confirm "yes" only after they approve it.
+7. Never broadcast without the user's approval.
 ```
 
 Tested with a real coding agent on corpus case `onyx-deposit-cap` and on a failing deploy whose returned command then worked first time: [docs/agent-demo.md](docs/agent-demo.md) (unedited; in one run the agent skipped step 2, and the transcript says so). Agents that read URLs can use [https://hangover-pied.vercel.app/llms.txt](https://hangover-pied.vercel.app/llms.txt).
@@ -399,7 +434,7 @@ Tested with a real coding agent on corpus case `onyx-deposit-cap` and on a faili
 
 **The playground is slow the first time.** It downloads the engine as WebAssembly, about 3 MB gzipped (11.6 MB unpacked). The browser caches it, so later visits are quick.
 
-**The hosted `/mcp` endpoint has no `fix_command`.** The server at hangover-pied.vercel.app/mcp offers `explain_tx` and `explain_output` only, because sizing a command means simulating it with your gnokey and key. Run `hangover mcp` locally for `fix_command`.
+**The hosted `/mcp` endpoint has no `fix_command`, `doctor`, `deploy` or `call`.** The server at hangover-pied.vercel.app/mcp offers `explain_tx` and `explain_output` only, because those tools run your gnokey with your key. Run `hangover mcp` locally for them.
 
 **`go install …@latest` gave an old version.** The Go module proxy caches `@latest` for a while after a new tag. Ask for the tag directly, for example `go install github.com/ahmardchain/hangover/cmd/hangover@v0.1.2`, or download the binary from the [latest release](https://github.com/ahmardchain/hangover/releases/latest). `hangover version` shows what you have.
 

@@ -1,6 +1,6 @@
 # Hangover
 
-> Hangover tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.
+> Hangover Dev Kit tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.
 
 It explains failed transactions and gnokey commands on the Onyx testnet (onyx-1), labels each claim verified (checked with a chain query) or inferred, and returns a corrected gnokey command with -gas-wanted, -gas-fee and -max-deposit sized from a simulation and live chain prices.
 
@@ -34,15 +34,18 @@ Clients that read an mcpServers JSON file:
 
     https://hangover-pied.vercel.app/mcp
 
-Claude Code: `claude mcp add --transport http hangover-hosted https://hangover-pied.vercel.app/mcp`. explain_tx and explain_output only (no fix_command: there is no gnokey on the server). Stateless Streamable HTTP, one JSON-RPC message per POST. At most 20 requests per minute per IP and 300 per minute overall, per server instance; requests up to 256 KiB and 25 seconds. No accounts, no keys, nothing stored. For unlimited use and fix_command, install it and run `hangover mcp` locally.
+Claude Code: `claude mcp add --transport http hangover-hosted https://hangover-pied.vercel.app/mcp`. explain_tx and explain_output only (no fix_command, doctor, deploy or call: they need your gnokey and keys). Stateless Streamable HTTP, one JSON-RPC message per POST. At most 20 requests per minute per IP and 300 per minute overall, per server instance; requests up to 256 KiB and 25 seconds. No accounts, no keys, nothing stored. For unlimited use and the local tools, install it and run `hangover mcp` locally.
 
 ## Tools
 
 - explain_tx: Why did this Onyx transaction fail? Takes `hash` (base64 as gnokey prints it, or hex). Returns class, cause labelled verified or inferred, fix, corrected command when one applies, facts with the query behind each.
 - explain_output: Why did this gnokey run fail? Takes `output` (everything gnokey printed), optional `command`. Returns the same diagnosis; with `command`, the corrected command sized from chain numbers.
 - fix_command: Size a gnokey maketx command before broadcasting. Takes `command` (a full `gnokey maketx ...` line). Returns the command with `-gas-wanted`, `-gas-fee` and `-max-deposit` from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs `-simulate only` and never broadcasts.
+- doctor: Is my setup ready to deploy? Takes optional `key`, `pkgpath`, `home`, `chainid`, `remote`. Returns ✔/✗ per check (gnokey release, chain id, key, funds, namespace, path free, gas and storage price) with the query behind each. Read-only.
+- deploy: Deploy a package with sized flags. Takes `pkgdir`, `pkgpath`, `key`, `confirm`. Returns the sized addpkg; with `confirm: "yes"` (only after the user approves) it sends, waits for the enable and checks the package is live; the diagnosis on failure.
+- call: Call a realm function with sized flags. Takes `target` (PKGPATH.Func), `args`, `key`, `confirm`. Returns the diagnosis if the simulation fails (nothing sent); otherwise the sized call, sent only with `confirm: "yes"` after the user approves.
 
-fix_command needs gnokey installed locally and never broadcasts. The server also serves the MCP prompt debug_gnokey_failure with the text below.
+fix_command, doctor, deploy and call need gnokey installed locally. fix_command and doctor never broadcast; deploy and call broadcast only with confirm "yes", which an agent may set only after the user approves the exact command. The server also serves the MCP prompt debug_gnokey_failure with the text below.
 
 ## Prompt for agents
 
@@ -54,7 +57,8 @@ Add to CLAUDE.md, AGENTS.md or .cursorrules:
     3. Read the cause. If it is labelled "verified", trust it. If it is "inferred", say so to the user.
     4. For out of gas, insufficient fee or deposit-cap failures, call fix_command and use the command it returns.
     5. For namespace, compile, panic or signature failures, apply the fix it describes. Do not retry the same command unchanged.
-    6. Never broadcast without the user's approval.
+    6. Before a first deploy, call doctor. To deploy or call, use the deploy and call tools: show the user the sized command and pass confirm "yes" only after they approve it.
+    7. Never broadcast without the user's approval.
 
 ## More
 

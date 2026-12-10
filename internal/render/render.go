@@ -57,7 +57,7 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 		fmt.Fprintf(w, "       %s\n", o.c("2", strings.Join(ctx, " · ")))
 	}
 	fmt.Fprintln(w)
-	section(w, o, "why", d.Explanation)
+	section(w, o, "why", wrap(d.Explanation, width-2, ""))
 	if d.Panic != nil && len(d.Panic.Frames) > 0 {
 		var b strings.Builder
 		for i, f := range d.Panic.Frames {
@@ -76,7 +76,7 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 			if n == d.Source.Line {
 				mark = "> "
 			}
-			fmt.Fprintf(&b, "%s%4d | %s\n", mark, n, l)
+			fmt.Fprintf(&b, "%s%4d | %s\n", mark, n, clip(l, width-9))
 		}
 		if d.Source.URL != "" {
 			b.WriteString(d.Source.URL)
@@ -90,7 +90,7 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 		}
 		section(w, o, "compile errors", strings.TrimRight(b.String(), "\n"))
 	}
-	section(w, o, "fix", d.Fix)
+	section(w, o, "fix", wrap(d.Fix, width-2, ""))
 	if d.Command != "" {
 		cmd := d.Command
 		if d.CommandNote != "" {
@@ -99,8 +99,8 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 		section(w, o, "command", cmd)
 	}
 	if d.Casebook != nil {
-		section(w, o, "casebook", fmt.Sprintf("#%d, %d votes, community-written (not verified by Hangover)\n%s\nfix: %s",
-			d.Casebook.ID, d.Casebook.Votes, d.Casebook.Explanation, d.Casebook.Fix))
+		section(w, o, "casebook", fmt.Sprintf("#%d, %d votes, community-written (not verified by Hangover)\n%s\n%s",
+			d.Casebook.ID, d.Casebook.Votes, wrap(d.Casebook.Explanation, width-2, ""), wrap("fix: "+d.Casebook.Fix, width-2, "     ")))
 	} else if d.Class == diag.Panic || d.Class == diag.Unknown {
 		section(w, o, "casebook", "no entry yet for this failure; once you know the cause, share it:\n"+
 			"gnokey maketx call -pkgpath "+casebook.DefaultPath+" -func Add \\\n"+
@@ -111,7 +111,7 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 	if len(d.Facts) > 0 {
 		var b strings.Builder
 		for _, f := range d.Facts {
-			fmt.Fprintf(&b, "• %s\n", f.Text)
+			fmt.Fprintf(&b, "%s\n", wrap("• "+f.Text, width-2, "  "))
 			if o.Proof && f.Proof != nil {
 				fmt.Fprintf(&b, "  %s\n", o.c("2", "$ "+f.Proof.Curl))
 			}
@@ -121,6 +121,41 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 	if d.Class == diag.Unknown && d.RawError != "" {
 		section(w, o, "chain said", d.RawError)
 	}
+}
+
+// width is the column prose is wrapped at (code, commands and source are
+// never wrapped).
+const width = 100
+
+// wrap breaks s at spaces so no line is longer than n; continuation lines
+// start with indent. Existing newlines are kept.
+func wrap(s string, n int, indent string) string {
+	var out []string
+	for _, para := range strings.Split(s, "\n") {
+		line := ""
+		for _, word := range strings.Fields(para) {
+			switch {
+			case line == "":
+				line = word
+			case len([]rune(line))+1+len([]rune(word)) > n:
+				out = append(out, line)
+				line = indent + word
+			default:
+				line += " " + word
+			}
+		}
+		out = append(out, line)
+	}
+	return strings.Join(out, "\n")
+}
+
+// clip shortens a source line for display; the full line is in the facts.
+func clip(s string, n int) string {
+	s = strings.ReplaceAll(s, "\t", "    ")
+	if r := []rune(s); len(r) > n {
+		return string(r[:n-1]) + "…"
+	}
+	return s
 }
 
 func section(w io.Writer, o Options, name, body string) {

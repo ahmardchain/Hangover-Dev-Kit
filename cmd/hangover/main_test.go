@@ -46,3 +46,19 @@ func TestTxRefusesOffline(t *testing.T) {
 		t.Errorf("exit = %d, want 2", code)
 	}
 }
+
+func TestLoopUsageErrors(t *testing.T) {
+	for _, args := range [][]string{
+		{"deploy", "hangover-test"},                 // no -pkgdir/-pkgpath
+		{"deploy", "-pkgdir", "d", "-pkgpath", "p"}, // no key
+		{"call", "gno.land/r/x/y.F"},                // no key
+		{"call", "NotAPath", "k"},                   // bad target
+		{"watch"},                                   // no path
+		{"doctor", "a", "b"},                        // two keys
+	} {
+		var out, errb bytes.Buffer
+		if code := run(args, strings.NewReader(""), &out, &errb); code != 2 {
+			t.Errorf("%q: exit %d, want 2 (%s)", args, code, errb.String())
+		}
+	}
+}

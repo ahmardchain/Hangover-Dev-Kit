@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hangover: Failed Gno transaction? Know why. Get the fix.</title>
-<meta name="description" content="Hangover tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.">
-<meta property="og:title" content="Hangover: Failed Gno transaction? Know why. Get the fix.">
-<meta property="og:description" content="Hangover tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.">
+<title>Hangover Dev Kit</title>
+<meta name="description" content="Hangover Dev Kit tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.">
+<meta property="og:title" content="Hangover Dev Kit: Failed Gno transaction? Know why. Get the fix.">
+<meta property="og:description" content="Hangover Dev Kit tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hangover-pied.vercel.app/">
 <meta name="claude:search" content="A playground that explains why a Gno.land transaction or gnokey command failed. Paste an Onyx transaction hash or gnokey's error output and it shows the cause, whether it is verified against the chain, the fix and a corrected gnokey command, with the queries behind each fact. It works like a mechanic's diagnosis slip for blockchain transaction errors.">
@@ -180,13 +180,16 @@ footer p{margin:0;max-width:90ch}
 <h3>No install: hosted endpoint</h3>
 <p class="sub">For clients that connect to a URL (Streamable HTTP):</p><div class="cmd"><pre id="a-hosted">https://hangover-pied.vercel.app/mcp</pre><button class="copy" type="button" data-copy="a-hosted">Copy</button></div>
 <p class="sub">Claude Code</p><div class="cmd"><pre id="a-hosted-claude">claude mcp add --transport http hangover-hosted https://hangover-pied.vercel.app/mcp</pre><button class="copy" type="button" data-copy="a-hosted-claude">Copy</button></div>
-<p class="note">explain_tx and explain_output only (no fix_command: there is no gnokey on the server). Stateless Streamable HTTP, one JSON-RPC message per POST. At most 20 requests per minute per IP and 300 per minute overall, per server instance; requests up to 256 KiB and 25 seconds. No accounts, no keys, nothing stored. For unlimited use and fix_command, install it and run <code>hangover mcp</code> locally.</p>
+<p class="note">explain_tx and explain_output only (no fix_command, doctor, deploy or call: they need your gnokey and keys). Stateless Streamable HTTP, one JSON-RPC message per POST. At most 20 requests per minute per IP and 300 per minute overall, per server instance; requests up to 256 KiB and 25 seconds. No accounts, no keys, nothing stored. For unlimited use and the local tools, install it and run <code>hangover mcp</code> locally.</p>
 </div><div>
 <h3>3. Tools the agent gets</h3>
 <table class="tools"><thead><tr><th>Tool</th><th>Takes</th><th>Returns</th></tr></thead><tbody>
 <tr><td><code>explain_tx</code><br><span>Why did this Onyx transaction fail?</span></td><td><code>hash</code> (base64 as gnokey prints it, or hex)</td><td>class, cause labelled verified or inferred, fix, corrected command when one applies, facts with the query behind each</td></tr>
 <tr><td><code>explain_output</code><br><span>Why did this gnokey run fail?</span></td><td><code>output</code> (everything gnokey printed), optional <code>command</code></td><td>the same diagnosis; with <code>command</code>, the corrected command sized from chain numbers</td></tr>
 <tr><td><code>fix_command</code><br><span>Size a gnokey maketx command before broadcasting.</span></td><td><code>command</code> (a full <code>gnokey maketx ...</code> line)</td><td>the command with <code>-gas-wanted</code>, <code>-gas-fee</code> and <code>-max-deposit</code> from a simulation plus 20% headroom, or the diagnosis if the simulation fails. Needs gnokey installed locally; runs <code>-simulate only</code> and never broadcasts</td></tr>
+<tr><td><code>doctor</code><br><span>Is my setup ready to deploy?</span></td><td>optional <code>key</code>, <code>pkgpath</code>, <code>home</code>, <code>chainid</code>, <code>remote</code></td><td>✔/✗ per check (gnokey release, chain id, key, funds, namespace, path free, gas and storage price) with the query behind each. Read-only</td></tr>
+<tr><td><code>deploy</code><br><span>Deploy a package with sized flags.</span></td><td><code>pkgdir</code>, <code>pkgpath</code>, <code>key</code>, <code>confirm</code></td><td>the sized addpkg; with <code>confirm: &#34;yes&#34;</code> (only after the user approves) it sends, waits for the enable and checks the package is live; the diagnosis on failure</td></tr>
+<tr><td><code>call</code><br><span>Call a realm function with sized flags.</span></td><td><code>target</code> (PKGPATH.Func), <code>args</code>, <code>key</code>, <code>confirm</code></td><td>the diagnosis if the simulation fails (nothing sent); otherwise the sized call, sent only with <code>confirm: &#34;yes&#34;</code> after the user approves</td></tr>
 </tbody></table>
 <p class="note"><code>fix_command</code> runs your local gnokey with <code>-simulate only</code>, so it needs gnokey installed and never broadcasts. The explain tools need only the network. The server also offers this prompt as the MCP prompt <code>debug_gnokey_failure</code>.</p>
 <h3>4. Prompt for your agent</h3>
@@ -196,7 +199,8 @@ footer p{margin:0;max-width:90ch}
 3. Read the cause. If it is labelled &#34;verified&#34;, trust it. If it is &#34;inferred&#34;, say so to the user.
 4. For out of gas, insufficient fee or deposit-cap failures, call fix_command and use the command it returns.
 5. For namespace, compile, panic or signature failures, apply the fix it describes. Do not retry the same command unchanged.
-6. Never broadcast without the user&#39;s approval.</pre><button class="copy" type="button" data-copy="a-prompt">Copy</button></div>
+6. Before a first deploy, call doctor. To deploy or call, use the deploy and call tools: show the user the sized command and pass confirm &#34;yes&#34; only after they approve it.
+7. Never broadcast without the user&#39;s approval.</pre><button class="copy" type="button" data-copy="a-prompt">Copy</button></div>
 <p class="note">Tested with a real agent on corpus case <code>onyx-deposit-cap</code> and on a failing deploy: <a href="https://github.com/ahmardchain/hangover/blob/main/docs/agent-demo.md">unedited transcript</a>. In the second run the agent skipped step 2; the transcript says so.</p>
 <p class="note">Agents that read URLs can set themselves up from <a href="llms.txt">/llms.txt</a>.</p>
 </div></div></div></section>

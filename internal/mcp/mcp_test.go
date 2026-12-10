@@ -143,7 +143,8 @@ func TestToolDocsMatch(t *testing.T) {
 		if d.Name != tool["name"] {
 			t.Errorf("doc %d is %s, tool is %v", i, d.Name, tool["name"])
 		}
-		for _, req := range tool["inputSchema"].(map[string]any)["required"].([]string) {
+		required, _ := tool["inputSchema"].(map[string]any)["required"].([]string)
+		for _, req := range required {
 			if !strings.Contains(d.Inputs, "`"+req+"`") {
 				t.Errorf("%s doc inputs %q miss required %q", d.Name, d.Inputs, req)
 			}

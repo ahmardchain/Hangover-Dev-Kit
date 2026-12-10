@@ -20,6 +20,7 @@ import (
 	"github.com/ahmardchain/hangover/internal/diag"
 	"github.com/ahmardchain/hangover/internal/fix"
 	"github.com/ahmardchain/hangover/internal/gnokey"
+	"github.com/ahmardchain/hangover/internal/loop"
 	"github.com/ahmardchain/hangover/internal/mcp"
 	"github.com/ahmardchain/hangover/internal/render"
 )
@@ -47,8 +48,19 @@ Usage:
                                          simulate, then print the command with right-sized
                                          -gas-wanted, -gas-fee and -max-deposit
   hangover pkg <pkgpath>                 is a package live, parked (inert) or absent, and why
+
+The dev loop (every broadcast asks first unless --yes; signing stays in gnokey):
+  hangover doctor [-pkgpath PATH] [KEY]  check gnokey release, chain id, key, funds, namespace,
+                                         gas and storage price against the live node
+  hangover deploy -pkgdir DIR -pkgpath PATH KEY
+                                         sized addpkg → confirm → send → wait for enable → live
+  hangover call PKGPATH.Func [ARGS…] KEY sized call → confirm → send; on failure, the diagnosis
+  hangover watch PKGPATH                 poll the package until it is live (exit 0) or absent
+  loop flags: -home DIR, -chainid ID, -remote URL, -gnokey BIN, --yes, --password-stdin,
+              --wait 10m / --no-wait (deploy), --interval 15s, --timeout (watch)
+
   hangover classes                       list the failure classes
-  hangover mcp                           run the MCP server on stdio (explain_tx, explain_output, fix_command)
+  hangover mcp                           run the MCP server on stdio (explain, fix, doctor, deploy, call)
   hangover version
 
 Common flags:
@@ -178,12 +190,14 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "usage: hangover pkg <pkgpath>")
 			return 2
 		}
-		d, err := pkgStatus(ctx, c.engine(), fs.Arg(0))
+		d, err := loop.PkgStatus(ctx, c.engine(), fs.Arg(0))
 		if err != nil {
 			fmt.Fprintln(stderr, "hangover:", err)
 			return 2
 		}
 		return emit(stdout, c, d)
+	case "doctor", "deploy", "call", "watch":
+		return runLoop(ctx, sub, rest, &c, fs, stdin, stdout, stderr)
 	case "classes":
 		for _, k := range diag.Classes {
 			fmt.Fprintf(stdout, "%-24s %s\n", k.Class, k.Title)
@@ -264,33 +278,6 @@ func emitFix(w io.Writer, c common, r *fix.Result, send bool) int {
 	return 0
 }
 
-func pkgStatus(ctx context.Context, e *diag.Engine, path string) (diag.Diagnosis, error) {
-	if e.Chain == nil {
-		return diag.Diagnosis{}, fmt.Errorf("hangover pkg reads the chain; drop --offline")
-	}
-	// Reuse the not-live rule by presenting a synthetic call failure.
-	meta, proof, err := e.Chain.PkgMeta(ctx, path)
-	if err != nil {
-		return diag.Diagnosis{}, err
-	}
-	if meta.Status == "live" {
-		return diag.Diagnosis{Class: diag.Success, Label: diag.Verified, Title: "the package is live",
-			Explanation: fmt.Sprintf("%s is live (creator %s).", path, meta.Creator), Fix: "Nothing to fix.",
-			Facts: []diag.Fact{{Text: path + " is live", Proof: &proof}}, Input: diag.InputSummary{Origin: "pkg", PkgPath: path}}, nil
-	}
-	f := diag.Failure{Origin: "pkg", Text: "unexpected node with location " + path + ":0:0", Msg: &chain.Msg{PkgPath: path}}
-	d := e.Diagnose(ctx, f)
-	d.Facts = d.Facts[1:] // drop the synthetic "the node failed with" fact
-	switch meta.Status {
-	case "absent":
-		d.Explanation = path + " does not exist: nothing was ever deployed or parked there."
-		d.Fix = "Deploy it, or check the path."
-	case "inert":
-		d.Explanation = strings.Replace(d.Explanation, "You called "+path+", but that package is parked", path+" is parked", 1)
-	}
-	return d, nil
-}
-
 // gnoLint type-checks files with a local `gno` binary, if one is installed.
 func gnoLint(ctx context.Context, pkgPath string, files map[string]string) (string, error) {
 	bin := os.Getenv("HANGOVER_GNO")
@@ -330,6 +317,9 @@ func gnoLint(ctx context.Context, pkgPath string, files map[string]string) (stri
 func reorder(args []string) []string {
 	var flags, pos []string
 	valueFlags := map[string]bool{"--headroom": true, "-headroom": true, "--rpc": true, "-rpc": true, "--casebook": true, "-casebook": true, "--cmd": true, "-cmd": true}
+	for _, f := range loopValueFlags {
+		valueFlags["-"+f], valueFlags["--"+f] = true, true
+	}
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		if a == "--" {

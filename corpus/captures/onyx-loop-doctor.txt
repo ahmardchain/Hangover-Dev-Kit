@@ -1,0 +1,26 @@
+# captured: 2026-12-10T05:24:11Z
+# gnokey: v1.8.1-rc.1
+# exit: 0
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: hangover doctor --proof -home /root/.hangover-gnokey -remote http://127.0.0.1:36657 -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/tipjar/v3 hangover-test
+# ---- output ----
+hangover doctor: onyx-1 via http://127.0.0.1:36657
+
+✔ gnokey        gnokey v1.8.1-rc.1, the release onyx-1 runs
+                $ go version -m /tmp/claude-0/s/938702366794/scratchpad/bin2/gnokey | grep -w mod
+✔ chain id      the node is onyx-1, the same as -chainid
+                $ curl -s http://127.0.0.1:36657/status | jq -r .result.node_info.network
+✔ key           hangover-test is g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr
+                $ gnokey list -home /root/.hangover-gnokey
+✔ funds         96.17016 GNOT (96170160ugnot)
+                $ curl -s 'https://rpc.onyx.testnets.gno.land/abci_query?path=%22bank/balances/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr%22' | jq -r .result.response.ResponseBase.Data | base64 -d
+✔ namespace     may deploy under gno.land/{r,p}/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/…
+                $ curl -s 'https://rpc.onyx.testnets.gno.land/abci_query?path=%22vm/qeval%22&data=0x676e6f2e6c616e642f722f7379732f6e616d65732e4973417574686f72697a656441646472657373466f724e616d657370616365282267316b746739733361306572767935617a61363732773678786b737363707033396d64787a677a72222c2267316b746739733361306572767935617a61363732773678786b737363707033396d64787a677a722229' | jq -r .result.response.ResponseBase.Data | base64 -d
+✔ package path  gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/tipjar/v3 is free
+                $ curl -s 'https://rpc.onyx.testnets.gno.land/abci_query?path=%22vm/qpkgmeta_json%22&data=0x676e6f2e6c616e642f722f67316b746739733361306572767935617a61363732773678786b737363707033396d64787a677a722f7469706a61722f7633' | jq -r .result.response.ResponseBase.Data | base64 -d
+✔ gas price     1ugnot/1000gas: -gas-wanted 10,000,000 needs -gas-fee of at least 10000ugnot
+                $ curl -s 'https://rpc.onyx.testnets.gno.land/abci_query?path=%22auth/gasprice%22' | jq -r .result.response.ResponseBase.Data | base64 -d
+✔ storage price 100ugnot per byte stored: a 10 KB package locks about 1000000ugnot as its storage deposit
+                $ curl -s 'https://rpc.onyx.testnets.gno.land/abci_query?path=%22params/vm:p:storage_price%22' | jq -r .result.response.ResponseBase.Data | base64 -d
+
+Ready to deploy.

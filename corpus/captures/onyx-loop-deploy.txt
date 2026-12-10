@@ -1,0 +1,11 @@
+# captured: 2026-12-10T05:23:22Z
+# gnokey: v1.8.1-rc.1
+# exit: 0
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: hangover deploy --yes --password-stdin -pkgdir ./tipjar -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/tipjar/v2 -home /root/.hangover-gnokey -remote http://127.0.0.1:36657 --wait 20m hangover-test
+# ---- output ----
+05:22:34Z  sized   3073491 gas measured → -gas-wanted 3690000 -gas-fee 3690ugnot
+05:22:37Z  sent    OK at height 1750496, 3073471 gas used, tx gVTYTUW75WtXYXtGuyNQ9sk+r1br+t4jNbFeCF3JvVk=
+05:22:37Z  watch   gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/tipjar/v2 is inert (waiting for a package approver to enable it)
+05:23:22Z  watch   gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/tipjar/v2 is live
+05:23:22Z  live    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/tipjar/v2 is live: call it with `hangover call gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/tipjar/v2.<Func> … hangover-test`

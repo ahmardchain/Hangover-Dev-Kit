@@ -1,0 +1,8 @@
+# captured: 2026-12-10T05:24:15Z
+# gnokey: v1.8.1-rc.1
+# exit: 0
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: hangover call --yes --password-stdin -home /root/.hangover-gnokey -remote http://127.0.0.1:36657 gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/tipjar/v2.Tip 5 hangover-test
+# ---- output ----
+05:24:12Z  sized   1688883 gas measured → -gas-wanted 2030000 -gas-fee 2030ugnot -max-deposit 2000ugnot
+05:24:15Z  sent    ✔ OK at height 1750520, 1688983 gas used, tx TYmyMCyhh5Bv+rdoK1P7vUJkgJT6TX+n7ebU/SMEtyg=

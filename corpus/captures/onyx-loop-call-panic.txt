@@ -1,0 +1,41 @@
+# captured: 2026-12-10T05:24:11Z
+# gnokey: v1.8.1-rc.1
+# exit: 1
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: hangover call --yes --password-stdin --no-color -home /root/.hangover-gnokey -remote http://127.0.0.1:36657 gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo.Tip 500 hangover-test
+# ---- output ----
+05:24:11Z  sized   ✗ the simulation of call gno.land/r/g1ktg…zgzr/hangoverdemo.Tip failed, so nothing was broadcast
+
+cause: realm_panic  ✔ verified
+       the realm panicked
+       MsgCall · gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo.Tip
+
+why
+  The realm gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo refused the call in Tip with the structured reason "bad_amount": n must be 1..100, got 500. This is the realm's own check, decoded exactly from its whyfail panic (realm and function match the stack).
+
+stack
+  Abort at gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail/whyfail.gno:33
+  Assert at gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail/whyfail.gno:44
+  Tip at gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo/hangoverdemo.gno:25
+
+source
+      22 | 
+      23 | // Tip records n tips. n must be between 1 and 100.
+      24 | func Tip(cur realm, n int) int {
+  >   25 | 	whyfail.Assert(n >= 1 && n <= 100, "Tip", "bad_amount", "n must be 1..100, got "+strconv.Itoa(n))
+      26 | 	tips += n
+      27 | 	return tips
+
+fix
+  Meet the condition hangoverdemo.Tip checks for "bad_amount", then call again. Codes are stable, so scripts can branch on "bad_amount".
+
+casebook
+  #1, 0 votes, community-written (not verified by Hangover)
+  Tip takes a count of tips from 1 to 100; larger or smaller counts are refused.
+  fix: Pass -args with a number from 1 to 100, e.g. -args 5.
+
+facts
+  • the panic was raised at Tip in gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo/hangoverdemo.gno:25
+  • panic message: "gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 500"
+  • on-chain source line 25: whyfail.Assert(n >= 1 && n <= 100, "Tip", "bad_amount", "n must be 1..100, got "+strconv.Itoa(n))
+

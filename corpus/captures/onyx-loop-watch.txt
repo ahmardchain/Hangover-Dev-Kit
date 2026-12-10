@@ -1,0 +1,8 @@
+# captured: 2026-12-10T05:24:15Z
+# gnokey: v1.8.1-rc.1
+# exit: 0
+# remote: https://rpc.onyx.testnets.gno.land:443 via sandbox relay 127.0.0.1:36657
+# command: hangover watch --proof -remote http://127.0.0.1:36657 gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/tipjar/v2
+# ---- output ----
+05:24:15Z  watch   gno.land/r/g1ktg…zgzr/tipjar/v2 is live
+  $ curl -s 'https://rpc.onyx.testnets.gno.land/abci_query?path=%22vm/qpkgmeta_json%22&data=0x676e6f2e6c616e642f722f67316b746739733361306572767935617a61363732773678786b737363707033396d64787a677a722f7469706a61722f7632' | jq -r .result.response.ResponseBase.Data | base64 -d
