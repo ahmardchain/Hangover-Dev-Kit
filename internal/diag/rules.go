@@ -39,7 +39,8 @@ var (
 	// gno.land/pkg/gnoland/app.go:1631
 	reRunRestricted = regexp.MustCompile(`(g1[0-9a-z]{38}) is not authorized to send MsgRun; see the vm run_submitters param`)
 	// keeper_inert.go:77
-	reNotApprover = regexp.MustCompile(`address (g1[0-9a-z]{38}) is not a pkg approver`)
+	reStaleApproval = regexp.MustCompile(`the parked (?:package|source) at (\S+) is not (?:the submission that was approved|what was approved) \((approved [^)]*)\)`)
+	reNotApprover   = regexp.MustCompile(`address (g1[0-9a-z]{38}) is not a pkg approver`)
 	// gnovm lint / type check output: path/file.gno:L:C: msg
 	reCompileLine = regexp.MustCompile(`(?m)(?:^|\s|- )((?:[\w.~-]+/)*[\w.~-]+\.gno):(\d+):(\d+): ([^\n]+?)(?: \(code=\w+\))?$`)
 	reUpgradeHint = regexp.MustCompile(`upgrade your client to gno (v[\d.]+\+?)`)
@@ -477,6 +478,27 @@ func ruleNotApprover(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
 	return d
 }
 
+// ruleStaleApproval: an approver's MsgEnablePackage names the source hash
+// (and, newer, the addpkg height) it reviewed. A re-submitted addpkg changes
+// what is parked, so the old approval no longer applies
+// (gno.land/pkg/sdk/vm/keeper_inert.go:131-148).
+func ruleStaleApproval(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
+	m := reStaleApproval.FindStringSubmatch(f.Text)
+	if m == nil {
+		return nil
+	}
+	d := &Diagnosis{Class: StaleApproval, Label: Verified}
+	d.Facts = append(d.Facts, Fact{Text: "the enable was refused for " + m[1] + ": " + m[2]})
+	if e.Chain != nil {
+		if meta, proof, err := e.Chain.PkgMeta(ctx, m[1]); err == nil {
+			d.Facts = append(d.Facts, Fact{Text: fmt.Sprintf("%s is %s now (parked at height %d)", m[1], meta.Status, meta.Height), Proof: &proof})
+		}
+	}
+	d.Explanation = "The approver reviewed one submission of " + m[1] + ", but the package was re-submitted (a new addpkg to the same parked path) before the approval landed. An approval covers exactly the source and submission it reviewed, so the VM refused to enable the newer one."
+	d.Fix = "Nothing is wrong with your key. Stop re-submitting and let the approver review the latest submission; each new addpkg restarts the review. Watch it with `hangover pkg " + m[1] + "`."
+	return d
+}
+
 func ruleCompile(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
 	isTC := strings.Contains(f.Text, "type check failed") || strings.Contains(f.Text, "gnoTypeCheckError")
 	errs := parseCompileErrors(f.Text)
@@ -574,6 +596,27 @@ func rulePkgNotLive(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
 	d.Facts = append(d.Facts, Fact{Text: fmt.Sprintf("the node failed with \"unexpected node with location %s:0:0\": the VM found no code for that package", path)})
 	d.Explanation = fmt.Sprintf("You called %s, but there is no live code at that path, so the VM crashed looking it up (the chain reports a raw internal error).", path)
 	d.Fix = "Check the path, and that the package is live: hangover pkg " + path
+	if f.Tx != nil {
+		// Deploy-and-call in one tx: under the inert policy the addpkg only
+		// parks the code, so the call that follows finds nothing. The whole
+		// tx reverted, so pkgmeta now says "absent", which would mislead.
+		for i, msg := range f.Tx.Messages {
+			if msg.Type == "MsgAddPackage" && msg.PkgPath == path && f.Msg != nil && f.Msg.Type == "MsgCall" {
+				d.Facts = append(d.Facts, Fact{Text: fmt.Sprintf("this tx deploys %s in message %d and calls %s.%s after it", path, i+1, path, f.Msg.Func)})
+				d.Explanation = fmt.Sprintf("This transaction adds %s and then calls it. Under the inert code policy an addpkg only parks the code; it runs after an approver enables it in a later transaction. So the call found no live code, and because one message failed, the whole transaction (the addpkg too) was reverted.", path)
+				d.Fix = "Split it: send the addpkg on its own, wait until `hangover pkg " + path + "` says live, then send the call."
+				if e.Chain != nil {
+					if pol, proof, err := e.Chain.ParamString(ctx, "vm:p:code_submission_policy"); err == nil {
+						d.Facts = append(d.Facts, Fact{Text: fmt.Sprintf("code_submission_policy on %s is %q", e.Chain.Net.ChainID, pol), Proof: &proof})
+						if pol == "inert" {
+							d.Label, d.Confidence = Verified, ""
+						}
+					}
+				}
+				return d
+			}
+		}
+	}
 	if e.Chain == nil {
 		return d
 	}

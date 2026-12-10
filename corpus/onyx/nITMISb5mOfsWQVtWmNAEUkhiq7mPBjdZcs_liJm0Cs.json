@@ -1,0 +1,39 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs/liJm0Cs=",
+    "block_height": 1353636,
+    "success": false,
+    "gas_wanted": 5000000,
+    "gas_used": 744009,
+    "gas_fee": {
+     "amount": 1000000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy",
+       "pkg_path": "gno.land/r/g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy/veripulse",
+       "func": "CreateTask",
+       "args": [
+        "Live Hackathon Escrow Audit",
+        "Automated deterministic verification task on onyx-1",
+        "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+        "g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy"
+       ],
+       "send": "1000000ugnot",
+       "max_deposit": "1000000ugnot"
+      }
+     }
+    ],
+    "response": {
+     "log": "recovered: unexpected node with location gno.land/r/g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy/veripulse:0:0\nstack:\ngoroutine 3505 [running]:\nruntime/debug.Stack()\n\t/usr/local/go/src/runtime/debug/stack.go:26 +0x5e\ngithub.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runTx.func1()\n\t/gnoroot/tm2/pkg/sdk/baseapp.go:964 +0x1b6\npanic({0x1676360?, 0xc05f1d6940?})\n\t/usr/local/go/src/runtime/panic.go:783 +0x132\ngithub.com/gnolang/gno/gnovm/pkg/gnolang.(*defaultStore).GetBlockNode(0x1d10780?, {{0xc0d6c2f740, 0x3d}, {0x0, 0x0}, {{0x0, 0x0}, {0x0, 0x0}, 0x0}})\n\t/gnoroot/gnovm/pkg/gnolang/store.go:926 +0xf4\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.(*VMKeeper).Call(_, {{0x1ce82f8, 0xc0b52821b0}, 0x2, {0x1ce56e0, 0xc072578690}, {0x1ce84f0, 0xc0a61e74a0}, {0xc0d5b16f30, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/keeper.go:1345 +0x1aa\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.handleMsgCall({_}, {{0x1ce82f8, 0xc0b52821b0}, 0x2, {0x1ce56e0, 0xc072578690}, {0x1ce84f0, 0xc0a61e74a0}, {0xc0d5b16f30, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/handler.go:56 +0x85\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.Process({_}, {{0x1ce82f8, 0xc0b52821b0}, 0x2, {0x1ce56e0, 0xc072578690}, {0x1ce84f0, 0xc0a61e74a0}, {0xc0d5b16f30, 0x6}, ...}, ...)\n... 34 more lines elided",
+     "error": "internal error"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "wyZVXcUrxwAOjNa+z93gJ/F+CR5j+EB39iuSNPtMh04=",
+    "block_height": 1624207,
+    "success": false,
+    "gas_wanted": 71623715,
+    "gas_used": 62107549,
+    "gas_fee": {
+     "amount": 80581,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p",
+       "pkg_path": "gno.land/r/g1sndpl8jj05c33lpm82p63vm3hfkvyu38565l6p/rubricbench",
+       "func": "FillDummies",
+       "args": [
+        "0",
+        "25"
+       ],
+       "send": "",
+       "max_deposit": "20000000ugnot"
+      }
+     }
+    ],
+    "response": {
+     "log": "msg:0,success:false,log:\u0026fmt.wrapError{msg:\"storage deposit processing encountered one or more errors: not enough deposit to cover the storage usage: requires 22106300ugnot for 221063 bytes\", err:(*errors.joinError)(0xc0255fb2d8)},events:[]",
+     "error": "storage deposit processing encountered one or more errors: not enough deposit to cover the storage usage: requires 22106300ugnot for 221063 bytes"
+    }
+   }
+  ]
+ }
+}

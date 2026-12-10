@@ -1,0 +1,19 @@
+# captured: 2026-12-10T02:51:40Z
+# gnokey: v1.8.1-rc.1
+# exit: 0
+# remote: local gnoland v1.8.1-rc.1, chain-id hangover-local (permissionless code policy)
+# command: /tmp/claude-0/s/938702366794/scratchpad/bin/gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter/v2 -pkgdir testdata/pkgs/counter -gas-fee 10000ugnot -gas-wanted 10000000 -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+
+OK!
+GAS WANTED: 10000000
+GAS USED:   3624459
+HEIGHT:     289
+STORAGE DELTA:  5096 bytes
+STORAGE FEE:    509600ugnot
+TOTAL TX COST:  519600ugnot
+EVENTS:     [{"bytes_delta":5096,"fee_delta":{"denom":"ugnot","amount":509600},"pkg_path":"gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter/v2"}]
+INFO:       
+TX HASH:    orpGpCJCxHTFItRKIaRjvj8vsIEQWC9helNXAMvwQ3s=
+PKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run2/counter/v2

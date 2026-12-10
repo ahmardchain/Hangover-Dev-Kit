@@ -1,0 +1,56 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "dghHlrL/ibE4S9ExM99CcuaPIhvsmg9z18kAnu2FNXk=",
+    "block_height": 1526932,
+    "success": false,
+    "gas_wanted": 70000000,
+    "gas_used": 2971460,
+    "gas_fee": {
+     "amount": 2000000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgAddPackage",
+       "creator": "g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx",
+       "max_deposit": "",
+       "send": "",
+       "package": {
+        "path": "gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/hello1",
+        "name": "hello1",
+        "files": [
+         {
+          "name": "gnomod.toml",
+          "body": "module = \"gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/hello1\"\ngno = \"0.9\"\n"
+         },
+         {
+          "name": "hello1.gno",
+          "body": "package hello1\n\nimport \"gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman\"\n\n// Deployed and graded in one transaction (addpkg + call).\nfunc Greet(name string) string { return \"Hello, \" + name + \"!\" }\n\nfunc Prove(cur realm) string { return journeyman.SubmitGreet(cross(cur), Greet) }\n"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx",
+       "pkg_path": "gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/hello1",
+       "func": "Prove",
+       "args": null,
+       "send": "",
+       "max_deposit": ""
+      }
+     }
+    ],
+    "response": {
+     "log": "recovered: unexpected node with location gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/hello1:0:0\nstack:\ngoroutine 3505 [running]:\nruntime/debug.Stack()\n\t/usr/local/go/src/runtime/debug/stack.go:26 +0x5e\ngithub.com/gnolang/gno/tm2/pkg/sdk.(*BaseApp).runTx.func1()\n\t/gnoroot/tm2/pkg/sdk/baseapp.go:964 +0x1b6\npanic({0x1676360?, 0xc08a2a1030?})\n\t/usr/local/go/src/runtime/panic.go:783 +0x132\ngithub.com/gnolang/gno/gnovm/pkg/gnolang.(*defaultStore).GetBlockNode(0x1d10780?, {{0xc1b73e3ec0, 0x3a}, {0x0, 0x0}, {{0x0, 0x0}, {0x0, 0x0}, 0x0}})\n\t/gnoroot/gnovm/pkg/gnolang/store.go:926 +0xf4\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.(*VMKeeper).Call(_, {{0x1ce82f8, 0xc1b75f5ec0}, 0x2, {0x1ce56e0, 0xc08d54d410}, {0x1ce84f0, 0xc1ab702b00}, {0xc1b5c053b0, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/keeper.go:1345 +0x1aa\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.handleMsgCall({_}, {{0x1ce82f8, 0xc1b75f5ec0}, 0x2, {0x1ce56e0, 0xc08d54d410}, {0x1ce84f0, 0xc1ab702b00}, {0xc1b5c053b0, 0x6}, ...}, ...)\n\t/gnoroot/gno.land/pkg/sdk/vm/handler.go:56 +0x85\ngithub.com/gnolang/gno/gno.land/pkg/sdk/vm.vmHandler.Process({_}, {{0x1ce82f8, 0xc1b75f5ec0}, 0x2, {0x1ce56e0, 0xc08d54d410}, {0x1ce84f0, 0xc1ab702b00}, {0xc1b5c053b0, 0x6}, ...}, ...)\n... 34 more lines elided",
+     "error": "internal error"
+    }
+   }
+  ]
+ }
+}

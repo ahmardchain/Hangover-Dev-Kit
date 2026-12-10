@@ -191,6 +191,9 @@ func (g gqlTx) toTx() Tx {
 
 // GraphQL runs a query against the indexer.
 func (c *Client) GraphQL(ctx context.Context, query string, out any) error {
+	if c.Net.Indexer == "" {
+		return fmt.Errorf("no tx indexer known for %s", c.Net.ChainID)
+	}
 	body, _ := json.Marshal(map[string]string{"query": query})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.Net.Indexer, bytes.NewReader(body))
 	if err != nil {
@@ -249,6 +252,27 @@ func (c *Client) TxByHash(ctx context.Context, hash string) (Tx, Proof, error) {
 		return Tx{}, proof, ErrNotFound
 	}
 	return out.Txs[0].toTx(), proof, nil
+}
+
+// TxQuery is the indexer query TxByHash runs, for snapshots and proofs.
+func TxQuery(hash string) string {
+	return fmt.Sprintf(`{ getTransactions(where:{hash:{eq:%q}}) { %s } }`, NormalizeHash(hash), txFields)
+}
+
+// ParseTxSnapshot decodes a saved indexer response ({"data":{"getTransactions":[...]}}).
+func ParseTxSnapshot(raw []byte) (Tx, error) {
+	var out struct {
+		Data struct {
+			Txs []gqlTx `json:"getTransactions"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return Tx{}, err
+	}
+	if len(out.Data.Txs) == 0 {
+		return Tx{}, ErrNotFound
+	}
+	return out.Data.Txs[0].toTx(), nil
 }
 
 // TxsAtHeight returns every tx in a block.

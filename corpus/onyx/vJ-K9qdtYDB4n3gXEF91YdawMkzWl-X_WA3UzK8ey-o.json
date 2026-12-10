@@ -1,0 +1,31 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "vJ+K9qdtYDB4n3gXEF91YdawMkzWl+X/WA3UzK8ey+o=",
+    "block_height": 253161,
+    "success": false,
+    "gas_wanted": 2000000,
+    "gas_used": 622520,
+    "gas_fee": {
+     "amount": 2000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "BankMsgSend",
+       "from_address": "g1algwpj0dch4stpy7pd87n7a3cwx3pjymlpexn7",
+       "to_address": "g1sscp5p08dlzxee32j0yr6lnypfgqer4pessf4v",
+       "amount": "3000000ugnot"
+      }
+     }
+    ],
+    "response": {
+     "log": "msg:0,success:false,log:--= Error =--\nData: std.InsufficientCoinsError{abciError:std.abciError{}}\nMsg Traces:\n    0  /gnoroot/tm2/pkg/std/errors.go:108 - insufficient account funds; 998000ugnot \u003c 3000000ugnot\nStack Trace:\n    0  /gnoroot/tm2/pkg/errors/errors.go:93\n    1  /gnoroot/tm2/pkg/std/errors.go:108\n    2  /gnoroot/tm2/pkg/sdk/bank/keeper.go:383\n    3  /gnoroot/tm2/pkg/sdk/bank/keeper.go:296\n    4  /gnoroot/tm2/pkg/sdk/bank/keeper.go:181\n    5  /gnoroot/tm2/pkg/sdk/bank/keeper.go:158\n    6  /gnoroot/tm2/pkg/sdk/bank/handler.go:50\n    7  /gnoroot/tm2/pkg/sdk/bank/handler.go:28\n    8  /gnoroot/tm2/pkg/sdk/baseapp.go:719\n    9  /gnoroot/tm2/pkg/sdk/baseapp.go:963\n   10  /gnoroot/tm2/pkg/sdk/baseapp.go:650\n... 15 more lines elided,events:[]",
+     "error": "insufficient coins error"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "ig78XBo6JODR/lohKSPbLzG8B9FjnC/AwGlvRVdLYGs=",
+    "block_height": 1600292,
+    "success": false,
+    "gas_wanted": 80000000,
+    "gas_used": 11398281,
+    "gas_fee": {
+     "amount": 81000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g1jr6ty874mnyrqs9pfkn9am8vyxzyz4wkw87w3m",
+       "pkg_path": "gno.land/r/nym-memenames001/nslogic/v2",
+       "func": "RegisterNameRef",
+       "args": [
+        "frogtrader",
+        "frog",
+        "diamondpaws*ape"
+       ],
+       "send": "12500000ugnot",
+       "max_deposit": ""
+      }
+     }
+    ],
+    "response": {
+     "log": "msg:0,success:false,log:--= Error =--\nData: errors.FmtError{format:\"nslogic: this domain is not accepting new names\", args:[]interface {}(nil)}\nMsg Traces:\n    0  /gnoroot/tm2/pkg/errors/errors.go:103 - VM panic: nslogic: this domain is not accepting new names\nStacktrace:\npanic: nslogic: this domain is not accepting new names\nregisterName at gno.land/r/nym-memenames001/nslogic/v2/name.gno:57\nRegisterNameRef at gno.land/r/nym-memenames001/nslogic/v2/name.gno:45\n\n\nStack Trace:\n    0  /gnoroot/tm2/pkg/errors/errors.go:88\n    1  /gnoroot/tm2/pkg/errors/errors.go:103\n    2  /gnoroot/gno.land/pkg/sdk/vm/keeper.go:1567\n    3  /gnoroot/gno.land/pkg/sdk/vm/keeper.go:1521\n    4  /usr/local/go/src/runtime/panic.go:783\n... 27 more lines elided,events:[]",
+     "error": "nslogic: this domain is not accepting new names"
+    }
+   }
+  ]
+ }
+}

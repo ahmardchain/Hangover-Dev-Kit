@@ -1,0 +1,28 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "fdjGpLFKUfdoVAB8y4aOf9837oxeScVcCzVcstj0bHI=",
+    "block_height": 1651596,
+    "success": false,
+    "gas_wanted": 32774994,
+    "gas_used": 1604765,
+    "gas_fee": {
+     "amount": 65550,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgEnablePackage"
+      }
+     }
+    ],
+    "response": {
+     "log": "msg:0,success:false,log:--= Error =--\nData: vm.InvalidPackageError{abciError:vm.abciError{}}\nMsg Traces:\n    0  /gnoroot/gno.land/pkg/sdk/vm/errors.go:105 - the parked package at gno.land/r/g16v9vvxxrazds3h2sv54j4fpc6z5jjxzvd8ysdl/tengen/v3/cup is not the submission that was approved (approved the one from height 1651514, parked one is from height 1651596); it was re-submitted after review\nStack Trace:\n    0  /gnoroot/tm2/pkg/errors/errors.go:93\n    1  /gnoroot/gno.land/pkg/sdk/vm/errors.go:105\n    2  /gnoroot/gno.land/pkg/sdk/vm/keeper_inert.go:144\n    3  /gnoroot/gno.land/pkg/sdk/vm/handler.go:76\n    4  /gnoroot/gno.land/pkg/sdk/vm/handler.go:36\n    5  /gnoroot/tm2/pkg/sdk/baseapp.go:833\n    6  /gnoroot/tm2/pkg/sdk/baseapp.go:1104\n    7  /gnoroot/tm2/pkg/sdk/baseapp.go:720\n    8  /gnoroot/tm2/pkg/bft/abci/client/local_client.go:95\n    9  /gnoroot/tm2/pkg/bft/appconn/app_conn.go:74\n   10  /gnoroot/tm2/pkg/bft/state/execution.go:341\n... 12 more lines elided,events:[]",
+     "error": "invalid package"
+    }
+   }
+  ]
+ }
+}

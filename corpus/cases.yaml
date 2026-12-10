@@ -1,0 +1,262 @@
+# Hangover proof corpus. Every case is a real failure:
+#   tx:      an Onyx (onyx-1) transaction; the indexer's verbatim answer is
+#            saved in corpus/onyx/<hash>.json (refresh: go run ./scripts/snapshot <hash>)
+#   capture: verbatim gnokey output in corpus/captures/, with the command and
+#            gnokey version in its header (scripts/capture.sh wrote it)
+# evidence: proof that the fix works: a later successful Onyx tx by the same
+# account (checked by hand: same caller, same target), or a fixed-*.txt capture.
+# Tests: internal/corpus (offline always; HANGOVER_ONLINE=1 re-fetches live).
+
+# ---------------- real Onyx transactions ----------------
+- id: onyx-call-oog
+  tx: "RzxiyHt5VfinlZi3wul1rrKxx++DE0bUgS7eS0hwT68="
+  class: out_of_gas
+  contains: ["hangover fix --"]
+  summary: "connect4_v2.ClaimTimeout ran out of gas: 3,027,965 used of -gas-wanted 3,000,000 (a lower bound, not the real need)"
+  fixed: "hangover fix -- <the call> measures the real need by simulation"
+  evidence: "none on chain from this account for the same call"
+
+- id: onyx-addpkg-oog
+  tx: "/QrNb4P273KYVFCErJA1qqfHaT4EvZETL/YuIomUTaA="
+  class: out_of_gas
+  contains: ["hangover fix --"]
+  summary: "addpkg of bolisong with -gas-wanted 1,000,000 ran out at 2,001,101 in AddInertPackagePreprocess"
+  fixed: "re-deploy with gas sized by simulation"
+  evidence: "pBIPyPHY3cFtaHIUXC9n0YXb7vfF1ordML5RAMApnOs= (height 272474, same creator and path, gas-wanted 10M, used 7,390,875: the on-chain 2,001,101 was a lower bound)"
+
+- id: onyx-lock-deposit-funds
+  tx: "69cbdM/b/t8llOkmWNc8K+c0VxUL/8tb6BjG+SEpVr4="
+  class: insufficient_funds
+  summary: "game13.ClaimAndMint: the account could not lock the storage deposit (lockStorageDeposit: insufficient coins)"
+  fixed: "fund the account, or store less per call"
+  evidence: "none on chain for the same call"
+
+- id: onyx-call-funds
+  tx: "Ag4Gffhzlm9tDV7wk7K1xrwRONVu9S3AmNj5ZWqpr6k="
+  class: insufficient_funds
+  summary: "nslogic/v2.RegisterName: insufficient account funds; 2802592ugnot < 7246377ugnot"
+  fixed: "fund the account (faucet) or send less"
+  evidence: "none checked"
+
+- id: onyx-send-funds
+  tx: "vJ+K9qdtYDB4n3gXEF91YdawMkzWl+X/WA3UzK8ey+o="
+  class: insufficient_funds
+  summary: "bank send: insufficient account funds; 998000ugnot < 3000000ugnot"
+  fixed: "send less, or fund the account"
+  evidence: "none checked"
+
+- id: onyx-call-inert-pkg
+  tx: "nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs/liJm0Cs="
+  class: package_not_live
+  label: verified
+  contains: ["veripulse"]
+  summary: "call to veripulse.CreateTask crashed with \"unexpected node … veripulse:0:0\": the package is parked (inert) and was never enabled; its source imports the removed \"std\" package"
+  fixed: "port veripulse off \"std\" (kb: std-package-removed) and re-submit; call once `hangover pkg` says live"
+  evidence: "the package is still inert today (hangover pkg gno.land/r/g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy/veripulse)"
+
+- id: onyx-deploy-and-call
+  tx: "dghHlrL/ibE4S9ExM99CcuaPIhvsmg9z18kAnu2FNXk="
+  class: package_not_live
+  contains: ["Split it"]
+  summary: "one tx added hello1 and called hello1.Prove: under the inert policy the addpkg only parks the code, so the call found nothing and the whole tx reverted"
+  fixed: "send the addpkg alone, wait for it to go live, then call"
+  evidence: "the same account's later calls succeeded, e.g. 7dgU12iAxw2IutZIbAaDuYM7hTUP0SGp35TBrlwvh+M= (height 1551460)"
+
+- id: onyx-unsorted-files
+  tx: "c9I9hHG2FOxwpkyG1X8hqkcg4vjhu8mDBbonHtJEWio="
+  class: invalid_package_path
+  summary: "addpkg built by hand with files [veripulse.gno, gnomod.toml]: mempackage has unsorted files"
+  fixed: "sort the files by name (or deploy with gnokey maketx addpkg)"
+  evidence: "VLlzvr279p7XjCXVFLy2nHdUi9Ix00sRhTpBqflSpgk= (height 1353635, same creator and path, files [gnomod.toml, veripulse.gno])"
+
+- id: onyx-pkg-exists
+  tx: "OhcgP8pXFUUQpDKaWf+79PSGRb6x9OHg3T1DbyCRgi4="
+  class: package_exists
+  contains: ["gnodice/v2"]
+  summary: "package already exists: gno.land/r/g1u97n…/gnodice"
+  fixed: "deploy at the next free version path"
+  evidence: "local equivalent: corpus/captures/fixed-addpkg-exists.txt"
+
+- id: onyx-addpkg-send
+  tx: "VG8kuwddvgn0BHL5sY3tpk5Xvy2AfIWsfskVsETfOMU="
+  class: unspendable_send
+  summary: "addpkg of tavernpoll with -send 1000000ugnot: an inert submission cannot carry a payment"
+  fixed: "drop -send; fund the realm with a separate send once it is live"
+  evidence: "ggsaNzRGCTVkearz4zyHy6jSBk1Yft5egdshMq9SmiI= (height 1353299, same creator and path, send empty)"
+
+- id: onyx-enable-not-approver
+  tx: "ADBqqtlWdFs8uyZm6BYOZ+uO4sABEucODuT4mofmXrg="
+  class: not_pkg_approver
+  summary: "the creator sent MsgEnablePackage for their own package: address g1j32d… is not a pkg approver"
+  fixed: "wait for an approver (gpao) to enable it"
+  evidence: "n/a: only approvers can enable"
+
+- id: onyx-stale-approval
+  tx: "fdjGpLFKUfdoVAB8y4aOf9837oxeScVcCzVcstj0bHI="
+  class: stale_approval
+  summary: "the approver's enable of tengen/v3/cup was refused: the author re-submitted the addpkg (height 1651596) after the reviewed one (1651514)"
+  fixed: "stop re-submitting; let the approver review the latest submission"
+  evidence: "n/a: approver action"
+
+- id: onyx-realm-panic
+  tx: "ig78XBo6JODR/lohKSPbLzG8B9FjnC/AwGlvRVdLYGs="
+  class: realm_panic
+  label: verified
+  summary: "nslogic/v2.RegisterNameRef panicked: \"nslogic: this domain is not accepting new names\" (domain frogtrader), source line shown from vm/qfile"
+  fixed: "register under a domain that accepts names"
+  evidence: "vBYLRQ3dz+eXQltnTFMp8yJInnZ6XRsjLNgoVfdjH24= (height 1600301, same caller and func, domain frenzone)"
+
+- id: onyx-namespace
+  tx: "wdEL0V0lWoOvq8xSOM3wwr/KCHQuy3uo0d5QdlxNvfc="
+  class: namespace_unauthorized
+  contains: ["gno.land/p/g13mqz5xgzuxpruwqudzan2x2as7df5mwhdmy2we/questlib"]
+  summary: "addpkg to gno.land/p/kodam27/questlib: the key is not authorized to deploy to namespace kodam27"
+  fixed: "-pkgpath gno.land/p/g13mqz5xgzuxpruwqudzan2x2as7df5mwhdmy2we/questlib (the address namespace)"
+  evidence: "tAD7XIk35KyQxzdPb1Y8eYqYW8JxMfK7R0nPGi1jTf8= (height 1480285: the same creator deployed exactly that path)"
+
+- id: onyx-deposit-cap
+  tx: "wyZVXcUrxwAOjNa+z93gJ/F+CR5j+EB39iuSNPtMh04="
+  class: storage_deposit_cap
+  contains: ["26528000ugnot"]
+  summary: "rubricbench.FillDummies needed 22,106,300ugnot of storage deposit (221,063 bytes) but -max-deposit was 20,000,000ugnot"
+  fixed: "-max-deposit 26528000ugnot (need × 1.2)"
+  evidence: "Lr1qWrX1/2BZEBt2Nn5g9x9YL8OE4Cz/8FK72NribGo= (height 1624220, same call with -max-deposit 25000000ugnot succeeded)"
+
+# ---------------- captured gnokey runs ----------------
+- id: onyx-addpkg-unfunded
+  capture: onyx-addpkg-unfunded.txt
+  class: insufficient_funds
+  contains: ["faucet.gno.land"]
+  summary: "first deploy from a fresh key on Onyx: the account does not exist yet (never funded)"
+  fixed: "fund the address at faucet.gno.land, then re-run"
+  evidence: "blocked: needs the faucet (reCAPTCHA)"
+
+- id: onyx-old-gnokey
+  capture: onyx-old-gnokey-v150-send.txt
+  class: tx_decode
+  contains: ["v1.8.1-rc.1"]
+  summary: "gnokey v1.5.0 against Onyx: tx decode error, non-canonical encoding of std.Tx"
+  fixed: "go install github.com/gnolang/gno/gno.land/cmd/gnokey@v1.8.1-rc.1"
+  evidence: "every other capture here uses that build"
+
+- id: local-addpkg-oog-simulated
+  capture: local-addpkg-oog-simulated.txt
+  class: out_of_gas
+  contains: ["-gas-wanted 4350000", "-gas-fee 4350ugnot"]
+  summary: "-gas-wanted 1,000,000 for a 3,623,589-gas deploy, caught by gnokey's simulation (nothing charged)"
+  fixed: "-gas-wanted 4350000 -gas-fee 4350ugnot"
+  evidence: "corpus/captures/fixed-addpkg-oog.txt (hangover fix --send: OK, height 306)"
+
+- id: local-addpkg-oog-onchain
+  capture: local-addpkg-oog-onchain.txt
+  class: out_of_gas
+  contains: ["hangover fix --"]
+  summary: "the same deploy with -simulate skip: failed on chain at 1,549,179 gas (a lower bound; the real need is 3,623,589)"
+  fixed: "hangover fix -- <cmd>"
+  evidence: "corpus/captures/fixed-addpkg-oog.txt"
+
+- id: local-addpkg-fee
+  capture: local-addpkg-fee.txt
+  class: insufficient_fee
+  contains: ["10000ugnot"]
+  summary: "-gas-fee 1ugnot for -gas-wanted 10,000,000; the minimum is 10000ugnot at 1ugnot/1000gas"
+  fixed: "-gas-fee 10000ugnot"
+  evidence: "corpus/captures/fixed-addpkg-fee.txt (OK)"
+
+- id: local-addpkg-deposit
+  capture: local-addpkg-deposit.txt
+  class: storage_deposit_cap
+  contains: ["608000ugnot"]
+  summary: "-max-deposit 1000ugnot; the deploy stores 5063 bytes = 506300ugnot"
+  fixed: "-max-deposit 608000ugnot"
+  evidence: "corpus/captures/fixed-addpkg-oog.txt (deposit 608000ugnot, OK)"
+
+- id: local-addpkg-chainid
+  capture: local-addpkg-chainid.txt
+  class: signature
+  summary: "-chainid onyx-1 sent to a node whose chain is hangover-local: signature verification failed"
+  fixed: "-chainid hangover-local (read from the node's /status when online)"
+  evidence: "corpus/captures/local-addpkg-ok.txt (same key, right chain id, OK)"
+
+- id: local-addpkg-typecheck
+  capture: local-addpkg-typecheck.txt
+  class: compile_error
+  contains: ["banker.NewBanker(banker.BankerTypeRealmSend, cur)"]
+  summary: "old API: not enough arguments in call to banker.NewBanker"
+  fixed: "banker.NewBanker(bt, cur) (kb: banker-newbanker-arity)"
+  evidence: "testdata/migrations-fixed/bankerarity lints clean (gno lint)"
+
+- id: local-addpkg-name-mismatch
+  capture: local-addpkg-name-mismatch.txt
+  class: invalid_package_path
+  contains: ["package counter1"]
+  summary: "package name \"counter\" does not match the last path element \"counter1\""
+  fixed: "deploy at …/counter"
+  evidence: "corpus/captures/fixed-addpkg-name-mismatch.txt (OK)"
+
+- id: local-addpkg-invalid-path
+  capture: local-addpkg-invalid-path.txt
+  class: invalid_package_path
+  contains: ["package hello"]
+  summary: "package hello deployed at …/feefixed (a slip while writing this corpus)"
+  fixed: "deploy at …/hello"
+  evidence: "corpus/captures/fixed-addpkg-fee.txt (run3/hello, OK)"
+
+- id: local-addpkg-exists
+  capture: local-addpkg-exists.txt
+  class: package_exists
+  contains: ["run2/counter/v2"]
+  summary: "second deploy to the same path: package already exists"
+  fixed: "-pkgpath …/run2/counter/v2"
+  evidence: "corpus/captures/fixed-addpkg-exists.txt (OK)"
+
+- id: local-call-absent-pkg
+  capture: local-call-absent-pkg.txt
+  class: package_not_live
+  summary: "call to a path with no code: the VM reports a raw \"unexpected node … :0:0\""
+  fixed: "check the path / deploy first"
+  evidence: "n/a"
+
+- id: local-call-panic
+  capture: local-call-panic.txt
+  class: realm_panic
+  summary: "counter.Inc(0): \"counter: Inc: step must be positive, got 0\" at counter.gno:17 (simulation)"
+  fixed: "-args 1"
+  evidence: "corpus/captures/fixed-call-panic.txt (OK)"
+
+- id: local-call-panic-onchain
+  capture: local-call-panic-onchain.txt
+  class: realm_panic
+  summary: "counter.Inc(-5) on chain (-simulate skip): the same panic with a tx hash"
+  fixed: "a positive step"
+  evidence: "corpus/captures/fixed-call-panic.txt"
+
+- id: local-whyfail-sim
+  capture: local-whyfail-sim.txt
+  class: realm_panic
+  contains: ["\"bad_amount\""]
+  summary: "hangoverdemo.Tip(0): whyfail panic decoded exactly (realm, Tip, bad_amount)"
+  fixed: "-args 5"
+  evidence: "corpus/captures/fixed-whyfail.txt (OK)"
+
+- id: local-whyfail-onchain
+  capture: local-whyfail-onchain.txt
+  class: realm_panic
+  contains: ["\"bad_amount\""]
+  summary: "hangoverdemo.Tip(500) on chain: the same whyfail code with a tx hash; casebook entry #2 matches it"
+  fixed: "-args 5"
+  evidence: "corpus/captures/fixed-whyfail.txt"
+
+- id: local-send-funds
+  capture: local-send-funds.txt
+  class: insufficient_funds
+  contains: ["-gas-fee 1000ugnot"]
+  summary: "-gas-fee 99999999999999ugnot: more than the balance; the minimum for 1M gas is 1000ugnot"
+  fixed: "-gas-fee 1000ugnot"
+  evidence: "corpus/captures/fixed-send-funds.txt (OK)"
+
+- id: local-addpkg-ok
+  capture: local-addpkg-ok.txt
+  class: success
+  summary: "control: a deploy that worked (Hangover must not invent a failure)"
+  evidence: "this capture"

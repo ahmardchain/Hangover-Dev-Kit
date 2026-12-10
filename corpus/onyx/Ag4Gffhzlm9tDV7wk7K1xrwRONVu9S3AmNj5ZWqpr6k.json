@@ -1,0 +1,37 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "Ag4Gffhzlm9tDV7wk7K1xrwRONVu9S3AmNj5ZWqpr6k=",
+    "block_height": 453392,
+    "success": false,
+    "gas_wanted": 80000000,
+    "gas_used": 2133240,
+    "gas_fee": {
+     "amount": 81000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g1y8tlkke4v939zkg39klhamwwd4r3w2edvwufvd",
+       "pkg_path": "gno.land/r/nym-mnsrehearsal001/nslogic/v2",
+       "func": "RegisterName",
+       "args": [
+        "rehearsalbeta",
+        "meme"
+       ],
+       "send": "7246377ugnot",
+       "max_deposit": ""
+      }
+     }
+    ],
+    "response": {
+     "log": "msg:0,success:false,log:--= Error =--\nData: std.InsufficientCoinsError{abciError:std.abciError{}}\nMsg Traces:\n    0  /gnoroot/tm2/pkg/std/errors.go:108 - insufficient account funds; 2802592ugnot \u003c 7246377ugnot\nStack Trace:\n    0  /gnoroot/tm2/pkg/errors/errors.go:93\n    1  /gnoroot/tm2/pkg/std/errors.go:108\n    2  /gnoroot/tm2/pkg/sdk/bank/keeper.go:383\n    3  /gnoroot/tm2/pkg/sdk/bank/keeper.go:296\n    4  /gnoroot/tm2/pkg/sdk/bank/keeper.go:181\n    5  /gnoroot/tm2/pkg/sdk/bank/keeper.go:158\n    6  /gnoroot/gno.land/pkg/sdk/vm/keeper.go:1322\n    7  /gnoroot/gno.land/pkg/sdk/vm/handler.go:55\n    8  /gnoroot/gno.land/pkg/sdk/vm/handler.go:31\n    9  /gnoroot/tm2/pkg/sdk/baseapp.go:719\n   10  /gnoroot/tm2/pkg/sdk/baseapp.go:963\n... 16 more lines elided,events:[]",
+     "error": "insufficient coins error"
+    }
+   }
+  ]
+ }
+}

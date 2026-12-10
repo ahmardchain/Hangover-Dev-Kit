@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -80,6 +81,15 @@ func FailureFromTx(tx chain.Tx) Failure {
 	idx := 0
 	if m := reMsgIdx.FindStringSubmatch(tx.Log); m != nil {
 		idx, _ = strconv.Atoi(m[1])
+	} else if m := reUnexpectedNode.FindStringSubmatch(tx.Log); m != nil {
+		// A recovered VM crash carries no msg index; blame the call into
+		// the package the crash names.
+		for i, msg := range tx.Messages {
+			if msg.Type == "MsgCall" && msg.PkgPath == m[1] {
+				idx = i
+				break
+			}
+		}
 	}
 	if idx < len(tx.Messages) {
 		f.Msg = &tx.Messages[idx]
@@ -163,6 +173,7 @@ var rules = []rule{
 	rulePkgExists,
 	ruleUnspendableSend,
 	ruleNotApprover,
+	ruleStaleApproval,
 	ruleCompile,
 	ruleInvalidPath,
 	rulePkgNotLive,
@@ -171,6 +182,7 @@ var rules = []rule{
 
 // Diagnose runs the rules.
 func (e *Engine) Diagnose(ctx context.Context, f Failure) Diagnosis {
+	e = e.forCommand(f)
 	var d *Diagnosis
 	if f.Tx != nil && f.Tx.Success {
 		d = &Diagnosis{Class: Success, Title: "the transaction succeeded", Label: Verified,
@@ -296,6 +308,9 @@ func (e *Engine) command(f *Failure, set map[string]string, del ...string) strin
 		c = *f.Cmd
 		c.Args = append([]gnokey.Arg(nil), f.Cmd.Args...)
 		c.Del("simulate")
+		if filepath.Base(c.Bin) == "gnokey" {
+			c.Bin = "gnokey" // show the command, not where this machine keeps the binary
+		}
 	} else if f.Msg != nil {
 		c = templateCommand(e, f)
 	} else {
@@ -384,6 +399,41 @@ func fmtInt(n int64) string {
 		return "-" + b.String()
 	}
 	return b.String()
+}
+
+// forCommand points the engine's chain queries at the node the user's
+// command talked to, when that is not the configured network: facts about a
+// local node must come from that node, not from Onyx. Indexer lookups and
+// gnoweb links are dropped there, since they would describe another chain.
+func (e *Engine) forCommand(f Failure) *Engine {
+	if e.Chain == nil || f.Cmd == nil {
+		return e
+	}
+	remote, ok := f.Cmd.Get("remote")
+	if !ok || remote == "" {
+		return e
+	}
+	r := strings.TrimRight(remote, "/")
+	if r == e.Chain.Net.GnokeyRemote || r == e.Chain.Net.RPC {
+		return e
+	}
+	switch {
+	case strings.HasPrefix(r, "tcp://"):
+		r = "http://" + strings.TrimPrefix(r, "tcp://")
+	case !strings.Contains(r, "://"):
+		r = "http://" + r
+	}
+	cl := *e.Chain
+	cl.RPCOverride = r
+	cl.Net.Name = "custom"
+	cl.Net.ChainID = "the node at " + remote
+	if id, ok := f.Cmd.Get("chainid"); ok && id != "" {
+		cl.Net.ChainID = id + " (" + remote + ")"
+	}
+	cl.Net.Indexer, cl.Net.Gnoweb = "", ""
+	ce := *e
+	ce.Chain = &cl
+	return &ce
 }
 
 // remoteForQuery maps a gnokey -remote to the URL Hangover queries. When

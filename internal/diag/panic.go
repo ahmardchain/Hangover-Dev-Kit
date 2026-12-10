@@ -151,7 +151,7 @@ func (e *Engine) unknown(ctx context.Context, f *Failure) *Diagnosis {
 		return d
 	}
 	d.Explanation = "No Hangover rule matches this error yet. The chain's own message is below."
-	d.Fix = "If you work out the cause, add it to the casebook so the next person gets the answer: hangover casebook add (see the README)."
+	d.Fix = "Hangover has no rule for this error yet. Read the chain's message below; if you work out the cause, add it to the casebook (command below) so the next person gets the answer."
 	if strings.Contains(raw, "internal error") || strings.Contains(f.Text, "recovered:") {
 		d.Explanation = "The node hit an internal error (a recovered Go panic in the VM), not a check your transaction failed. These usually point at a VM bug or a package that is not live."
 	}

@@ -1,0 +1,49 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "/QrNb4P273KYVFCErJA1qqfHaT4EvZETL/YuIomUTaA=",
+    "block_height": 272326,
+    "success": false,
+    "gas_wanted": 1000000,
+    "gas_used": 2001101,
+    "gas_fee": {
+     "amount": 1000000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgAddPackage",
+       "creator": "g1tlljkncyxtwmfdl9vpm38uq2mq55mdesek2ttr",
+       "max_deposit": "",
+       "send": "",
+       "package": {
+        "path": "gno.land/r/nym-slavabolisong001/bolisong",
+        "name": "bolisong",
+        "files": [
+         {
+          "name": "ELARIS_BEGINNING.md",
+          "body": "### Elaris / The Beginning\n\nIn this world of duality, we follow the path of Advaita toward a non-dual world.\n\nWe call this world **Elaris**.\n\nWe learn.\nWe create.\nWe explore.\nWe discover Advaita through direct experience.\n\nAnd along this path, we create and discover the world of Elaris together.\n\n**Consciousness first. Everything else is an instrument.**\n\n### Эларис / Начало\n\nВ этом мире двойственности мы следуем путём Адвайты в недвойственный мир.\n\nМы назвали этот мир **Эларис**.\n\nМы учимся.\nСоздаём.\nИсследуем.\nПознаём Адвайту через прямое переживание.\n\nИ этим путём мы вместе создаём и открываем мир Эларис.\n\n**Сознание первично. Всё остальное — инструменты.**"
+         },
+         {
+          "name": "bolisong.gno",
+          "body": "package bolisong\n\nfunc Render(path string) string {\n\treturn `### Elaris / The Beginning\n\nIn this world of duality, we follow the path of Advaita toward a non-dual world.\n\nWe call this world **Elaris**.\n\nWe learn.\nWe create.\nWe explore.\nWe discover Advaita through direct experience.\n\nAnd along this path, we create and discover the world of Elaris together.\n\n**Consciousness first. Everything else is an instrument.**\n\n### Эларис / Начало\n\nВ этом мире двойственности мы следуем путём Адвайты в недвойственный мир.\n\nМы назвали этот мир **Эларис**.\n\nМы учимся.\nСоздаём.\nИсследуем.\nПознаём Адвайту через прямое переживание.\n\nИ этим путём мы вместе создаём и открываем мир Эларис.\n\n**Сознание первично. Всё остальное — инструменты.**`\n}\n"
+         },
+         {
+          "name": "gnomod.toml",
+          "body": "module = \"gno.land/r/nym-slavabolisong001/bolisong\"\ngno = \"0.9\"\n"
+         }
+        ]
+       }
+      }
+     }
+    ],
+    "response": {
+     "log": "gas used (2001101) exceeds tx's gas wanted (1000000) during operation: AddInertPackagePreprocess; simulate with consensus maximum (3000000000) to get real transaction usage",
+     "error": "out of gas error"
+    }
+   }
+  ]
+ }
+}

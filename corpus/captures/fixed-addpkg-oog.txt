@@ -1,0 +1,39 @@
+# captured: 2026-12-10T02:53:05Z
+# gnokey: v1.8.1-rc.1
+# exit: 0
+# remote: local gnoland v1.8.1-rc.1, chain-id hangover-local (permissionless code policy)
+# command: hangover fix --send --no-color -- gnokey maketx addpkg -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run4/counter -pkgdir testdata/pkgs/counter -gas-fee 1000ugnot -gas-wanted 1000000 -max-deposit 1000ugnot -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+simulating with gnokey -simulate only (nothing is broadcast)…
+measured: 3623637 gas, 5063 bytes of storage (506300ugnot deposit) · gas price 1ugnot/1000gas
+
+gnokey maketx addpkg \
+  -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run4/counter \
+  -pkgdir testdata/pkgs/counter \
+  -gas-fee 4350ugnot \
+  -gas-wanted 4350000 \
+  -max-deposit 608000ugnot \
+  -chainid hangover-local \
+  -remote http://127.0.0.1:26657 \
+  -home /root/.hangover-gnokey \
+  -insecure-password-stdin \
+  hangover-test
+
+# gas-wanted = 3623637 simulated × 1.20, rounded up to 10,000
+# gas-fee = ceil(gas-wanted × 1ugnot/1000gas), price from auth/gasprice at http://127.0.0.1:26657
+# max-deposit = 5063 bytes → 506300ugnot locked × 1.20, rounded up to 1,000
+
+---- gnokey ----
+Enter password.
+
+OK!
+GAS WANTED: 4350000
+GAS USED:   3623757
+HEIGHT:     306
+STORAGE DELTA:  5063 bytes
+STORAGE FEE:    506300ugnot
+TOTAL TX COST:  510650ugnot
+EVENTS:     [{"bytes_delta":5063,"fee_delta":{"denom":"ugnot","amount":506300},"pkg_path":"gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run4/counter"}]
+INFO:       
+TX HASH:    x71/WirJDi/A2p3ibfrfUU2PjQ640r+p+EddCJm57DA=
+PKGPATH:    gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/run4/counter

@@ -1,0 +1,36 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "RzxiyHt5VfinlZi3wul1rrKxx++DE0bUgS7eS0hwT68=",
+    "block_height": 107894,
+    "success": false,
+    "gas_wanted": 3000000,
+    "gas_used": 3027965,
+    "gas_fee": {
+     "amount": 5000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g1cvr48r7l7lkmvp77cr6zg2zhu26jgfwr0y8pew",
+       "pkg_path": "gno.land/r/nym-mikecito001/connect4_v2",
+       "func": "ClaimTimeout",
+       "args": [
+        "999999"
+       ],
+       "send": "",
+       "max_deposit": ""
+      }
+     }
+    ],
+    "response": {
+     "log": "gas used (3027965) exceeds tx's gas wanted (3000000) during operation: ReadFlat; simulate with consensus maximum (3000000000) to get real transaction usage",
+     "error": "out of gas error"
+    }
+   }
+  ]
+ }
+}

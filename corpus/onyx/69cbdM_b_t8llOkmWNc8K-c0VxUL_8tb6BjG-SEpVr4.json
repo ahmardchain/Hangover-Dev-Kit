@@ -1,0 +1,36 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "69cbdM/b/t8llOkmWNc8K+c0VxUL/8tb6BjG+SEpVr4=",
+    "block_height": 222566,
+    "success": false,
+    "gas_wanted": 30000000,
+    "gas_used": 9157575,
+    "gas_fee": {
+     "amount": 30000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgCall",
+       "caller": "g1verrhvz8usata2jf56w9wshdl7uaaahs8amkcx",
+       "pkg_path": "gno.land/r/g138gdmwj6heduu3st796lw6qqdwylgaxf7ty5gz/game13",
+       "func": "ClaimAndMint",
+       "args": [
+        "[[\"grin\",\"12\"],[\"tri-flag\",\"42\"],[\"skull\",\"13\"]]"
+       ],
+       "send": "",
+       "max_deposit": ""
+      }
+     }
+    ],
+    "response": {
+     "log": "msg:0,success:false,log:\u0026fmt.wrapError{msg:\"storage deposit processing encountered one or more errors: lockStorageDeposit failed for realm gno.land/r/g138gdmwj6heduu3st796lw6qqdwylgaxf7ty5gz/game13: unable to transfer deposit gno.land/r/g138gdmwj6heduu3st796lw6qqdwylgaxf7ty5gz/game13, insufficient coins error\", err:(*errors.joinError)(0xc0295cf050)},events:[]",
+     "error": "storage deposit processing encountered one or more errors: lockStorageDeposit failed for realm gno.land/r/g138gdmwj6heduu3st796lw6qqdwylgaxf7ty5gz/game13: unable to transfer deposit gno.land/r/g138gdmwj6heduu3st796lw6qqdwylgaxf7ty5gz/game13, insufficient coins error"
+    }
+   }
+  ]
+ }
+}

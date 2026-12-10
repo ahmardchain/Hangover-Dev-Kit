@@ -1,0 +1,28 @@
+{
+ "data": {
+  "getTransactions": [
+   {
+    "hash": "ADBqqtlWdFs8uyZm6BYOZ+uO4sABEucODuT4mofmXrg=",
+    "block_height": 1353660,
+    "success": false,
+    "gas_wanted": 10000000,
+    "gas_used": 623809,
+    "gas_fee": {
+     "amount": 1000000,
+     "denom": "ugnot"
+    },
+    "messages": [
+     {
+      "value": {
+       "__typename": "MsgEnablePackage"
+      }
+     }
+    ],
+    "response": {
+     "log": "msg:0,success:false,log:--= Error =--\nData: std.UnauthorizedError{abciError:std.abciError{}}\nMsg Traces:\n    0  /gnoroot/tm2/pkg/std/errors.go:86 - address g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy is not a pkg approver\nStack Trace:\n    0  /gnoroot/tm2/pkg/errors/errors.go:93\n    1  /gnoroot/tm2/pkg/std/errors.go:86\n    2  /gnoroot/gno.land/pkg/sdk/vm/keeper_inert.go:77\n    3  /gnoroot/gno.land/pkg/sdk/vm/handler.go:76\n    4  /gnoroot/gno.land/pkg/sdk/vm/handler.go:36\n    5  /gnoroot/tm2/pkg/sdk/baseapp.go:833\n    6  /gnoroot/tm2/pkg/sdk/baseapp.go:1104\n    7  /gnoroot/tm2/pkg/sdk/baseapp.go:720\n    8  /gnoroot/tm2/pkg/bft/abci/client/local_client.go:95\n    9  /gnoroot/tm2/pkg/bft/appconn/app_conn.go:74\n   10  /gnoroot/tm2/pkg/bft/state/execution.go:341\n... 12 more lines elided,events:[]",
+     "error": "unauthorized error"
+    }
+   }
+  ]
+ }
+}

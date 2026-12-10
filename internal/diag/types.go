@@ -32,6 +32,7 @@ const (
 	RunRestricted     Class = "run_restricted"
 	UnspendableSend   Class = "unspendable_send"
 	NotApprover       Class = "not_pkg_approver"
+	StaleApproval     Class = "stale_approval"
 	Unknown           Class = "unknown"
 	Success           Class = "success"
 )
@@ -56,6 +57,7 @@ var Classes = []struct {
 	{RunRestricted, "MsgRun is restricted to an allowlist on this chain"},
 	{UnspendableSend, "coins were sent where nothing can spend them"},
 	{NotApprover, "only a package approver may enable packages"},
+	{StaleApproval, "the parked package changed after it was approved"},
 	{Unknown, "no rule matched"},
 }
 
