@@ -1,14 +1,16 @@
 # Hangover
 
+[![ci](https://github.com/ahmardchain/hangover/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmardchain/hangover/actions/workflows/ci.yml)
+![network](https://img.shields.io/badge/network-onyx--1%20(gno%20v1.8.1--rc.1)-2e6f8e)
+![corpus](https://img.shields.io/badge/corpus-45%20real%20failures-e3120b)
+
 **Your gnokey said no. Hangover tells you why, and hands you the command that works.**
 
 Hangover tells Gno.land builders exactly why a transaction failed and hands back a gnokey command that works, so no more guessing gas, fees or deposits.
 
-[![The Hangover playground: one click on a real Onyx failure gives the cause, marked verified, the fix and the corrected gnokey command](docs/img/playground.png)](https://hangover-pied.vercel.app)
+**[Live playground](https://hangover-pied.vercel.app)** · [Connect your AI agent](#use-it-from-your-ai-agent-mcp) · [Live on Onyx](#on-chain-components) · [Verify every claim](VERIFY.md)
 
-[![ci](https://github.com/ahmardchain/hangover/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmardchain/hangover/actions/workflows/ci.yml)
-![network](https://img.shields.io/badge/network-onyx--1%20(gno%20v1.8.1--rc.1)-2e6f8e)
-![corpus](https://img.shields.io/badge/corpus-45%20real%20failures-e3120b)
+[![The Hangover playground: one click on a real Onyx failure gives the cause, marked verified, the fix and the corrected gnokey command](docs/img/playground.png)](https://hangover-pied.vercel.app)
 
 Hangover is a failure doctor for [Gno.land](https://gno.land). It classifies all 945 failed transactions on Onyx (up to height 1,745,114). Give it a failed Onyx transaction hash, the error gnokey printed, or the gnokey command you are about to run. It tells you the cause class, explains it in plain English, marks each claim **✔ verified** (checked against the live chain, with the query shown) or **~ inferred** (from the error text alone), and prints the corrected gnokey command with right-sized `-gas-wanted`, `-gas-fee` and `-max-deposit`.
 
@@ -31,6 +33,32 @@ scripts/build-web.sh && python3 -m http.server -d web 8000
 ```
 
 Then open http://localhost:8000. Every example in its list is a real failure and runs in one click; `?ex=<case-id>` or `?tx=<hash>` links run on load.
+
+## The problem
+
+On Onyx, a failed transaction usually explains itself badly or not at all. Builders in this hackathon wrote the workarounds into their READMEs:
+
+> "the gas wanted is too low (20M failed for `p/clockwork`). Use `-gas-wanted 120000000 -gas-fee 120000ugnot` for `p/`…"
+> ([Clockwork](https://github.com/Tharun2075/clockwork-gno))
+
+> "**gas-wanted 500M** (400M runs out of gas from the repo layout)."
+> ([Pocha Tycoon](https://github.com/kyoungraekim/pocha-tycoon))
+
+> "10,000 ugnot was rejected as "insufficient fee" for 16M wanted; 20,000 ugnot passed"
+> ([GatherProof](https://github.com/aripintu/gatherproof))
+
+> "the deploy had capped the storage deposit at 4,000,000ugnot while the 44,396-byte package needs ~4.44M ugnot"
+> ([Dragonhearth](https://github.com/Velt89/dragonhearth))
+
+> "`not enough arguments in call to banker.NewBanker / want (banker.BankerType, banker.realm)`"
+> ([BugTavern](https://github.com/lusiana27/bugtavern))
+
+> "plain `gno.land/r/tavernboard` is unauthorized on Onyx (needs a registered name)"
+> ([Tavern Board](https://github.com/agusher21/tavern-board))
+
+> "get `tx decode error` from current Onyx nodes" ([Realm Tap](https://github.com/VuBui6667/realm-tap)), "with `signature verification failed`" ([Xanpad](https://github.com/xenon231tech/xanpad))
+
+Each of those took someone an evening. The chain agrees: of the **945 failed transactions** on Onyx up to height 1,745,114, 568 were realm panics, 210 ran out of gas, 73 could not pay, and 32 called a package that was not live, which the chain reports as a raw `internal error`. Hangover classifies all 945 offline ([docs/VERIFIED.md §4b](docs/VERIFIED.md#4b-coverage-of-every-failed-onyx-transaction)).
 
 ## Before and after
 
@@ -84,32 +112,6 @@ HEIGHT:     306
 ```
 
 (verbatim in [`corpus/captures/fixed-addpkg-oog.txt`](corpus/captures/fixed-addpkg-oog.txt); without `--send` it only prints the command.)
-
-## The problem
-
-On Onyx, a failed transaction usually explains itself badly or not at all. Builders in this hackathon wrote the workarounds into their READMEs:
-
-> "the gas wanted is too low (20M failed for `p/clockwork`). Use `-gas-wanted 120000000 -gas-fee 120000ugnot` for `p/`…"
-> ([Clockwork](https://github.com/Tharun2075/clockwork-gno))
-
-> "**gas-wanted 500M** (400M runs out of gas from the repo layout)."
-> ([Pocha Tycoon](https://github.com/kyoungraekim/pocha-tycoon))
-
-> "10,000 ugnot was rejected as "insufficient fee" for 16M wanted; 20,000 ugnot passed"
-> ([GatherProof](https://github.com/aripintu/gatherproof))
-
-> "the deploy had capped the storage deposit at 4,000,000ugnot while the 44,396-byte package needs ~4.44M ugnot"
-> ([Dragonhearth](https://github.com/Velt89/dragonhearth))
-
-> "`not enough arguments in call to banker.NewBanker / want (banker.BankerType, banker.realm)`"
-> ([BugTavern](https://github.com/lusiana27/bugtavern))
-
-> "plain `gno.land/r/tavernboard` is unauthorized on Onyx (needs a registered name)"
-> ([Tavern Board](https://github.com/agusher21/tavern-board))
-
-> "get `tx decode error` from current Onyx nodes" ([Realm Tap](https://github.com/VuBui6667/realm-tap)), "with `signature verification failed`" ([Xanpad](https://github.com/xenon231tech/xanpad))
-
-Each of those took someone an evening. The chain agrees: of the **945 failed transactions** on Onyx up to height 1,745,114, 568 were realm panics, 210 ran out of gas, 73 could not pay, and 32 called a package that was not live, which the chain reports as a raw `internal error`. Hangover classifies all 945 offline ([docs/VERIFIED.md §4b](docs/VERIFIED.md#4b-coverage-of-every-failed-onyx-transaction)).
 
 ## How it works
 
@@ -275,7 +277,19 @@ hangover mcp                             MCP server on stdio
 
 Common flags: `--json` (exit code 1 when a failure was diagnosed, 2 on error), `--proof` (show the curl behind each fact), `--offline`, `--headroom 0.20`, `--rpc URL`, `--casebook PATH`. Environment overrides are in [`.env.example`](.env.example); Hangover reads no secrets and `fix` never broadcasts without `--send`.
 
-### For AI agents (MCP)
+**GitHub Action**: explain a failed deploy step in the job summary.
+
+```yaml
+- run: gnokey maketx addpkg … 2>&1 | tee gnokey.log
+  continue-on-error: true
+- uses: ahmardchain/hangover@main
+  with:
+    output-file: gnokey.log
+```
+
+Inputs: `tx`, `output-file`, `command`, `fail-on-diagnosis` (default true). Output: `class`. CI runs it on a real capture.
+
+## Use it from your AI agent (MCP)
 
 Coding agents guess gnokey flags too. Give them Hangover over MCP, so they read the cause before they retry.
 
@@ -321,18 +335,6 @@ Tested with a real coding agent on corpus case `onyx-deposit-cap` and on a faili
 
 <!-- agents:end -->
 
-**GitHub Action**: explain a failed deploy step in the job summary.
-
-```yaml
-- run: gnokey maketx addpkg … 2>&1 | tee gnokey.log
-  continue-on-error: true
-- uses: ahmardchain/hangover@main
-  with:
-    output-file: gnokey.log
-```
-
-Inputs: `tx`, `output-file`, `command`, `fail-on-diagnosis` (default true). Output: `class`. CI runs it on a real capture.
-
 ## Known limits
 
 - **Onyx first.** Network constants (indexer, gnoweb, release) are for onyx-1. With `-remote` pointing elsewhere, chain checks go to that node, but tx lookup by hash needs an indexer.
@@ -363,3 +365,11 @@ Each item answers a limit above or a request we saw from builders. Nothing here 
 - CI runs all of the above ([workflow](.github/workflows/ci.yml)); the live check runs weekly.
 - [`docs/VERIFIED.md`](docs/VERIFIED.md): every error string, query path and parameter Hangover depends on, with its source line or the curl that shows it.
 - [`VERIFY.md`](VERIFY.md): how a judge can check every claim in this README in a few minutes.
+
+## Team
+
+Built by [ahmardchain](https://github.com/ahmardchain), solo, for the Gnome Tavern hackathon.
+
+## License
+
+[MIT](LICENSE), copyright 2026 ahmardchain.
