@@ -3,6 +3,8 @@ package render
 
 import (
 	"fmt"
+	"github.com/ahmardchain/hangover/internal/casebook"
+	"github.com/ahmardchain/hangover/internal/gnokey"
 	"io"
 	"strings"
 
@@ -97,7 +99,14 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 		section(w, o, "command", cmd)
 	}
 	if d.Casebook != nil {
-		section(w, o, "casebook", fmt.Sprintf("#%d (%d votes) %s\n%s", d.Casebook.ID, d.Casebook.Votes, d.Casebook.Explanation, d.Casebook.Fix))
+		section(w, o, "casebook", fmt.Sprintf("#%d, %d votes, community-written (not verified by Hangover)\n%s\nfix: %s",
+			d.Casebook.ID, d.Casebook.Votes, d.Casebook.Explanation, d.Casebook.Fix))
+	} else if d.Class == diag.Panic || d.Class == diag.Unknown {
+		section(w, o, "casebook", "no entry yet for this failure; once you know the cause, share it:\n"+
+			"gnokey maketx call -pkgpath "+casebook.DefaultPath+" -func Add \\\n"+
+			"  -args "+gnokey.Quote(d.Signature)+" \\\n"+
+			"  -args '<what it means>' -args '<how to fix it>' \\\n"+
+			"  -gas-fee 10000ugnot -gas-wanted 10000000 -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <your-key>")
 	}
 	if len(d.Facts) > 0 {
 		var b strings.Builder

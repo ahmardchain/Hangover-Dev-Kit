@@ -169,6 +169,12 @@ var (
 func Signature(d Diagnosis, f Failure) string {
 	switch d.Class {
 	case Panic:
+		if d.Panic != nil && d.Panic.Whyfail != nil {
+			// whyfail codes are stable by contract, so the key leaves out
+			// the free-text detail.
+			w := d.Panic.Whyfail
+			return "whyfail|" + w.Realm + "|" + w.Func + "|" + w.Code
+		}
 		if d.Panic != nil {
 			pkg := ""
 			if fr := realmFrame(d.Panic); fr != nil {

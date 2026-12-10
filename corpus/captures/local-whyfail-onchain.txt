@@ -1,0 +1,35 @@
+# captured: 2026-12-10T02:46:05Z
+# gnokey: v1.8.1-rc.1
+# exit: 1
+# remote: local gnoland v1.8.1-rc.1, chain-id hangover-local (permissionless code policy)
+# command: /tmp/claude-0/s/938702366794/scratchpad/bin/gnokey maketx call -pkgpath gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo -func Tip -args 500 -simulate skip -gas-fee 30000ugnot -gas-wanted 30000000 -max-deposit 50000000ugnot -chainid hangover-local -remote http://127.0.0.1:26657 -home /root/.hangover-gnokey -insecure-password-stdin hangover-test
+# ---- output ----
+Enter password.
+GAS WANTED: 30000000
+GAS USED:   2291734
+HEIGHT:     222
+EVENTS:     []
+INFO:       vm.version=develop
+TX HASH:    vbwae23rSPPAVJbkZvDcQgVeXrdUHPFE+j49jYi6D6Y=
+--= Error =--
+Data: gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 500
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - deliver transaction failed: log:msg:0,success:false,log:--= Error =--
+Data: errors.FmtError{format:"gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 500", args:[]interface {}(nil)}
+Msg Traces:
+    0  gno/tm2/pkg/errors/errors.go:103 - VM panic: gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 500
+Stacktrace:
+panic: gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo: Tip: bad_amount: n must be 1..100, got 500
+Abort at gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail/whyfail.gno:33
+Assert at gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail/whyfail.gno:44
+Tip at gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo/hangoverdemo.gno:25
+
+
+Stack Trace:
+    0  gno/tm2/pkg/errors/errors.go:88
+    1  gno/tm2/pkg/errors/errors.go:103
+    2  gno/gno.land/pkg/sdk/vm/keeper.go:1567
+    3  gno/gno.land/pkg/sdk/vm/keeper.go:1521
+... 28 more lines elided,events:[]
+--= /Error =--
+

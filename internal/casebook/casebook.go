@@ -67,7 +67,13 @@ func Lookup(ctx context.Context, c *chain.Client, path, signature string) (*Entr
 func candidates(sig string) []string {
 	out := []string{sig}
 	parts := strings.Split(sig, "|")
-	for i := len(parts) - 1; i >= 1; i-- {
+	// Never fall back to a bare class or, for whyfail, to another function
+	// of the same realm: those entries would describe a different failure.
+	min := 2
+	if parts[0] == "whyfail" {
+		min = 3
+	}
+	for i := len(parts) - 1; i >= min; i-- {
 		out = append(out, strings.Join(parts[:i], "|"))
 	}
 	return out
