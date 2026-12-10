@@ -254,6 +254,9 @@ func (c *Client) TxByHash(ctx context.Context, hash string) (Tx, Proof, error) {
 	return out.Txs[0].toTx(), proof, nil
 }
 
+// TxFields is the indexer field selection Hangover uses for a transaction.
+func TxFields() string { return strings.Join(strings.Fields(txFields), " ") }
+
 // TxQuery is the indexer query TxByHash runs, for snapshots and proofs.
 func TxQuery(hash string) string {
 	return fmt.Sprintf(`{ getTransactions(where:{hash:{eq:%q}}) { %s } }`, NormalizeHash(hash), txFields)

@@ -1,1 +1,280 @@
-# Hangover-
+# Hangover
+
+**Your gnokey said no. Hangover tells you why, and hands you the command that works.**
+
+[![ci](https://github.com/ahmardchain/hangover/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmardchain/hangover/actions/workflows/ci.yml)
+![network](https://img.shields.io/badge/network-onyx--1%20(gno%20v1.8.1--rc.1)-2e6f8e)
+![corpus](https://img.shields.io/badge/corpus-37%20real%20failures-e3120b)
+
+Hangover is a failure doctor for [Gno.land](https://gno.land). Give it a failed Onyx transaction hash, the error gnokey printed, or the gnokey command you are about to run. It tells you the cause class, explains it in plain English, marks each claim **✔ verified** (checked against the live chain, with the query shown) or **~ inferred** (from the error text alone), and prints the corrected gnokey command with right-sized `-gas-wanted`, `-gas-fee` and `-max-deposit`.
+
+It ships as a CLI, a no-wallet web playground (the same engine compiled to WebAssembly), an MCP server for coding agents, and two on-chain packages: `p/…/whyfail` for structured realm errors and `r/…/casebook` for community explanations.
+
+Built for the [Gnome Tavern hackathon](https://dorahacks.io/hackathon/gnome-tavern/detail).
+
+## Try it in 30 seconds
+
+```bash
+git clone https://github.com/ahmardchain/hangover && cd hangover
+go build -o hangover ./cmd/hangover
+./hangover tx nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs/liJm0Cs=
+```
+
+That is a real failed call on Onyx. Or run the playground locally (static files, no backend):
+
+```bash
+scripts/build-web.sh && python3 -m http.server -d web 8000
+```
+
+Then open http://localhost:8000. Every example in its list is a real failure and runs in one click; `?ex=<case-id>` or `?tx=<hash>` links run on load.
+
+## Before and after
+
+**Before.** A call on Onyx (tx `nITMISb5…`, height 1,353,636). This is everything the chain says:
+
+```text
+error: internal error
+recovered: unexpected node with location gno.land/r/g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy/veripulse:0:0
+stack:
+goroutine 3505 [running]:
+…
+```
+
+**After.** `hangover tx nITMISb5mOfsWQVtWmNAEUkhiq7mPBjdZcs/liJm0Cs=`
+
+```text
+cause: package_not_live  ✔ verified
+       the package called is not live (absent, or parked by the inert policy)
+       tx nITMISb5…= · height 1353636 · MsgCall · gno.land/r/g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy/veripulse.CreateTask
+
+why
+  You called …/veripulse, but that package is parked: on this chain an addpkg only stores the code
+  (the inert policy), and an approver must enable it before it can run. It was submitted at height
+  1353635 and is still "inert" (waiting for a package approver to enable it). It will never be
+  enabled as it is: the approver type-checks the source, and this source cannot compile on the
+  chain's Gno version.
+
+fix
+  Fix the source, then re-submit the addpkg at the same path from the same key:
+    the `std` package no longer exists: `std` was split up. Addresses and coins are in `chain`, the
+    banker is `chain/banker`, chain height and ID are `chain/runtime`, and the caller is
+    `cur.Previous()` inside a crossing function `func F(cur realm, ...)`.
+
+facts
+  • …veripulse is "inert" on onyx-1 now
+  • the parked source (from the addpkg tx at height 1353635): gnomod.toml, veripulse.gno
+  • veripulse.gno imports "std", which does not exist in the network's Gno release
+```
+
+Add `--proof` and every fact carries the `curl` that shows it. For an under-sized deploy, `hangover fix` measures instead of guessing:
+
+```text
+$ hangover fix --send -- gnokey maketx addpkg -pkgpath gno.land/r/<addr>/run4/counter -pkgdir testdata/pkgs/counter \
+    -gas-fee 1000ugnot -gas-wanted 1000000 -max-deposit 1000ugnot -chainid hangover-local -remote http://127.0.0.1:26657 hangover-test
+simulating with gnokey -simulate only (nothing is broadcast)…
+measured: 3623637 gas, 5063 bytes of storage (506300ugnot deposit) · gas price 1ugnot/1000gas
+gnokey maketx addpkg … -gas-fee 4350ugnot -gas-wanted 4350000 -max-deposit 608000ugnot …
+# gas-wanted = 3623637 simulated × 1.20, rounded up to 10,000
+# gas-fee = ceil(gas-wanted × 1ugnot/1000gas), price from auth/gasprice at http://127.0.0.1:26657
+# max-deposit = 5063 bytes → 506300ugnot locked × 1.20, rounded up to 1,000
+---- gnokey ----
+OK!
+GAS USED:   3623757
+HEIGHT:     306
+```
+
+(verbatim in [`corpus/captures/fixed-addpkg-oog.txt`](corpus/captures/fixed-addpkg-oog.txt); without `--send` it only prints the command.)
+
+## The problem
+
+On Onyx, a failed transaction usually explains itself badly or not at all. Builders in this hackathon wrote the workarounds into their READMEs:
+
+> "the gas wanted is too low (20M failed for `p/clockwork`). Use `-gas-wanted 120000000 -gas-fee 120000ugnot` for `p/`…"
+> ([Clockwork](https://github.com/Tharun2075/clockwork-gno))
+
+> "**gas-wanted 500M** (400M runs out of gas from the repo layout)."
+> ([Pocha Tycoon](https://github.com/kyoungraekim/pocha-tycoon))
+
+> "10,000 ugnot was rejected as "insufficient fee" for 16M wanted; 20,000 ugnot passed"
+> ([GatherProof](https://github.com/aripintu/gatherproof))
+
+> "the deploy had capped the storage deposit at 4,000,000ugnot while the 44,396-byte package needs ~4.44M ugnot"
+> ([Dragonhearth](https://github.com/Velt89/dragonhearth))
+
+> "`not enough arguments in call to banker.NewBanker / want (banker.BankerType, banker.realm)`"
+> ([BugTavern](https://github.com/lusiana27/bugtavern))
+
+> "plain `gno.land/r/tavernboard` is unauthorized on Onyx (needs a registered name)"
+> ([Tavern Board](https://github.com/agusher21/tavern-board))
+
+> "get `tx decode error` from current Onyx nodes" ([Realm Tap](https://github.com/VuBui6667/realm-tap)), "with `signature verification failed`" ([Xanpad](https://github.com/xenon231tech/xanpad))
+
+Each of those took someone an evening. The chain agrees: of the **945 failed transactions** on Onyx up to height 1,745,114, 568 were realm panics, 210 ran out of gas, 73 could not pay, and 32 called a package that was not live, which the chain reports as a raw `internal error`. Hangover classifies all 945 offline ([docs/VERIFIED.md §4b](docs/VERIFIED.md#4b-coverage-of-every-failed-onyx-transaction)).
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["tx hash"] --> I["Onyx indexer<br/>(RPC has tx_index off)"]
+  B["gnokey output"] --> P["parse output + command"]
+  C["gnokey command"] --> S["gnokey -simulate only"]
+  I --> R
+  P --> R
+  S --> R
+  R["rules<br/>(each keyed to a verified<br/>error string)"] --> Q["live checks on the RPC<br/>params · gas price · pkgmeta<br/>qfile · qeval · /status"]
+  Q --> D["diagnosis<br/>class · ✔/~ · why · fix · command · proofs"]
+  R -.->|"unknown or panic"| K["r/…/casebook"]
+  K -.-> D
+```
+
+1. **Normalize** the input into one failure: the message that failed, gas wanted and used, the deepest error line, and the user's command if known.
+2. **Classify** with ordered rules. Every rule matches an error string checked in the gno source of the release Onyx runs ([docs/VERIFIED.md](docs/VERIFIED.md) lists each with its file and line).
+3. **Verify** with live queries. A rule is labelled ✔ only when a chain query confirmed it: the storage price for a deposit, the node's real chain id for a signature failure, `vm/qpkgmeta_json` for a parked package, `vm/qfile` for the source line of a panic, `r/sys/names` for a namespace. Offline, the same rule says ~ inferred.
+4. **Fix** by rewriting the user's command: simulated gas + 20% (simulation runs at the consensus maximum, so its number is the true need; an on-chain out-of-gas number is only a lower bound), the minimum fee at the live gas price, and the storage deposit from the live storage price.
+
+## Failure classes
+
+| Class | Meaning | Typical fix Hangover gives |
+|---|---|---|
+| `out_of_gas` | ran out of gas, in simulation or on chain | sized `-gas-wanted`/`-gas-fee` from a simulation |
+| `insufficient_fee` | fee below the minimum gas price | the minimum fee for your `-gas-wanted` |
+| `storage_deposit_cap` | storage deposit above `-max-deposit` | `-max-deposit` = bytes × storage price × 1.2 |
+| `insufficient_funds` | cannot pay fee, deposit or send | the faucet, or the much lower fee you actually need |
+| `namespace_unauthorized` | not your namespace | your address namespace path (checked live) |
+| `package_exists` | path already taken | the next free `/vN` path (checked live) |
+| `invalid_package_path` | name/path mismatch, unsorted files, missing gnomod | the matching path, or the file fix |
+| `compile_error` | does not type-check | the API migration from [`kb/migrations.yaml`](kb/migrations.yaml) |
+| `realm_panic` | the realm refused | the panicking line from on-chain source; exact code for `whyfail` panics |
+| `bad_call` | call does not match the function | the right `-args` count, split packed args, or `vm/qeval` for read-only functions |
+| `signature` | chain id, account or sequence | the node's real chain id (read from `/status`) |
+| `tx_decode` | gnokey too old for the network | the matching gnokey release |
+| `package_not_live` | called an absent or parked (inert) package | wait, split deploy and call, or why it will never be enabled |
+| `run_restricted` | MsgRun outside the allowlist | use a realm call; `run_submitters` shown |
+| `unspendable_send` | coins sent with an inert addpkg | drop `-send`, fund later |
+| `not_pkg_approver` | creator tried to enable their own package | wait for the approver |
+| `stale_approval` | package re-submitted after review | stop re-submitting |
+
+`hangover classes` prints the list. Anything else is reported as `unknown`, with the chain's message verbatim, never guessed.
+
+## Proof corpus
+
+37 real failures, each tested in CI against the expected class and fix. Onyx transactions are snapshotted verbatim from the indexer in [`corpus/onyx/`](corpus/onyx/) (and re-checked live weekly); gnokey runs are captured verbatim, with the command and binary in each file's header, in [`corpus/captures/`](corpus/captures/). "Proof the fix works" is a later successful Onyx tx by the same account doing what Hangover suggests (checked by hand: same caller, same target), or a captured run of the fixed command. Full data: [`corpus/cases.yaml`](corpus/cases.yaml).
+
+| # | Input | Class | What happened | Proof the fix works |
+|---|---|---|---|---|
+| 1 | Onyx tx `RzxiyHt5Vf…` | `out_of_gas` | connect4_v2.ClaimTimeout ran out of gas: 3,027,965 used of -gas-wanted 3,000,000 (a lower bound, not the real need) | none on chain from this account for the same call |
+| 2 | Onyx tx `/QrNb4P273…` | `out_of_gas` | addpkg of bolisong with -gas-wanted 1,000,000 ran out at 2,001,101 in AddInertPackagePreprocess | pBIPyPHY3cFtaHIUXC9n0YXb7vfF1ordML5RAMApnOs= (height 272474, same creator and path, gas-wanted 10M, used 7,390,875: the on-chain 2,001,101 was a lower bound) |
+| 3 | Onyx tx `69cbdM/b/t…` | `insufficient_funds` | game13.ClaimAndMint: the account could not lock the storage deposit (lockStorageDeposit: insufficient coins) | none on chain for the same call |
+| 4 | Onyx tx `Ag4Gffhzlm…` | `insufficient_funds` | nslogic/v2.RegisterName: insufficient account funds; 2802592ugnot < 7246377ugnot | none checked |
+| 5 | Onyx tx `vJ+K9qdtYD…` | `insufficient_funds` | bank send: insufficient account funds; 998000ugnot < 3000000ugnot | none checked |
+| 6 | Onyx tx `nITMISb5mO…` | `package_not_live` | call to veripulse.CreateTask crashed with "unexpected node … veripulse:0:0": the package is parked (inert) and was never enabled; its source imports the removed "std" package | the package is still inert today (hangover pkg gno.land/r/g1j32d7wan33mn2jc0xzvdthxhejhj024gdzjxmy/veripulse) |
+| 7 | Onyx tx `dghHlrL/ib…` | `package_not_live` | one tx added hello1 and called hello1.Prove: under the inert policy the addpkg only parks the code, so the call found nothing and the whole tx reverted | the same account's later calls succeeded, e.g. 7dgU12iAxw2IutZIbAaDuYM7hTUP0SGp35TBrlwvh+M= (height 1551460) |
+| 8 | Onyx tx `c9I9hHG2FO…` | `invalid_package_path` | addpkg built by hand with files [veripulse.gno, gnomod.toml]: mempackage has unsorted files | VLlzvr279p7XjCXVFLy2nHdUi9Ix00sRhTpBqflSpgk= (height 1353635, same creator and path, files [gnomod.toml, veripulse.gno]) |
+| 9 | Onyx tx `OhcgP8pXFU…` | `package_exists` | package already exists: gno.land/r/g1u97n…/gnodice | local equivalent: corpus/captures/fixed-addpkg-exists.txt |
+| 10 | Onyx tx `VG8kuwddvg…` | `unspendable_send` | addpkg of tavernpoll with -send 1000000ugnot: an inert submission cannot carry a payment | ggsaNzRGCTVkearz4zyHy6jSBk1Yft5egdshMq9SmiI= (height 1353299, same creator and path, send empty) |
+| 11 | Onyx tx `ADBqqtlWdF…` | `not_pkg_approver` | the creator sent MsgEnablePackage for their own package: address g1j32d… is not a pkg approver | n/a: only approvers can enable |
+| 12 | Onyx tx `fdjGpLFKUf…` | `stale_approval` | the approver's enable of tengen/v3/cup was refused: the author re-submitted the addpkg (height 1651596) after the reviewed one (1651514) | n/a: approver action |
+| 13 | Onyx tx `ig78XBo6JO…` | `realm_panic` | nslogic/v2.RegisterNameRef panicked: "nslogic: this domain is not accepting new names" (domain frogtrader), source line shown from vm/qfile | vBYLRQ3dz+eXQltnTFMp8yJInnZ6XRsjLNgoVfdjH24= (height 1600301, same caller and func, domain frenzone) |
+| 14 | Onyx tx `wdEL0V0lWo…` | `namespace_unauthorized` | addpkg to gno.land/p/kodam27/questlib: the key is not authorized to deploy to namespace kodam27 | tAD7XIk35KyQxzdPb1Y8eYqYW8JxMfK7R0nPGi1jTf8= (height 1480285: the same creator deployed exactly that path) |
+| 15 | Onyx tx `wyZVXcUrxw…` | `storage_deposit_cap` | rubricbench.FillDummies needed 22,106,300ugnot of storage deposit (221,063 bytes) but -max-deposit was 20,000,000ugnot | Lr1qWrX1/2BZEBt2Nn5g9x9YL8OE4Cz/8FK72NribGo= (height 1624220, same call with -max-deposit 25000000ugnot succeeded) |
+| 16 | Onyx tx `uTpD8oPVNw…` | `bad_call` | survivor2.CreateSeason called with one -args '"Season 2" 7': two values packed into one argument (want 2, got 1) | none checked |
+| 17 | Onyx tx `5cVF7eyl8i…` | `bad_call` | MsgCall to rooms/v3.Debrief, a read-only function without `cur realm`: non-crossing functions cannot be called with MsgCall | n/a |
+| 18 | Onyx tx `9GmCa/b3FQ…` | `bad_call` | MsgCall to brinewar/v7.FindCove: name FindCove not declared (no such function in that version) | n/a |
+| 19 | Onyx tx `ot0/gOUOB+…` | `bad_call` | proofly3.Deposit with an empty last -args: error parsing int64 "" | n/a |
+| 20 | Onyx tx `aD4qG0+HvO…` | `invalid_package_path` | addpkg of warmpocket without a gnomod.toml in the package | n/a |
+| 21 | [capture](corpus/captures/onyx-addpkg-unfunded.txt) | `insufficient_funds` | first deploy from a fresh key on Onyx: the account does not exist yet (never funded) | blocked: needs the faucet (reCAPTCHA) |
+| 22 | [capture](corpus/captures/onyx-old-gnokey-v150-send.txt) | `tx_decode` | gnokey v1.5.0 against Onyx: tx decode error, non-canonical encoding of std.Tx | every other capture here uses that build |
+| 23 | [capture](corpus/captures/local-addpkg-oog-simulated.txt) | `out_of_gas` | -gas-wanted 1,000,000 for a 3,623,589-gas deploy, caught by gnokey's simulation (nothing charged) | corpus/captures/fixed-addpkg-oog.txt (hangover fix --send: OK, height 306) |
+| 24 | [capture](corpus/captures/local-addpkg-oog-onchain.txt) | `out_of_gas` | the same deploy with -simulate skip: failed on chain at 1,549,179 gas (a lower bound; the real need is 3,623,589) | corpus/captures/fixed-addpkg-oog.txt |
+| 25 | [capture](corpus/captures/local-addpkg-fee.txt) | `insufficient_fee` | -gas-fee 1ugnot for -gas-wanted 10,000,000; the minimum is 10000ugnot at 1ugnot/1000gas | corpus/captures/fixed-addpkg-fee.txt (OK) |
+| 26 | [capture](corpus/captures/local-addpkg-deposit.txt) | `storage_deposit_cap` | -max-deposit 1000ugnot; the deploy stores 5063 bytes = 506300ugnot | corpus/captures/fixed-addpkg-oog.txt (deposit 608000ugnot, OK) |
+| 27 | [capture](corpus/captures/local-addpkg-chainid.txt) | `signature` | -chainid onyx-1 sent to a node whose chain is hangover-local: signature verification failed | corpus/captures/local-addpkg-ok.txt (same key, right chain id, OK) |
+| 28 | [capture](corpus/captures/local-addpkg-typecheck.txt) | `compile_error` | old API: not enough arguments in call to banker.NewBanker | testdata/migrations-fixed/bankerarity lints clean (gno lint) |
+| 29 | [capture](corpus/captures/local-addpkg-name-mismatch.txt) | `invalid_package_path` | package name "counter" does not match the last path element "counter1" | corpus/captures/fixed-addpkg-name-mismatch.txt (OK) |
+| 30 | [capture](corpus/captures/local-addpkg-invalid-path.txt) | `invalid_package_path` | package hello deployed at …/feefixed (a slip while writing this corpus) | corpus/captures/fixed-addpkg-fee.txt (run3/hello, OK) |
+| 31 | [capture](corpus/captures/local-addpkg-exists.txt) | `package_exists` | second deploy to the same path: package already exists | corpus/captures/fixed-addpkg-exists.txt (OK) |
+| 32 | [capture](corpus/captures/local-call-absent-pkg.txt) | `package_not_live` | call to a path with no code: the VM reports a raw "unexpected node … :0:0" | n/a |
+| 33 | [capture](corpus/captures/local-call-panic.txt) | `realm_panic` | counter.Inc(0): "counter: Inc: step must be positive, got 0" at counter.gno:17 (simulation) | corpus/captures/fixed-call-panic.txt (OK) |
+| 34 | [capture](corpus/captures/local-call-panic-onchain.txt) | `realm_panic` | counter.Inc(-5) on chain (-simulate skip): the same panic with a tx hash | corpus/captures/fixed-call-panic.txt |
+| 35 | [capture](corpus/captures/local-whyfail-sim.txt) | `realm_panic` | hangoverdemo.Tip(0): whyfail panic decoded exactly (realm, Tip, bad_amount) | corpus/captures/fixed-whyfail.txt (OK) |
+| 36 | [capture](corpus/captures/local-whyfail-onchain.txt) | `realm_panic` | hangoverdemo.Tip(500) on chain: the same whyfail code with a tx hash; casebook entry #2 matches it | corpus/captures/fixed-whyfail.txt |
+| 37 | [capture](corpus/captures/local-send-funds.txt) | `insufficient_funds` | -gas-fee 99999999999999ugnot: more than the balance; the minimum for 1M gas is 1000ugnot | corpus/captures/fixed-send-funds.txt (OK) |
+
+Captures marked `local-` were made on a local `gnoland` built from the same release (v1.8.1-rc.1), because the test wallet has no Onyx funds yet; the error strings come from the same code paths ([docs/VERIFIED.md §8](docs/VERIFIED.md#8-local-node-used-for-reproductions)).
+
+## On-chain components
+
+| Package | What it does | Tests |
+|---|---|---|
+| [`onchain/p/whyfail`](onchain/p/whyfail) | `whyfail.Abort("Withdraw", "not_owner", detail)` panics with `<realm>: Withdraw: not_owner: <detail>`. Hangover decodes it exactly, and only trusts it when that realm and function are on the stack (a realm cannot spoof another's errors). | 7 `gno test` |
+| [`onchain/r/casebook`](onchain/r/casebook) | Community explanations keyed by failure signature: `Add`, `Vote` (no self-votes, one per address), `Edit` (author only), `Lookup` (most votes wins), `Render`. Hangover consults it for panics and unknowns, labelled community-written. | 7 `gno test`, including edit-by-non-author rejection |
+| [`onchain/r/hangoverdemo`](onchain/r/hangoverdemo) | A tip jar that fails with `whyfail`, for the end-to-end demo. | 1 `gno test` |
+
+**Deployment status:** all three were deployed and exercised end to end on a local v1.8.1-rc.1 node ([`scripts/local-e2e.sh`](scripts/local-e2e.sh): whyfail decode, casebook add and lookup). They are **not yet on Onyx**: the test key `g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr` needs faucet GNOT, and Onyx deploys go through package approval. Their Onyx paths will be `gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail` and `gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook`.
+
+## How this differs
+
+Other Gnome Tavern tools look at Gno transactions too. They answer different questions, and work well alongside Hangover.
+
+| Tool | Question it answers | When |
+|---|---|---|
+| **Hangover** | Why did this fail, and what exact command works? | after a failure, or before broadcasting (`fix`) |
+| [Taster](https://github.com/bilal-feroz/Taster) | What will this transaction take from me, and does it match what the realm declared? | before signing |
+| [RealmBudget](https://github.com/Tollcraft/RealmBudget) | Did a code change raise per-call gas or storage cost past a budget? | in CI, before shipping a realm |
+| costcard, GasScope, Assayer | Measuring the gas and storage cost of realm code (as described in the hackathon brief; I could not find their repositories to check details) | while writing a realm |
+| Security analyzers | Is this realm code unsafe? | code review |
+
+Hangover is the only one of these that starts from a failure: a tx hash or an error message, including transactions that never reached a block.
+
+## Usage
+
+```text
+hangover tx <hash>                       explain a failed Onyx transaction (base64 or hex hash)
+gnokey maketx … 2>&1 | hangover explain [--cmd '<the gnokey command>']
+hangover fix [--send] -- gnokey maketx … simulate, then print the right-sized command (--send runs it)
+hangover pkg <pkgpath>                   live, parked (inert) or absent, and why
+hangover classes                         list failure classes
+hangover mcp                             MCP server on stdio
+```
+
+Common flags: `--json` (exit code 1 when a failure was diagnosed, 2 on error), `--proof` (show the curl behind each fact), `--offline`, `--headroom 0.20`, `--rpc URL`, `--casebook PATH`. Environment overrides are in [`.env.example`](.env.example); Hangover reads no secrets and `fix` never broadcasts without `--send`.
+
+**MCP** (Claude Code, Cursor, any MCP client):
+
+```json
+{ "mcpServers": { "hangover": { "command": "hangover", "args": ["mcp"] } } }
+```
+
+Tools: `explain_tx(hash)`, `explain_output(output, command?)`, `fix_command(command)` (simulation only, never broadcasts).
+
+**GitHub Action**: explain a failed deploy step in the job summary.
+
+```yaml
+- run: gnokey maketx addpkg … 2>&1 | tee gnokey.log
+  continue-on-error: true
+- uses: ahmardchain/hangover@main
+  with:
+    output-file: gnokey.log
+```
+
+Inputs: `tx`, `output-file`, `command`, `fail-on-diagnosis` (default true). Output: `class`. CI runs it on a real capture.
+
+## Known limits
+
+- **Onyx first.** Network constants (indexer, gnoweb, release) are for onyx-1. With `-remote` pointing elsewhere, chain checks go to that node, but tx lookup by hash needs an indexer.
+- **No funded Onyx wallet yet.** The fee, signature, chain-id and MsgRun cases were reproduced on a local node, not on Onyx; `run_restricted` has a source reference but no capture.
+- **The browser can't run `fix`.** Simulation needs your gnokey and key; the playground explains, the CLI sizes.
+- **On-chain out-of-gas numbers are lower bounds.** Hangover never sizes from them; it tells you to run `hangover fix`.
+- **Realm panics are explained, not understood.** Hangover shows the exact source line and stack; what the realm's check means is up to the realm (or `whyfail`, or the casebook).
+- **Why a parked package stays inert** is partly inferred: the approver's code is not public, so Hangover reports what `vm/qpkgmeta_json` says plus static checks (removed imports, optional `gno lint`).
+- **The casebook is community text**, shown as such and never labelled verified.
+- The playground's WebAssembly engine is about 3 MB gzipped.
+
+## Tests and verification
+
+- `go test ./...`: parsers, sizing math, whyfail spoof rejection, signatures, MCP protocol, CLI exit codes, and the corpus (37 failures + 1 success control, offline).
+- `HANGOVER_ONLINE=1 go test ./internal/corpus -run Online`: re-diagnoses every Onyx case live.
+- `scripts/gno-test.sh`: `gno lint` and `gno test` for the on-chain packages against gno v1.8.1-rc.1.
+- CI runs all of the above ([workflow](.github/workflows/ci.yml)); the live check runs weekly.
+- [`docs/VERIFIED.md`](docs/VERIFIED.md): every error string, query path and parameter Hangover depends on, with its source line or the curl that shows it.
+- [`VERIFY.md`](VERIFY.md): how a judge can check every claim in this README in a few minutes.

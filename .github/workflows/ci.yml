@@ -32,6 +32,20 @@ jobs:
           scripts/build-web.sh
           git diff --exit-code web/examples.json
 
+  action:
+    # The repo's own GitHub Action, on a real capture: it must report the class.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: strip the capture header
+        run: sed '1,/^# ---- output ----$/d' corpus/captures/local-addpkg-fee.txt > gnokey.log
+      - id: h
+        uses: ./
+        with:
+          output-file: gnokey.log
+          fail-on-diagnosis: "false"
+      - run: test "${{ steps.h.outputs.class }}" = insufficient_fee
+
   gno:
     runs-on: ubuntu-latest
     steps:

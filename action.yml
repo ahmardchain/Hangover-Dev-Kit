@@ -1,0 +1,59 @@
+name: Hangover
+description: Explain a failed Gno.land transaction or gnokey command in the job summary, with the command that works.
+branding:
+  icon: alert-octagon
+  color: red
+inputs:
+  tx:
+    description: A failed Onyx transaction hash to explain.
+    required: false
+  output-file:
+    description: A file holding gnokey's output (for example from `gnokey maketx ... 2>&1 | tee gnokey.log`).
+    required: false
+  command:
+    description: The gnokey command that produced output-file, so Hangover can rewrite it.
+    required: false
+  fail-on-diagnosis:
+    description: Fail the step when Hangover diagnoses a failure.
+    required: false
+    default: "true"
+outputs:
+  class:
+    description: The failure class (or "success").
+    value: ${{ steps.run.outputs.class }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+        cache: false
+    - name: build hangover
+      shell: bash
+      run: cd "$GITHUB_ACTION_PATH" && go build -o "$RUNNER_TEMP/hangover" ./cmd/hangover
+    - id: run
+      name: explain
+      shell: bash
+      env:
+        TX: ${{ inputs.tx }}
+        OUT: ${{ inputs.output-file }}
+        CMD: ${{ inputs.command }}
+      run: |
+        H="$RUNNER_TEMP/hangover"
+        if [ -n "$TX" ]; then
+          "$H" tx "$TX" --no-color > "$RUNNER_TEMP/hangover.txt" || true
+          "$H" tx "$TX" --json > "$RUNNER_TEMP/hangover.json" || true
+        elif [ -n "$OUT" ]; then
+          "$H" explain --no-color --cmd "$CMD" < "$OUT" > "$RUNNER_TEMP/hangover.txt" || true
+          "$H" explain --json --cmd "$CMD" < "$OUT" > "$RUNNER_TEMP/hangover.json" || true
+        else
+          echo "::error::set tx or output-file"; exit 2
+        fi
+        class=$(sed -n 's/^  "class": "\([a-z_]*\)",*$/\1/p' "$RUNNER_TEMP/hangover.json" | head -1)
+        echo "class=${class:-unknown}" >> "$GITHUB_OUTPUT"
+        { echo "### Hangover: \`${class:-unknown}\`"; echo; echo '```text'; cat "$RUNNER_TEMP/hangover.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        cat "$RUNNER_TEMP/hangover.txt"
+    - name: fail on diagnosis
+      if: inputs.fail-on-diagnosis == 'true' && steps.run.outputs.class != 'success'
+      shell: bash
+      run: echo "::error::Hangover diagnosed ${{ steps.run.outputs.class }}"; exit 1

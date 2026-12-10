@@ -45,7 +45,7 @@ Common flags:
   --offline     do not query the network (explain only)
   --headroom    fraction added on top of measured usage (default 0.20)
   --rpc URL     RPC endpoint to read from (default the network's public RPC)
-  --casebook P  casebook realm to consult (default $HANGOVER_CASEBOOK or the deployed one)
+  --casebook P  casebook realm to consult (default $HANGOVER_CASEBOOK, else Hangover's own casebook path)
 
 Environment: HANGOVER_RPC, HANGOVER_CASEBOOK, HANGOVER_GNO (gno binary for lint checks).
 `
