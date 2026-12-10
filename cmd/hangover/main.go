@@ -59,6 +59,10 @@ The dev loop (every broadcast asks first unless --yes; signing stays in gnokey):
   loop flags: -home DIR, -chainid ID, -remote URL, -gnokey BIN, --yes, --password-stdin,
               --wait 10m / --no-wait (deploy), --interval 15s, --timeout (watch)
 
+  hangover whyfail --demo [--fix]       on a local gnodev node (no faucet): send a
+                                         FillDummies call with too small a -max-deposit,
+                                         print the WhyFail class, label and fix, and with
+                                         --fix resend the command WhyFail computed
   hangover classes                       list the failure classes
   hangover mcp                           run the MCP server on stdio (explain, fix, doctor, deploy, call)
   hangover version
@@ -198,6 +202,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return emit(stdout, c, d)
 	case "doctor", "deploy", "call", "watch":
 		return runLoop(ctx, sub, rest, &c, fs, stdin, stdout, stderr)
+	case "whyfail":
+		return runWhyFail(ctx, rest, stdout, stderr, c)
 	case "classes":
 		for _, k := range diag.Classes {
 			fmt.Fprintf(stdout, "%-24s %s\n", k.Class, k.Title)

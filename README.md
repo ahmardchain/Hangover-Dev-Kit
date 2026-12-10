@@ -47,7 +47,16 @@ gnokey maketx call \
 
 ## For judges: try it in 30 seconds
 
-**WhyFail**, no install and no wallet. Paste a failed Onyx tx hash, or the error gnokey printed, into the [playground](https://hangover-pied.vercel.app). You get the cause, then the gnokey command that works. Each link below runs that flow on a real failure:
+**WhyFail**, no install and no wallet. Paste a failed Onyx tx hash, or the error gnokey printed, into the [playground](https://hangover-pied.vercel.app). You get the cause, then the gnokey command that works. `hangover whyfail --demo --fix` runs that on a local gnodev node (throwaway key, no faucet). A real run:
+
+```text
+class: storage_deposit_cap
+label: verified
+fix: Set -max-deposit to 348000ugnot (289,300 × 120% headroom), or store less.
+before: rejected storage_deposit_cap  after: OK tx 2Gl3EShq6rkrLyCVcpX0fSMaamqBYt6ybraHFTdeogw= gas 4251236
+```
+
+Each link below runs the same flow on a real Onyx failure:
 
 | Click | What you'll see |
 |---|---|

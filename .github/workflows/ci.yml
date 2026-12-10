@@ -53,10 +53,18 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.25"
-      - name: install gno ${{ env.GNO_VERSION }}
-        run: go install github.com/gnolang/gno/gnovm/cmd/gno@${GNO_VERSION}
+      - name: install gno, gnokey and gnodev ${{ env.GNO_VERSION }}
+        run: |
+          go install github.com/gnolang/gno/gnovm/cmd/gno@${GNO_VERSION}
+          go install github.com/gnolang/gno/gno.land/cmd/gnokey@${GNO_VERSION}
+          # gnodev is its own module, so the gno tag is not a version of it.
+          # Build it from that tag's tree.
+          git clone --depth 1 --branch ${GNO_VERSION} https://github.com/gnolang/gno.git "$RUNNER_TEMP/gno"
+          (cd "$RUNNER_TEMP/gno/contribs/gnodev" && go install .)
       - name: gno lint + gno test (whyfail, casebook, hangoverdemo)
         run: GNO=gno GNOROOT="$(go env GOMODCACHE)/github.com/gnolang/gno@${GNO_VERSION}" scripts/gno-test.sh
+      - name: WhyFail demo on a local gnodev node
+        run: GNOROOT="$RUNNER_TEMP/gno" go test -count=1 -timeout 8m ./cmd/hangover -run TestWhyFailDemoE2E -v
 
   onyx:
     # Re-diagnoses every corpus tx against live Onyx. Network-dependent, so
