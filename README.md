@@ -45,18 +45,15 @@ gnokey maketx call \
   '<your-key>'
 ```
 
+![WhyFail demo: a low deposit is rejected, then the computed resend succeeds](docs/img/whyfail-demo.gif)
+
+A real recording of `hangover whyfail --demo --fix` against a local gnodev node.
+
 ## For judges: try it in 30 seconds
 
-**WhyFail**, no install and no wallet. Paste a failed Onyx tx hash, or the error gnokey printed, into the [playground](https://hangover-pied.vercel.app). You get the cause, then the gnokey command that works. `hangover whyfail --demo --fix` runs that on a local gnodev node (throwaway key, no faucet). A real run:
+**WhyFail**, no install and no wallet. Paste a failed Onyx tx hash, or the error gnokey printed, into the [playground](https://hangover-pied.vercel.app). You get the cause, then the gnokey command that works. `hangover whyfail --demo --fix` is the same flow on a local gnodev node, with a throwaway key and no faucet. The recording above is that command.
 
-```text
-class: storage_deposit_cap
-label: verified
-fix: Set -max-deposit to 348000ugnot (289,300 × 120% headroom), or store less.
-before: rejected storage_deposit_cap  after: OK tx 2Gl3EShq6rkrLyCVcpX0fSMaamqBYt6ybraHFTdeogw= gas 4251236
-```
-
-Each link below runs the same flow on a real Onyx failure:
+Each link below is a real Onyx failure:
 
 | Click | What you'll see |
 |---|---|
@@ -64,7 +61,7 @@ Each link below runs the same flow on a real Onyx failure:
 | [Raw "internal error"](https://hangover-pied.vercel.app/?ex=onyx-call-own-parked) | our own call made before Onyx's approvers enabled the package: the chain said only "internal error" (under *what the chain said, verbatim*); Hangover says `package_not_live`: the package was enabled after the call, so call it again (marked ~ inferred, because it is live now) |
 | [Structured realm panic](https://hangover-pied.vercel.app/?ex=onyx-whyfail-onchain) | `realm_panic` ✔ verified: a whyfail panic decoded exactly (code `bad_amount`, "n must be 1..100, got 500"), the on-chain source at `hangoverdemo.gno:25`, and casebook entry #1 read from Onyx |
 
-A terminal recording of the same loop: [25s GIF](docs/img/demo.gif) · [uncut 78s](docs/img/demo.mp4) · [how it was recorded](docs/REFERENCE.md#demo-recording).
+Onyx dev-loop recording: [25s GIF](docs/img/demo.gif) · [uncut 78s](docs/img/demo.mp4) · [how it was recorded](docs/REFERENCE.md#demo-recording). The tape for the WhyFail GIF is [docs/whyfail-demo.tape](docs/whyfail-demo.tape).
 
 ## Proof
 
@@ -78,7 +75,7 @@ Three packages are live on Onyx (`onyx-1`). Each addpkg was sent with `hangover 
 
 **Corpus.** [`corpus/cases.yaml`](corpus/cases.yaml) holds 45 real failures. 31 have proof the fix works: a later success by the same account, or a captured run of the corrected command. The other 14 are marked none or n/a (an approver-only action, or MsgRun closed by design). Table: [docs/REFERENCE.md](docs/REFERENCE.md#proof-corpus).
 
-**Tests and CI.** `go test ./...` runs the corpus offline (45 failures + 2 success controls). [`scripts/gno-test.sh`](scripts/gno-test.sh) runs `gno lint` and `gno test` on the three packages (7, 7 and 1). [CI](.github/workflows/ci.yml) runs both on every push. A live re-diagnosis of the Onyx cases runs weekly. Every error string and query is in [docs/VERIFIED.md](docs/VERIFIED.md). Checklist: [VERIFY.md](VERIFY.md).
+**Tests and CI.** `go test ./...` runs the corpus offline (45 failures + 2 success controls). [`scripts/gno-test.sh`](scripts/gno-test.sh) runs `gno lint` and `gno test` on the three packages (7, 7 and 1). [CI](.github/workflows/ci.yml) runs both on every push, and the gno job runs `TestWhyFailDemoE2E` (`hangover whyfail --demo --fix` on gnodev). A live re-diagnosis of the Onyx cases runs weekly. Every error string and query is in [docs/VERIFIED.md](docs/VERIFIED.md). Checklist: [VERIFY.md](VERIFY.md).
 
 ## How Hangover meets the judging criteria
 
@@ -87,9 +84,9 @@ Weights are Gnome Tavern's. Each cell is something you can open.
 | Criterion | What Hangover did |
 |---|---|
 | Technical quality (40%) | Gno packages live on Onyx ([whyfail](https://onyx.testnets.gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail), [casebook](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook), [hangoverdemo](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo)), with the addpkg hashes above. Tests and CI: [workflow](.github/workflows/ci.yml). The failure corpus: [`corpus/cases.yaml`](corpus/cases.yaml), 45 cases, 31 with a checked fix. |
-| User appeal (20%) | **WhyFail** in the [no-wallet playground](https://hangover-pied.vercel.app): paste a failed tx, read the cause, copy the command. The [deposit-cap case](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap) is that fix in one open. The same pain, in other builders' words: [seven README quotes](docs/REFERENCE.md#the-problem). |
-| Creativity (20%) | **WhyFail** starts from a failure that already happened and rewrites the gnokey command. Taster, RealmBudget, costcard, GasScope and Assayer estimate cost or gas before you ship. [How this differs](docs/REFERENCE.md#how-this-differs). |
-| Docs and demo (20%) | This page, **WhyFail** on the [30-second path](#for-judges-try-it-in-30-seconds), [known limits](#known-limits) and [what's next](#whats-next). In-repo recording: [demo.mp4](docs/img/demo.mp4) (78s) and [demo.gif](docs/img/demo.gif) (25s). The DoraHacks video is still the placeholder in [docs/SUBMISSION.md](docs/SUBMISSION.md). |
+| User appeal (20%) | **WhyFail** in the [no-wallet playground](https://hangover-pied.vercel.app): paste a failed tx, read the cause, copy the command. [`hangover whyfail --demo --fix`](docs/img/whyfail-demo.gif) resends that command on a local node. The [deposit-cap case](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap) is the Onyx example. The same pain, in other builders' words: [seven README quotes](docs/REFERENCE.md#the-problem). |
+| Creativity (20%) | **WhyFail** starts from a failure that already happened, rewrites the gnokey command, and with `--fix` sends it. Taster, RealmBudget, costcard, GasScope and Assayer estimate cost or gas before you ship. [How this differs](docs/REFERENCE.md#how-this-differs). |
+| Docs and demo (20%) | This page, **WhyFail** on the [30-second path](#for-judges-try-it-in-30-seconds), the [local demo GIF](docs/img/whyfail-demo.gif), [known limits](#known-limits) and [what's next](#whats-next). Onyx loop: [demo.mp4](docs/img/demo.mp4) (78s) and [demo.gif](docs/img/demo.gif) (25s). The DoraHacks video is still the placeholder in [docs/SUBMISSION.md](docs/SUBMISSION.md). |
 
 What the submission has to include:
 
@@ -99,8 +96,8 @@ What the submission has to include:
 | Public repository | [ahmardchain/Hangover-Dev-Kit](https://github.com/ahmardchain/Hangover-Dev-Kit) |
 | Real Gno component | [`onchain/p/whyfail`](onchain/p/whyfail), [`onchain/r/casebook`](onchain/r/casebook), [`onchain/r/hangoverdemo`](onchain/r/hangoverdemo) |
 | README | This file. Longer notes: [docs/REFERENCE.md](docs/REFERENCE.md). Classes: [docs/FAILURE-CLASSES.md](docs/FAILURE-CLASSES.md). |
-| Demo video | Pending. [docs/SUBMISSION.md](docs/SUBMISSION.md) still says "fill in once recorded". The recording in the repo is [docs/img/demo.mp4](docs/img/demo.mp4). |
-| Short description | The first sentence of this file. The form draft is [docs/SUBMISSION.md](docs/SUBMISSION.md). |
+| Demo video | Pending. [docs/SUBMISSION.md](docs/SUBMISSION.md) still says "fill in once recorded". The repo has [docs/img/demo.mp4](docs/img/demo.mp4) and [docs/img/whyfail-demo.gif](docs/img/whyfail-demo.gif). Neither is the submission video. |
+| Short description | The sentence under the tagline. The form draft is [docs/SUBMISSION.md](docs/SUBMISSION.md). |
 
 ## Built with
 
@@ -117,7 +114,7 @@ Gno packages on the Onyx testnet:
 
 The same engine. One line each; the write-up is linked.
 
-- **CLI** (`doctor`, `deploy`, `call`, `tx`, `explain`, `fix`, `pkg`): [install and commands](docs/REFERENCE.md#usage).
+- **CLI** (`whyfail --demo --fix`, `doctor`, `deploy`, `call`, `tx`, `explain`, `fix`, `pkg`): [install and commands](docs/REFERENCE.md#usage). The WhyFail demo is above; the other commands are in the reference.
 - **MCP** (stdio, and a hosted explain-only endpoint): [connect an agent](docs/REFERENCE.md#use-it-from-your-ai-agent-mcp).
 - **GitHub Action** (explain a failed deploy in the job summary): [snippet](docs/REFERENCE.md#github-action).
 - **`hangover watch`**: poll until a parked package is live. [Dev loop](docs/REFERENCE.md#the-dev-loop).
@@ -129,7 +126,7 @@ AI coding tools were used heavily to write and revise the code and these docs. T
 
 ## Known limits
 
-Full notes: [docs/REFERENCE.md#known-limits](docs/REFERENCE.md#known-limits). Onyx first: with `-remote` elsewhere, chain checks go there, and lookup by hash needs an indexer. The `onyx-` captures are one faucet key; approver-only failures are other people's transactions. WhyFail in the playground explains a failure; sizing a command needs the CLI. An on-chain out-of-gas number is a lower bound, so the sized command comes from `hangover fix`. A realm panic shows the source line and the stack; the meaning is the realm's, `p/whyfail`'s, or the casebook's. Why a package stays parked is partly inferred (`vm/qpkgmeta_json`, plus static checks). Casebook text is never labelled verified. The playground engine is about 3 MB gzipped (11.6 MB unpacked).
+Full notes: [docs/REFERENCE.md#known-limits](docs/REFERENCE.md#known-limits). Onyx first: with `-remote` elsewhere, chain checks go there, and lookup by hash needs an indexer. The `onyx-` captures are one faucet key; approver-only failures are other people's transactions. The playground explains a failure. `hangover whyfail --demo --fix` applies the computed deposit on local gnodev; other sizing is `hangover fix`. An on-chain out-of-gas number is a lower bound. A realm panic shows the source line and the stack; the meaning is the realm's, `p/whyfail`'s, or the casebook's. Why a package stays parked is partly inferred (`vm/qpkgmeta_json`, plus static checks). Casebook text is never labelled verified. The playground engine is about 3 MB gzipped (11.6 MB unpacked), the figure in [docs/REFERENCE.md](docs/REFERENCE.md#troubleshooting).
 
 ## What's next
 

@@ -46,28 +46,36 @@ func runWhyFail(ctx context.Context, args []string, stdout, stderr io.Writer, c 
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(res)
 	} else {
-		fmt.Fprintln(stdout, "---- chain ----")
-		fmt.Fprintln(stdout, res.ChainError)
-		if res.FailedTx != "" {
-			fmt.Fprintln(stdout, "tx", res.FailedTx)
-		}
-		fmt.Fprintln(stdout)
-		fmt.Fprintln(stdout, "---- whyfail ----")
-		fmt.Fprintln(stdout, "class:", res.Class)
-		fmt.Fprintln(stdout, "label:", res.Label)
-		fmt.Fprintln(stdout, "fix:", res.Fix)
-		if apply {
-			fmt.Fprintln(stdout)
-			fmt.Fprintln(stdout, "---- resend ----")
-			fmt.Fprintln(stdout, "OK")
-			fmt.Fprintln(stdout, "TX HASH:", res.OKTx)
-			fmt.Fprintf(stdout, "GAS USED: %d\n", res.GasUsed)
-		}
-		fmt.Fprintln(stdout)
-		fmt.Fprintln(stdout, res.Summary)
+		writeDemoText(stdout, res, apply)
 	}
 	if apply {
 		return 0
 	}
 	return 1
+}
+
+// writeDemoText prints the demo in the order a person reads it: the chain
+// rejection, the WhyFail diagnosis, then the resend. Progress on stderr
+// (gnodev ready, the low-deposit send) is already on screen by then.
+func writeDemoText(w io.Writer, res *demo.Result, apply bool) {
+	fmt.Fprintln(w, "---- chain ----")
+	fmt.Fprintln(w, res.ChainError)
+	if res.FailedTx != "" {
+		fmt.Fprintln(w, "tx", res.FailedTx)
+	}
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "---- whyfail ----")
+	fmt.Fprintln(w, "class:", res.Class)
+	fmt.Fprintln(w, "label:", res.Label)
+	fmt.Fprintln(w, "fix:", res.Fix)
+	if apply {
+		fmt.Fprintln(w)
+		fmt.Fprintln(w, "---- resend ----")
+		fmt.Fprintf(w, "resending with -max-deposit %s\n", res.ResendDeposit)
+		fmt.Fprintln(w, "OK")
+		fmt.Fprintln(w, "TX HASH:", res.OKTx)
+		fmt.Fprintf(w, "GAS USED: %d\n", res.GasUsed)
+	}
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, res.Summary)
 }
