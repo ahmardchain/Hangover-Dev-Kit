@@ -385,3 +385,14 @@ func fmtInt(n int64) string {
 	}
 	return b.String()
 }
+
+// remoteForQuery maps a gnokey -remote to the URL Hangover queries. When
+// RPCOverride is set (tests, sandbox relays) and -remote is the network's own
+// public RPC, the override is used.
+func (e *Engine) remoteForQuery(remote string) string {
+	r := strings.TrimRight(remote, "/")
+	if e.Chain != nil && e.Chain.RPCOverride != "" && (r == e.Chain.Net.GnokeyRemote || r == e.Chain.Net.RPC) {
+		return e.Chain.RPCOverride
+	}
+	return r
+}

@@ -75,6 +75,25 @@ func ruleSignature(e *Engine, ctx context.Context, f *Failure) *Diagnosis {
 	d := &Diagnosis{Class: SigFailure, Label: Inferred, Confidence: "medium"}
 	d.Explanation = "The chain recomputed the bytes you signed and the signature did not match. A gnokey signature covers the chain-id, the account number and the account sequence, so one of those differs from what the chain expects."
 	causes := []string{}
+	// Mechanical check: ask the node in -remote for its chain-id.
+	if f.Cmd != nil && e.Chain != nil {
+		remote, rok := f.Cmd.Get("remote")
+		cid, cok := f.Cmd.Get("chainid")
+		if rok && cok && remote != "" {
+			if nodeID, proof, err := chain.NodeChainID(ctx, e.Chain.HTTP, e.remoteForQuery(remote)); err == nil && nodeID != "" {
+				proof.Curl = strings.Replace(proof.Curl, e.remoteForQuery(remote), strings.TrimRight(remote, "/"), 1)
+				if nodeID != cid {
+					d.Label, d.Confidence = Verified, ""
+					d.Facts = append(d.Facts, Fact{Text: fmt.Sprintf("the node at %s is chain %q; your command signs for %q", remote, nodeID, cid), Proof: &proof})
+					d.Explanation += fmt.Sprintf(" Here it is the chain-id: you signed for %q and sent it to a node of chain %q.", cid, nodeID)
+					d.Fix = "Sign for the chain you send to: -chainid " + nodeID + "."
+					d.Command = e.command(f, map[string]string{"chainid": nodeID})
+					return d
+				}
+				d.Facts = append(d.Facts, Fact{Text: fmt.Sprintf("-chainid %q matches the node at %s, so the chain-id is not the cause", cid, remote), Proof: &proof})
+			}
+		}
+	}
 	if f.Cmd != nil && e.Chain != nil {
 		if cid, ok := f.Cmd.Get("chainid"); ok && cid != e.Chain.Net.ChainID {
 			d.Label, d.Confidence = Verified, ""

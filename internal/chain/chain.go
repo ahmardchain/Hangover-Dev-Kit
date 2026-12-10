@@ -94,15 +94,15 @@ type File struct {
 
 // Msg is the subset of a transaction message Hangover reads.
 type Msg struct {
-	Type       string `json:"type"` // MsgAddPackage, MsgCall, MsgRun, BankMsgSend, MsgEnablePackage, ...
-	Caller     string `json:"caller,omitempty"`
-	PkgPath    string `json:"pkg_path,omitempty"`
-	PkgName    string `json:"pkg_name,omitempty"`
-	Func       string `json:"func,omitempty"`
+	Type       string   `json:"type"` // MsgAddPackage, MsgCall, MsgRun, BankMsgSend, MsgEnablePackage, ...
+	Caller     string   `json:"caller,omitempty"`
+	PkgPath    string   `json:"pkg_path,omitempty"`
+	PkgName    string   `json:"pkg_name,omitempty"`
+	Func       string   `json:"func,omitempty"`
 	Args       []string `json:"args,omitempty"`
-	Send       string `json:"send,omitempty"`
-	MaxDeposit string `json:"max_deposit,omitempty"`
-	Files      []File `json:"files,omitempty"`
+	Send       string   `json:"send,omitempty"`
+	MaxDeposit string   `json:"max_deposit,omitempty"`
+	Files      []File   `json:"files,omitempty"`
 }
 
 // Tx is a transaction as the indexer reports it.
@@ -600,3 +600,35 @@ func truncate(s string, n int) string {
 func compactSpaces(s string) string { return strings.Join(strings.Fields(s), " ") }
 
 func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
+
+// NodeChainID asks a node for its chain-id (the "network" field of /status).
+// remote is a gnokey -remote value: http(s)://host[:port] or tcp://host:port.
+func NodeChainID(ctx context.Context, hc *http.Client, remote string) (string, Proof, error) {
+	base := strings.TrimRight(remote, "/")
+	if strings.HasPrefix(base, "tcp://") {
+		base = "http://" + strings.TrimPrefix(base, "tcp://")
+	} else if !strings.Contains(base, "://") {
+		base = "http://" + base
+	}
+	proof := Proof{What: "chain-id of the node at " + remote, Curl: fmt.Sprintf("curl -s %s/status | jq -r .result.node_info.network", base)}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/status", nil)
+	if err != nil {
+		return "", proof, err
+	}
+	resp, err := hc.Do(req)
+	if err != nil {
+		return "", proof, err
+	}
+	defer resp.Body.Close()
+	var st struct {
+		Result struct {
+			NodeInfo struct {
+				Network string `json:"network"`
+			} `json:"node_info"`
+		} `json:"result"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&st); err != nil {
+		return "", proof, err
+	}
+	return st.Result.NodeInfo.Network, proof, nil
+}

@@ -120,13 +120,13 @@ type CompileError struct {
 
 // CaseEntry is a matching entry from the on-chain casebook.
 type CaseEntry struct {
-	ID          int    `json:"id"`
-	Signature   string `json:"signature"`
-	Explanation string `json:"explanation"`
-	Fix         string `json:"fix"`
-	Votes       int    `json:"votes"`
-	Author      string `json:"author"`
-	Realm       string `json:"realm"`
+	ID          int          `json:"id"`
+	Signature   string       `json:"signature"`
+	Explanation string       `json:"explanation"`
+	Fix         string       `json:"fix"`
+	Votes       int          `json:"votes"`
+	Author      string       `json:"author"`
+	Realm       string       `json:"realm"`
 	Proof       *chain.Proof `json:"proof,omitempty"`
 }
 
@@ -143,15 +143,15 @@ type Diagnosis struct {
 	// CommandNote says how the command's numbers were sized.
 	CommandNote string `json:"command_note,omitempty"`
 
-	Facts      []Fact          `json:"facts,omitempty"`
-	Migrations []kb.Migration  `json:"migrations,omitempty"`
-	Compile    []CompileError  `json:"compile_errors,omitempty"`
-	Panic      *PanicInfo      `json:"panic,omitempty"`
-	Source     *Snippet        `json:"source,omitempty"`
-	Casebook   *CaseEntry      `json:"casebook,omitempty"`
-	Input      InputSummary    `json:"input"`
-	RawError   string          `json:"raw_error,omitempty"`
-	Signature  string          `json:"signature,omitempty"`
+	Facts      []Fact         `json:"facts,omitempty"`
+	Migrations []kb.Migration `json:"migrations,omitempty"`
+	Compile    []CompileError `json:"compile_errors,omitempty"`
+	Panic      *PanicInfo     `json:"panic,omitempty"`
+	Source     *Snippet       `json:"source,omitempty"`
+	Casebook   *CaseEntry     `json:"casebook,omitempty"`
+	Input      InputSummary   `json:"input"`
+	RawError   string         `json:"raw_error,omitempty"`
+	Signature  string         `json:"signature,omitempty"`
 }
 
 // InputSummary echoes what was diagnosed.

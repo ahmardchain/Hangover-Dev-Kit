@@ -34,7 +34,7 @@ type Output struct {
 	// Error is the "Data:" line of the --= Error =-- block.
 	Error string
 	// Detail is the most specific message trace (the chain's own text).
-	Detail string
+	Detail    string
 	Simulated bool // HEIGHT 0 and no hash: nothing reached a block
 }
 

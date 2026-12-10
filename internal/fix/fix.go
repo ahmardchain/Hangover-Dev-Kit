@@ -23,19 +23,19 @@ import (
 // Result of a fix run.
 type Result struct {
 	// Simulation is gnokey's raw output for the measuring run.
-	Simulation string `json:"simulation"`
+	Simulation string   `json:"simulation"`
 	SimArgv    []string `json:"sim_argv"`
 	// Measured values.
 	GasUsed      int64 `json:"gas_used"`
 	StorageBytes int64 `json:"storage_bytes"`
 	StorageFee   int64 `json:"storage_fee"`
 	// Sized values.
-	GasWanted  int64  `json:"gas_wanted"`
-	GasFee     int64  `json:"gas_fee"`
-	MaxDeposit int64  `json:"max_deposit"`
-	GasPrice   string `json:"gas_price"`
-	Headroom   float64 `json:"headroom"`
-	Command    string `json:"command"`
+	GasWanted  int64    `json:"gas_wanted"`
+	GasFee     int64    `json:"gas_fee"`
+	MaxDeposit int64    `json:"max_deposit"`
+	GasPrice   string   `json:"gas_price"`
+	Headroom   float64  `json:"headroom"`
+	Command    string   `json:"command"`
 	Argv       []string `json:"argv"`
 	Notes      []string `json:"notes,omitempty"`
 	// Diagnosis is set when the simulation failed for a reason sizing cannot
@@ -120,14 +120,24 @@ func Run(ctx context.Context, argv []string, o Options) (*Result, error) {
 	// Price: live from the chain, else what gnokey printed, else the floor.
 	gp := chain.GasPrice{Gas: 1000, Price: chain.Coin{Amount: 1, Denom: "ugnot"}}
 	priceFrom := "floor (offline)"
-	if o.Engine != nil && o.Engine.Chain != nil && sameChain(cmd, o.Engine.Chain.Net) {
-		if live, _, err := o.Engine.Chain.GasPrice(ctx); err == nil {
-			gp, priceFrom = live, "auth/gasprice on "+o.Engine.Chain.Net.ChainID
+	remote, _ := cmd.Get("remote")
+	if o.Engine != nil && o.Engine.Chain != nil && remote != "" {
+		// Ask the node the command talks to, whatever network it is.
+		q := chain.New(chain.Network{Name: remote, RPC: strings.TrimRight(remote, "/")})
+		q.HTTP = o.Engine.Chain.HTTP
+		if sameChain(cmd, o.Engine.Chain.Net) && o.Engine.Chain.RPCOverride != "" {
+			q.RPCOverride = o.Engine.Chain.RPCOverride
 		}
-	} else if m := regexp.MustCompile(`(\d+)([a-z]+)/(\d+)gas`).FindStringSubmatch(parsed.GasPrice); m != nil {
-		a, _ := strconv.ParseInt(m[1], 10, 64)
-		g, _ := strconv.ParseInt(m[3], 10, 64)
-		gp, priceFrom = chain.GasPrice{Gas: g, Price: chain.Coin{Amount: a, Denom: m[2]}}, "gnokey's simulation"
+		if live, _, err := q.GasPrice(ctx); err == nil {
+			gp, priceFrom = live, "auth/gasprice at "+remote
+		}
+	}
+	if priceFrom == "floor (offline)" {
+		if m := regexp.MustCompile(`(\d+)([a-z]+)/(\d+)gas`).FindStringSubmatch(parsed.GasPrice); m != nil {
+			a, _ := strconv.ParseInt(m[1], 10, 64)
+			g, _ := strconv.ParseInt(m[3], 10, 64)
+			gp, priceFrom = chain.GasPrice{Gas: g, Price: chain.Coin{Amount: a, Denom: m[2]}}, "gnokey's simulation"
+		}
 	}
 	res.GasPrice = gp.String()
 	res.GasWanted = roundUp(int64(math.Ceil(float64(res.GasUsed)*(1+o.Headroom))), 10000)
