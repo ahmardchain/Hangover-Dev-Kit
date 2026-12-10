@@ -276,9 +276,25 @@ func SplitShell(s string) []string {
 	var cur strings.Builder
 	in := false
 	var q rune
+	esc := false
 	for _, r := range s {
 		switch {
-		case q != 0:
+		case esc:
+			// POSIX: inside double quotes a backslash escapes only these.
+			if q == '"' && !strings.ContainsRune("\\\"$`", r) {
+				cur.WriteRune('\\')
+			}
+			cur.WriteRune(r)
+			esc = false
+		case q == '\'':
+			if r == q {
+				q = 0
+			} else {
+				cur.WriteRune(r)
+			}
+		case r == '\\':
+			esc, in = true, true
+		case q == '"':
 			if r == q {
 				q = 0
 			} else {

@@ -159,7 +159,7 @@ func (e *Engine) unknown(ctx context.Context, f *Failure) *Diagnosis {
 }
 
 var (
-	reNum   = regexp.MustCompile(`\d+`)
+	reNum   = regexp.MustCompile(`-?\d+`)
 	reAddr  = regexp.MustCompile(`g1[0-9a-z]{38}`)
 	reQuote = regexp.MustCompile(`"[^"]*"`)
 )
