@@ -209,7 +209,7 @@ func emitOutcome(stdout, stderr io.Writer, c common, out *loop.Outcome, err erro
 	if c.json {
 		writeJSON(stdout, out)
 	} else {
-		o := render.Options{Proof: c.proof, Color: !c.noColor && isTerminal(stdout)}
+		o := render.Options{Proof: c.proof, Color: colorOn(stdout, c)}
 		if out.Command != "" && out.Stage == "declined" {
 			fmt.Fprintln(stdout, "\nThe sized command, if you want to send it yourself:\n\n"+out.Command)
 		}
