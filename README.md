@@ -100,9 +100,8 @@ A real recording of `hangover whyfail --demo --fix` against a local gnodev node.
 **WhyFail**, no install and no wallet. Paste a failed Onyx tx hash, or the error gnokey printed, into the [playground](https://hangover-pied.vercel.app). You get the cause, then the gnokey command that works.
 
 ```bash
-go install github.com/ahmardchain/hangover/cmd/hangover@main
+go install github.com/ahmardchain/hangover/cmd/hangover@latest
 curl -fsSL https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover
-# whyfail is on main. The latest release (v0.2.0) does not have it yet.
 # gnokey and gnodev from gno v1.8.1-rc.1 must be on PATH.
 hangover whyfail --demo --fix
 ```
