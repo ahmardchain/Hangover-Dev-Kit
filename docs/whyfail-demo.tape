@@ -31,6 +31,8 @@ Type "unset NO_COLOR FORCE_COLOR"
 Enter
 Type "set +e"
 Enter
+Type "export PATH=/tmp/bin:$PATH"
+Enter
 Type "export PS1=$'\\033[32m$ \\033[0m'"
 Enter
 Type "sed '1,/^# ---- output ----$/d' corpus/captures/onyx-call-parked.txt > /tmp/onyx-call-parked.txt"
@@ -44,11 +46,11 @@ Sleep 200ms
 Show
 
 Sleep 300ms
-Type "hangover doctor -chainid dev -remote http://127.0.0.1:24113 nobody"
+Type "hangover doctor -chainid dev -remote http://127.0.0.1:24113 -home /tmp/hangover-gif-node demo"
 Sleep 200ms
 Enter
-Wait+Screen@30s /check\(s\) failed|Ready to deploy/
-Sleep 1800ms
+Wait+Screen@30s /Ready to deploy/
+Sleep 1400ms
 
 Type "hangover whyfail --demo"
 Sleep 150ms
@@ -59,7 +61,7 @@ Sleep 1700ms
 Type "hangover whyfail --demo --fix"
 Sleep 150ms
 Enter
-Sleep 8s
+Sleep 6500ms
 
 Type "hangover explain --offline < /tmp/onyx-call-parked.txt"
 Sleep 150ms
@@ -69,4 +71,4 @@ Sleep 3s
 Type "hangover classes"
 Sleep 100ms
 Enter
-Sleep 3s
+Sleep 4500ms

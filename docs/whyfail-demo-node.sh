@@ -15,7 +15,8 @@ if command -v fuser >/dev/null; then
 fi
 rm -rf "$dir"
 mkdir -p "$dir/bench"
-printf '\n' | gnokey add whyfail-demo -home "$dir" -insecure-password-stdin >/dev/null
+# Throwaway key only. The mnemonic stays on gnokey's stdin and is discarded.
+printf '\n' | gnokey add demo -home "$dir" -insecure-password-stdin >/dev/null 2>&1
 addr=$(gnokey list -home "$dir" | grep -o 'g1[0-9a-z]\{38\}' | head -1)
 pkg="gno.land/r/${addr}/bench"
 cat >"$dir/bench/bench.gno" <<'EOF'
@@ -26,21 +27,48 @@ EOF
 printf 'module = "%s"\ngno = "0.9"\n' "$pkg" >"$dir/bench/gnomod.toml"
 gnodev staging \
   -home "$dir" \
-  -deploy-key whyfail-demo \
+  -deploy-key demo \
   -chain-id dev \
-  -no-web -no-examples -no-watch \
+  -no-web -no-watch \
   -node-rpc-listener "127.0.0.1:${port}" \
   -log-format json \
   -root "$root" \
   "$dir/bench" >"$dir/gnodev.log" 2>&1 &
 echo $! >"$dir/gnodev.pid"
-for _ in $(seq 1 80); do
-  if curl -sf -o /dev/null "http://127.0.0.1:${port}/status"; then
-    echo READY
-    exit 0
-  fi
-  sleep 0.25
-done
+# /status comes up before balances and r/sys/names. Wait until both answer.
+if python3 - "$port" <<'PY'
+import sys, time, urllib.request, base64, json
+port = sys.argv[1]
+base = f"http://127.0.0.1:{port}"
+
+def query(path, data=""):
+    url = f"{base}/abci_query?path=%22{path}%22"
+    if data:
+        url += "&data=0x" + data.encode().hex()
+    raw = urllib.request.urlopen(url, timeout=3).read()
+    env = json.loads(raw)
+    blob = env["result"]["response"]["ResponseBase"]["Data"]
+    if not blob:
+        return b""
+    return base64.b64decode(blob)
+
+deadline = time.time() + 90
+while time.time() < deadline:
+    try:
+        gas = query("auth/gasprice")
+        meta = query("vm/qpkgmeta_json", "gno.land/r/sys/names")
+        if b"ugnot" in gas and b"live" in meta:
+            print("READY")
+            sys.exit(0)
+    except Exception:
+        pass
+    time.sleep(0.5)
+print("FAILED", file=sys.stderr)
+sys.exit(1)
+PY
+then
+  exit 0
+fi
 echo FAILED
 tail -n 40 "$dir/gnodev.log" >&2
 exit 1
