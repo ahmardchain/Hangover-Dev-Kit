@@ -10,13 +10,49 @@ When a Gno.land transaction fails, Hangover tells you why and gives you the comm
 
 ![Hangover in a terminal: the failure classes table, a red diagnosis panel, then WhyFail resending the fix in a green panel](docs/img/hangover-tour.gif)
 
-**[Live playground](https://hangover-pied.vercel.app)** · [Verify every claim](VERIFY.md) · [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail) (closes 18 December 2026, 01:00 UTC)
+**[Live playground](https://hangover-pied.vercel.app)** · [Watch the 97-second demo](https://youtu.be/tN46UnQA03I) · [Verify every claim](VERIFY.md) · [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail) (closes 18 December 2026, 01:00 UTC)
 
 ## The problem
 
 On Onyx, a failed transaction often comes back as a raw string, an out-of-gas number that is only a lower bound, or a bare panic. The flags that would have worked (`-gas-wanted`, `-gas-fee`, `-max-deposit`) are left to guesswork. [Seven hackathon READMEs](docs/REFERENCE.md#the-problem) say so in the authors' own words.
 
 Of the **945 failed transactions** on Onyx up to height 1,745,114, **568 were realm panics**, 210 ran out of gas, 73 could not pay, and 32 called a package that was not live (the chain says `internal error`). Hangover classifies all 945. Counts: [docs/VERIFIED.md §4b](docs/VERIFIED.md#4b-coverage-of-every-failed-onyx-transaction).
+
+## The solution
+
+Hangover is a Go dev kit: a command-line tool, a playground that needs no wallet, an MCP server, and a GitHub Action. It owns the Gno.land dev loop. It checks that your setup matches the chain, simulates a transaction and sizes the gnokey flags before anything is broadcast, and when a transaction fails, WhyFail names the cause in plain English, marks each claim verified or inferred, and prints a corrected gnokey command with `-gas-wanted`, `-gas-fee`, and `-max-deposit` sized from a simulation and the live gas and storage prices.
+
+Coding agents can connect over MCP, so they read the real cause instead of guessing and retrying.
+
+### How WhyFail works
+
+```text
+tx hash          --> fetch the transaction from the indexer
+gnokey output    --> parse the error text and the command
+gnokey command   --> run gnokey -simulate only, then parse that output
+        |
+        v
+match the first of 17 rules
+(each rule looks for an error string from gno v1.8.1-rc.1)
+        |
+        v
+when the chain is reachable, check the claim
+(gas price, storage price, package metadata, source file, node status)
+        |
+        v
+size the flags that were wrong
+-gas-wanted from a full simulation, plus 20%
+  (a failed tx is only a lower bound, so the command is hangover fix -- ...)
+-gas-fee from that gas and the live gas price
+-max-deposit from the deposit the chain required, plus 20%,
+  checked against the live storage price
+        |
+        v
+the cause in plain English, each claim verified or inferred,
+and the corrected gnokey command
+```
+
+A realm panic, or an error no rule matches, is also looked up in `r/casebook`. That text is community-written and is never marked verified. The longer write-up is [docs/REFERENCE.md](docs/REFERENCE.md#how-it-works).
 
 ## Before and after
 
@@ -103,7 +139,7 @@ Weights are Gnome Tavern's. Each cell is something you can open.
 | Technical quality (40%) | Gno packages live on Onyx ([whyfail](https://onyx.testnets.gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail), [casebook](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook), [hangoverdemo](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo)), with the addpkg hashes above. Tests and CI: [workflow](.github/workflows/ci.yml). The failure corpus: [`corpus/cases.yaml`](corpus/cases.yaml), 45 cases, 31 with a checked fix. |
 | User appeal (20%) | **WhyFail** in the [no-wallet playground](https://hangover-pied.vercel.app): paste a failed tx, read the cause, copy the command. [`hangover whyfail --demo --fix`](docs/img/whyfail-demo.gif) resends that command on a local node. The [deposit-cap case](https://hangover-pied.vercel.app/?ex=onyx-deposit-cap) is the Onyx example. The same pain, in other builders' words: [seven README quotes](docs/REFERENCE.md#the-problem). |
 | Creativity (20%) | **WhyFail** starts from a failure that already happened, rewrites the gnokey command, and with `--fix` sends it. Taster, RealmBudget, costcard, GasScope and Assayer estimate cost or gas before you ship. [How this differs](docs/REFERENCE.md#how-this-differs). |
-| Docs and demo (20%) | This page, **WhyFail** on the [30-second path](#for-judges-try-it-in-30-seconds), the [local demo GIF](docs/img/whyfail-demo.gif), [known limits](#known-limits) and [what's next](#whats-next). Onyx loop: [demo.mp4](docs/img/demo.mp4) (78s) and [demo.gif](docs/img/demo.gif) (25s). The DoraHacks video is still the placeholder in [docs/SUBMISSION.md](docs/SUBMISSION.md). |
+| Docs and demo (20%) | This page, **WhyFail** on the [30-second path](#for-judges-try-it-in-30-seconds), the [local demo GIF](docs/img/whyfail-demo.gif), [known limits](#known-limits) and [what's next](#whats-next). Onyx loop: [demo.mp4](docs/img/demo.mp4) (78s) and [demo.gif](docs/img/demo.gif) (25s). The submission video is the [97-second demo](https://youtu.be/tN46UnQA03I). |
 
 What the submission has to include:
 
@@ -113,7 +149,7 @@ What the submission has to include:
 | Public repository | [ahmardchain/Hangover-Dev-Kit](https://github.com/ahmardchain/Hangover-Dev-Kit) |
 | Real Gno component | [`onchain/p/whyfail`](onchain/p/whyfail), [`onchain/r/casebook`](onchain/r/casebook), [`onchain/r/hangoverdemo`](onchain/r/hangoverdemo) |
 | README | This file. Longer notes: [docs/REFERENCE.md](docs/REFERENCE.md). Classes: [docs/FAILURE-CLASSES.md](docs/FAILURE-CLASSES.md). |
-| Demo video | Pending. [docs/SUBMISSION.md](docs/SUBMISSION.md) still says "fill in once recorded". The repo has [docs/img/demo.mp4](docs/img/demo.mp4) and [docs/img/whyfail-demo.gif](docs/img/whyfail-demo.gif). Neither is the submission video. |
+| Demo video | [97-second demo](https://youtu.be/tN46UnQA03I), also linked from [docs/SUBMISSION.md](docs/SUBMISSION.md). The repo also has [docs/img/demo.mp4](docs/img/demo.mp4) (78s) and [docs/img/whyfail-demo.gif](docs/img/whyfail-demo.gif). |
 | Short description | The sentence under the tagline. The form draft is [docs/SUBMISSION.md](docs/SUBMISSION.md). |
 
 ## Built with AI
