@@ -241,7 +241,7 @@ Captures marked `onyx-` (and `fixed-onyx-`) were made on Onyx with Hangover's fa
 | Package | What it does | Tests |
 |---|---|---|
 | [`onchain/p/whyfail`](../onchain/p/whyfail) | `whyfail.Abort("Withdraw", "not_owner", detail)` panics with `<realm>: Withdraw: not_owner: <detail>`. Hangover decodes it exactly, and only trusts it when that realm and function are on the stack (a realm cannot spoof another's errors). | 7 `gno test` |
-| [`onchain/r/casebook`](../onchain/r/casebook) | Community explanations keyed by failure signature: `Add`, `Vote` (no self-votes, one per address), `Edit` (author only), `Lookup` (most votes wins), `Render`. Hangover consults it for panics and unknowns, labelled community-written. | 7 `gno test`, including edit-by-non-author rejection |
+| [`onchain/r/casebook`](../onchain/r/casebook) | Community explanations keyed by failure signature: `Add` (0.1 GNOT fee, sent with `-send 100000ugnot`, direct user calls only), `Vote` (free; no self-votes, one per address), `Edit` (author only), `Lookup` (most votes wins), `Withdraw` (owner only, sends the collected fees to the deployer key), `Render`. Hangover consults it for panics and unknowns, labelled community-written. | 10 `gno test`, including edit-by-non-author rejection, wrong or missing fee, a call through another realm, and withdraw by a non-owner |
 | [`onchain/r/hangoverdemo`](../onchain/r/hangoverdemo) | A tip jar that fails with `whyfail`, for the end-to-end demo. | 1 `gno test` |
 
 **Live on Onyx.** All three were deployed with `hangover fix --send` (each deploy command started at `-gas-wanted 1000000`, which would have run out; the captures show the measured gas and the sized command) and enabled by Onyx package approvers a few minutes later:
