@@ -8,6 +8,7 @@ import (
 	"io"
 
 	"github.com/ahmardchain/hangover/internal/demo"
+	"github.com/ahmardchain/hangover/internal/render"
 )
 
 func runWhyFail(ctx context.Context, args []string, stdout, stderr io.Writer, c common) int {
@@ -45,6 +46,8 @@ func runWhyFail(ctx context.Context, args []string, stdout, stderr io.Writer, c 
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(res)
+	} else if isTerminal(stdout) {
+		writeDemoPanels(stdout, res, apply, wantColor(stdout, c))
 	} else {
 		writeDemoText(stdout, res, apply)
 	}
@@ -77,5 +80,42 @@ func writeDemoText(w io.Writer, res *demo.Result, apply bool) {
 		fmt.Fprintf(w, "GAS USED: %d\n", res.GasUsed)
 	}
 	fmt.Fprintln(w)
+	fmt.Fprintln(w, res.Summary)
+}
+
+// writeDemoPanels is the TTY form of writeDemoText: the same facts, in a
+// bordered panel. Piped output stays with writeDemoText.
+func writeDemoPanels(w io.Writer, res *demo.Result, apply, color bool) {
+	o := render.Options{Color: color}
+	happened := res.ChainError
+	if res.FailedTx != "" {
+		happened += "\ntx " + res.FailedTx
+	}
+	blocks := []render.Block{{Heading: "What happened", Body: happened}}
+	if res.Fix != "" {
+		blocks = append(blocks, render.Block{Heading: "How to fix", Body: res.Fix})
+	}
+	if res.Command != "" {
+		heading := ""
+		if res.Fix == "" {
+			heading = "How to fix"
+		}
+		blocks = append(blocks, render.Block{Heading: heading, Body: res.Command, Command: true})
+	}
+	render.Show(w, render.Box{
+		Title:  "✗ " + res.Class,
+		Tone:   "fail",
+		Label:  res.Label,
+		Blocks: blocks,
+	}, o)
+	if apply {
+		render.Show(w, render.Box{
+			Title: "✔ OK",
+			Tone:  "ok",
+			Blocks: []render.Block{{
+				Body: fmt.Sprintf("resending with -max-deposit %s\nTX HASH: %s\nGAS USED: %d", res.ResendDeposit, res.OKTx, res.GasUsed),
+			}},
+		}, o)
+	}
 	fmt.Fprintln(w, res.Summary)
 }

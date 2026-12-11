@@ -102,6 +102,8 @@ func runLoop(ctx context.Context, sub string, rest []string, cp *common, fs *fla
 		r := c.env().Doctor(ctx, loop.DoctorOptions{Target: l.target(fs.Arg(0), stdin), PkgPath: pkgpath})
 		if c.json {
 			writeJSON(stdout, r)
+		} else if isTerminal(stdout) {
+			writeDoctorPanel(stdout, r, *c)
 		} else {
 			loop.WriteReport(stdout, r, c.proof)
 		}
@@ -209,17 +211,16 @@ func emitOutcome(stdout, stderr io.Writer, c common, out *loop.Outcome, err erro
 	if c.json {
 		writeJSON(stdout, out)
 	} else {
-		o := render.Options{Proof: c.proof, Color: !c.noColor && isTerminal(stdout)}
 		if out.Command != "" && out.Stage == "declined" {
 			fmt.Fprintln(stdout, "\nThe sized command, if you want to send it yourself:\n\n"+out.Command)
 		}
 		if out.Failure != nil {
 			fmt.Fprintln(stdout)
-			render.Text(stdout, *out.Failure, o)
+			writeDiag(stdout, c, *out.Failure)
 		}
 		if out.Live != nil && c.proof {
 			fmt.Fprintln(stdout)
-			render.Text(stdout, *out.Live, o)
+			writeDiag(stdout, c, *out.Live)
 		}
 	}
 	switch out.Stage {
@@ -229,6 +230,35 @@ func emitOutcome(stdout, stderr io.Writer, c common, out *loop.Outcome, err erro
 		return 1
 	}
 	return 3
+}
+
+func writeDoctorPanel(w io.Writer, r loop.Report, c common) {
+	rows := make([]render.Check, len(r.Checks))
+	for i, chk := range r.Checks {
+		rows[i] = render.Check{Mark: string(chk.Status), Name: chk.Name, Text: chk.Text, Fix: chk.Fix}
+		if c.proof && chk.Proof != nil && chk.Proof.Curl != "" {
+			rows[i].Text += "\n$ " + chk.Proof.Curl
+		}
+	}
+	fails, warns := 0, 0
+	for _, chk := range r.Checks {
+		switch chk.Status {
+		case loop.Fail:
+			fails++
+		case loop.Warn:
+			warns++
+		}
+	}
+	var footer string
+	switch {
+	case fails > 0:
+		footer = fmt.Sprintf("%d check(s) failed: fix them before you deploy.", fails)
+	case warns > 0:
+		footer = fmt.Sprintf("Ready, with %d warning(s).", warns)
+	default:
+		footer = "Ready to deploy."
+	}
+	render.Checks(w, fmt.Sprintf("hangover doctor: %s via %s", r.ChainID, r.Remote), footer, rows, render.Options{Color: wantColor(w, c)})
 }
 
 func writeJSON(w io.Writer, v any) {

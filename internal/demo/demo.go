@@ -18,6 +18,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/ahmardchain/hangover/internal/chain"
@@ -213,6 +214,7 @@ func addKey(ctx context.Context, gnokeyBin, home string) (string, error) {
 	// gnokey prints the mnemonic here. It is discarded, not returned.
 	cmd := exec.CommandContext(ctx, gnokeyBin, "add", keyName, "-home", home, "-insecure-password-stdin")
 	cmd.Stdin = strings.NewReader("\n")
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	out, err := cmd.CombinedOutput()
 	if err != nil && !bytes.Contains(out, []byte("addr:")) {
 		return "", fmt.Errorf("could not create the throwaway key")
@@ -221,6 +223,7 @@ func addKey(ctx context.Context, gnokeyBin, home string) (string, error) {
 	if addr == "" {
 		// Some builds print the address only from `list`.
 		list := exec.CommandContext(ctx, gnokeyBin, "list", "-home", home)
+		list.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 		listed, lerr := list.CombinedOutput()
 		if lerr != nil && addrFrom(string(listed)) == "" {
 			return "", fmt.Errorf("could not read the throwaway key's address")
@@ -256,6 +259,8 @@ func startNode(ctx context.Context, gnodevBin, home, root, port, pkgDir string, 
 	}
 	cmd := exec.CommandContext(ctx, gnodevBin, append(args, pkgDir)...)
 	cmd.Env = append(os.Environ(), "GNOROOT="+root)
+	// A new session so gnodev cannot change the caller's terminal modes.
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	var logs bytes.Buffer
 	cmd.Stdout = &logs
 	cmd.Stderr = &logs
@@ -315,6 +320,7 @@ func (n *node) stop() {
 func runKey(ctx context.Context, argv []string) (string, error) {
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	cmd.Stdin = strings.NewReader("\n")
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	out, err := cmd.CombinedOutput()
 	return string(out), err
 }

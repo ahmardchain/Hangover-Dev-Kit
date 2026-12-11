@@ -15,6 +15,10 @@ import (
 type Options struct {
 	Proof bool // print the curl behind each fact
 	Color bool
+	// Boxes selects the bordered TTY layout. Piped output leaves it false.
+	Boxes bool
+	// Width is the panel width in columns. Zero uses the terminal width.
+	Width int
 }
 
 func (o Options) c(code, s string) string {

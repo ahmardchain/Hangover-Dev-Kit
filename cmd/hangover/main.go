@@ -205,6 +205,14 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case "whyfail":
 		return runWhyFail(ctx, rest, stdout, stderr, c)
 	case "classes":
+		if isTerminal(stdout) {
+			rows := make([][2]string, len(diag.Classes))
+			for i, k := range diag.Classes {
+				rows[i] = [2]string{string(k.Class), k.Title}
+			}
+			render.Classes(stdout, rows, render.Options{Color: wantColor(stdout, c)})
+			return 0
+		}
 		for _, k := range diag.Classes {
 			fmt.Fprintf(stdout, "%-24s %s\n", k.Class, k.Title)
 		}
@@ -236,7 +244,7 @@ func emit(w io.Writer, c common, d diag.Diagnosis) int {
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(d)
 	} else {
-		render.Text(w, d, render.Options{Proof: c.proof, Color: !c.noColor && isTerminal(w)})
+		writeDiag(w, c, d)
 	}
 	if d.Failed() {
 		return 1
@@ -254,11 +262,10 @@ func emitFix(w io.Writer, c common, r *fix.Result, send bool) int {
 		}
 		return 1
 	}
-	o := render.Options{Proof: c.proof, Color: !c.noColor && isTerminal(w)}
 	if r.Diagnosis != nil {
 		fmt.Fprintln(w, "The simulation failed for a reason flag sizing cannot fix:")
 		fmt.Fprintln(w)
-		render.Text(w, *r.Diagnosis, o)
+		writeDiag(w, c, *r.Diagnosis)
 		return 1
 	}
 	fmt.Fprintf(w, "measured: %d gas", r.GasUsed)
@@ -277,7 +284,7 @@ func emitFix(w io.Writer, c common, r *fix.Result, send bool) int {
 		fmt.Fprint(w, r.Sent)
 		if r.SentDiagnosis != nil {
 			fmt.Fprintln(w)
-			render.Text(w, *r.SentDiagnosis, o)
+			writeDiag(w, c, *r.SentDiagnosis)
 			return 1
 		}
 	}
@@ -350,6 +357,25 @@ func envOr(k, def string) string {
 		return v
 	}
 	return def
+}
+
+func writeDiag(w io.Writer, c common, d diag.Diagnosis) {
+	o := render.Options{Proof: c.proof, Color: wantColor(w, c), Boxes: isTerminal(w)}
+	if o.Boxes {
+		render.Panel(w, d, o)
+		return
+	}
+	render.Text(w, d, render.Options{Proof: c.proof, Color: false})
+}
+
+// wantColor is true only for a real terminal, and never when NO_COLOR or
+// --no-color is set. Piped output stays plain so tests and the GitHub Action
+// keep the same bytes.
+func wantColor(w io.Writer, c common) bool {
+	if c.noColor || os.Getenv("NO_COLOR") != "" || !isTerminal(w) {
+		return false
+	}
+	return true
 }
 
 func isTerminal(w io.Writer) bool {

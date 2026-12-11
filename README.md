@@ -47,7 +47,7 @@ gnokey maketx call \
 
 ![WhyFail demo: a low deposit is rejected, then the computed resend succeeds](docs/img/whyfail-demo.gif)
 
-A real recording of `hangover whyfail --demo --fix` against a local gnodev node.
+A real recording against a local gnodev node: `hangover doctor`, `hangover whyfail --demo`, `hangover whyfail --demo --fix`, `hangover explain` on a parked-package internal error, and `hangover classes`.
 
 ## What's in the kit
 
