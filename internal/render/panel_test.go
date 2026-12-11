@@ -39,8 +39,11 @@ func TestPanelColorUsesRedAndGreen(t *testing.T) {
 		Command:     "gnokey maketx call",
 	}, Options{Color: true, Width: 72})
 	s := b.String()
-	if !strings.Contains(s, "\x1b[38;2;") {
-		t.Fatalf("color panel has no truecolor sequence:\n%s", s)
+	if !strings.Contains(s, "\x1b[") {
+		t.Fatalf("color panel has no ANSI color:\n%s", s)
+	}
+	if strings.Contains(s, "\x1b[38;2;") {
+		t.Fatalf("color panel used truecolor, which a terminal theme cannot remap:\n%s", s)
 	}
 	if !strings.Contains(s, "What happened") || !strings.Contains(s, "How to fix") || !strings.Contains(s, "gnokey maketx call") {
 		t.Fatalf("color panel dropped the diagnosis:\n%s", s)

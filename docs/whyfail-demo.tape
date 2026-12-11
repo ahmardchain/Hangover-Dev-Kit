@@ -21,7 +21,7 @@ Set Padding 24
 Set Framerate 8
 Set TypingSpeed 18ms
 Set WindowBar ""
-Set Theme {"name":"Hangover","background":"#1e1e1e","foreground":"#e6e6e6","cursor":"#e6e6e6","cursorAccent":"#1e1e1e","selection":"#3a3a3a","black":"#1e1e1e","brightBlack":"#6a6a6a","red":"#e5534b","brightRed":"#ff7b72","green":"#3fb950","brightGreen":"#56d364","yellow":"#d4d4d4","brightYellow":"#e6e6e6","blue":"#c8c8c8","brightBlue":"#d0d0d0","magenta":"#c8c8c8","brightMagenta":"#d0d0d0","cyan":"#c8c8c8","brightCyan":"#d0d0d0","white":"#e6e6e6","brightWhite":"#ffffff"}
+Set Theme {"name":"PDK","background":"#171b21","foreground":"#eceff4","cursor":"#eceff4","cursorAccent":"#171b21","selection":"#2a3038","black":"#171b21","brightBlack":"#808489","red":"#964d57","brightRed":"#f97583","green":"#00d700","brightGreen":"#a2fca2","yellow":"#eb6f7c","brightYellow":"#f97583","blue":"#1a4485","brightBlue":"#1f6feb","magenta":"#eb6f7c","brightMagenta":"#f97583","cyan":"#808489","brightCyan":"#a2fca2","white":"#eceff4","brightWhite":"#ffffff"}
 
 Env TERM "xterm-256color"
 Env LANG "C.UTF-8"
@@ -46,7 +46,7 @@ Sleep 200ms
 Show
 
 Sleep 300ms
-Type "hangover doctor -chainid dev -remote http://127.0.0.1:24113 -home /tmp/hangover-gif-node demo"
+Type "hangover doctor -chainid dev -remote http://127.0.0.1:24113 -home /tmp/hd demo"
 Sleep 200ms
 Enter
 Wait+Screen@30s /Ready to deploy/

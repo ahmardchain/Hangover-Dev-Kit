@@ -14,12 +14,17 @@ import (
 	"github.com/ahmardchain/hangover/internal/diag"
 )
 
+// ANSI palette indexes. The recording theme (and the user's terminal) decide
+// the actual hex. Indexes: 1 red border, 2 green, 7 text and table rules,
+// 8 dim, 9 error titles, 10 light green, 12 address blue.
 const (
-	redHex   = "#e5534b"
-	greenHex = "#3fb950"
-	textHex  = "#e6e6e6"
-	dimHex   = "#9a9a9a"
-	lineHex  = "#6a6a6a"
+	ansiRed       = 1
+	ansiGreen     = 2
+	ansiWhite     = 7
+	ansiDim       = 8
+	ansiBrightRed = 9
+	ansiLightGrn  = 10
+	ansiBlue      = 12
 )
 
 // Block is one headed chunk inside a panel.
@@ -134,14 +139,14 @@ func Show(w io.Writer, b Box, o Options) {
 		inner = 36
 		width = inner + 4
 	}
-	title := r.NewStyle().Bold(o.Color).Foreground(toneColor(b.Tone, o.Color)).Width(inner).Render(b.Title)
+	title := r.NewStyle().Bold(o.Color).Foreground(titleColor(b.Tone, o.Color)).Width(inner).Render(b.Title)
 	parts := []string{title}
 	if b.Label != "" {
-		parts = append(parts, r.NewStyle().Foreground(fg(dimHex, o.Color)).Width(inner).Render(b.Label))
+		parts = append(parts, r.NewStyle().Foreground(ansi(ansiDim, o.Color)).Width(inner).Render(b.Label))
 	}
-	head := r.NewStyle().Bold(o.Color).Foreground(fg(textHex, o.Color))
-	body := r.NewStyle().Foreground(fg(textHex, o.Color))
-	cmd := r.NewStyle().Foreground(fg(greenHex, o.Color))
+	head := r.NewStyle().Bold(o.Color).Foreground(ansi(ansiWhite, o.Color))
+	body := r.NewStyle().Foreground(ansi(ansiWhite, o.Color))
+	cmd := r.NewStyle().Foreground(ansi(ansiGreen, o.Color))
 	for _, blk := range b.Blocks {
 		if blk.Heading != "" {
 			parts = append(parts, "")
@@ -162,7 +167,7 @@ func Show(w io.Writer, b Box, o Options) {
 	content := strings.Join(parts, "\n")
 	box := r.NewStyle().
 		Border(lipgloss.RoundedBorder()).
-		BorderForeground(toneColor(b.Tone, o.Color)).
+		BorderForeground(borderColor(b.Tone, o.Color)).
 		Padding(0, 1).
 		Width(width).
 		Render(content)
@@ -184,7 +189,7 @@ func Checks(w io.Writer, title, footer string, rows []Check, o Options) {
 	if width <= 0 {
 		width = termWidth(w)
 	}
-	neutral := fg(lineHex, o.Color)
+	neutral := ansi(ansiWhite, o.Color)
 	t := table.New().
 		Border(lipgloss.RoundedBorder()).
 		BorderStyle(r.NewStyle().Foreground(neutral)).
@@ -194,12 +199,15 @@ func Checks(w io.Writer, title, footer string, rows []Check, o Options) {
 		Headers(" ", "check", "result").
 		Width(width).
 		StyleFunc(func(row, col int) lipgloss.Style {
-			s := r.NewStyle().Foreground(fg(textHex, o.Color))
+			s := r.NewStyle().Foreground(ansi(ansiWhite, o.Color))
 			if row == table.HeaderRow {
-				return s.Bold(o.Color).Foreground(fg(dimHex, o.Color))
+				return s.Bold(o.Color).Foreground(ansi(ansiDim, o.Color))
 			}
 			if col == 0 && row >= 0 && row < len(rows) {
 				return s.Foreground(markColor(rows[row].Mark, o.Color)).Bold(o.Color)
+			}
+			if col == 2 && row >= 0 && row < len(rows) && strings.Contains(rows[row].Text, "g1") {
+				return s.Foreground(ansi(ansiBlue, o.Color))
 			}
 			return s
 		})
@@ -210,12 +218,12 @@ func Checks(w io.Writer, title, footer string, rows []Check, o Options) {
 		}
 		t.Row(markGlyph(row.Mark), row.Name, text)
 	}
-	fmt.Fprintln(w, r.NewStyle().Bold(o.Color).Foreground(fg(textHex, o.Color)).Render(title))
+	fmt.Fprintln(w, r.NewStyle().Bold(o.Color).Foreground(ansi(ansiWhite, o.Color)).Render(title))
 	fmt.Fprintln(w, t.String())
 	if footer != "" {
-		col := fg(greenHex, o.Color)
+		col := ansi(ansiGreen, o.Color)
 		if strings.Contains(footer, "failed") {
-			col = fg(redHex, o.Color)
+			col = ansi(ansiBrightRed, o.Color)
 		}
 		fmt.Fprintln(w, r.NewStyle().Foreground(col).Bold(o.Color).Render(footer))
 	}
@@ -230,19 +238,19 @@ func Classes(w io.Writer, rows [][2]string, o Options) {
 	}
 	t := table.New().
 		Border(lipgloss.RoundedBorder()).
-		BorderStyle(r.NewStyle().Foreground(fg(lineHex, o.Color))).
+		BorderStyle(r.NewStyle().Foreground(ansi(ansiWhite, o.Color))).
 		BorderHeader(true).
 		BorderRow(false).
 		BorderColumn(true).
 		Headers("class", "what it means").
 		Width(width).
 		StyleFunc(func(row, col int) lipgloss.Style {
-			s := r.NewStyle().Foreground(fg(textHex, o.Color))
+			s := r.NewStyle().Foreground(ansi(ansiWhite, o.Color))
 			if row == table.HeaderRow {
-				return s.Bold(o.Color).Foreground(fg(dimHex, o.Color))
+				return s.Bold(o.Color).Foreground(ansi(ansiDim, o.Color))
 			}
 			if col == 0 && row >= 0 && row < len(rows) && rows[row][0] != string(diag.Unknown) {
-				return s.Foreground(fg(redHex, o.Color))
+				return s.Foreground(ansi(ansiBrightRed, o.Color))
 			}
 			return s
 		})
@@ -255,33 +263,53 @@ func Classes(w io.Writer, rows [][2]string, o Options) {
 func renderer(w io.Writer, color bool) *lipgloss.Renderer {
 	r := lipgloss.NewRenderer(w)
 	if color {
-		r.SetColorProfile(termenv.TrueColor)
+		// 16-color ANSI, so a terminal theme (the demo GIF's included) maps
+		// the indexes. Truecolor would ignore that theme.
+		r.SetColorProfile(termenv.ANSI)
 		return r
 	}
 	r.SetColorProfile(termenv.Ascii)
 	return r
 }
 
-func toneColor(tone string, color bool) lipgloss.Color {
+func titleColor(tone string, color bool) lipgloss.TerminalColor {
 	switch tone {
 	case "fail":
-		return fg(redHex, color)
+		return ansi(ansiBrightRed, color)
 	case "ok":
-		return fg(greenHex, color)
+		return ansi(ansiGreen, color)
 	default:
-		return fg(lineHex, color)
+		return ansi(ansiWhite, color)
 	}
 }
 
-func markColor(mark string, color bool) lipgloss.Color {
+func borderColor(tone string, color bool) lipgloss.TerminalColor {
+	switch tone {
+	case "fail":
+		return ansi(ansiRed, color)
+	case "ok":
+		return ansi(ansiLightGrn, color)
+	default:
+		return ansi(ansiWhite, color)
+	}
+}
+
+func markColor(mark string, color bool) lipgloss.TerminalColor {
 	switch mark {
 	case "ok":
-		return fg(greenHex, color)
+		return ansi(ansiGreen, color)
 	case "fail":
-		return fg(redHex, color)
+		return ansi(ansiBrightRed, color)
 	default:
-		return fg(dimHex, color)
+		return ansi(ansiDim, color)
 	}
+}
+
+func ansi(n int, color bool) lipgloss.TerminalColor {
+	if !color {
+		return lipgloss.Color("")
+	}
+	return lipgloss.ANSIColor(n)
 }
 
 func markGlyph(mark string) string {
@@ -295,13 +323,6 @@ func markGlyph(mark string) string {
 	default:
 		return "-"
 	}
-}
-
-func fg(hex string, color bool) lipgloss.Color {
-	if !color {
-		return lipgloss.Color("")
-	}
-	return lipgloss.Color(hex)
 }
 
 func termWidth(w io.Writer) int {

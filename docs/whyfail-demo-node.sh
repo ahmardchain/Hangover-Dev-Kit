@@ -4,15 +4,23 @@
 # own node; this one is only for doctor.
 set -eu
 root="${GNOROOT:-/tmp/gno-src}"
-dir=/tmp/hangover-gif-node
+dir=/tmp/hd
 port=24113
-if [[ -f "$dir/gnodev.pid" ]]; then
-  kill "$(cat "$dir/gnodev.pid")" 2>/dev/null || true
-  sleep 0.3
-fi
+# Free the port from this home or an older one, then wait until nothing answers.
+for pidfile in "$dir/gnodev.pid" /tmp/hangover-gif-node/gnodev.pid; do
+  if [[ -f "$pidfile" ]]; then
+    kill "$(cat "$pidfile")" 2>/dev/null || true
+  fi
+done
 if command -v fuser >/dev/null; then
   fuser -k "${port}/tcp" >/dev/null 2>&1 || true
 fi
+for _ in $(seq 1 20); do
+  if ! curl -sf -o /dev/null --max-time 1 "http://127.0.0.1:${port}/status"; then
+    break
+  fi
+  sleep 0.3
+done
 rm -rf "$dir"
 mkdir -p "$dir/bench"
 # Throwaway key only. The mnemonic stays on gnokey's stdin and is discarded.
@@ -36,9 +44,9 @@ gnodev staging \
   "$dir/bench" >"$dir/gnodev.log" 2>&1 &
 echo $! >"$dir/gnodev.pid"
 # /status comes up before balances and r/sys/names. Wait until both answer.
-if python3 - "$port" <<'PY'
+if python3 - "$port" "$addr" <<'PY'
 import sys, time, urllib.request, base64, json
-port = sys.argv[1]
+port, addr = sys.argv[1], sys.argv[2]
 base = f"http://127.0.0.1:{port}"
 
 def query(path, data=""):
@@ -57,7 +65,10 @@ while time.time() < deadline:
     try:
         gas = query("auth/gasprice")
         meta = query("vm/qpkgmeta_json", "gno.land/r/sys/names")
-        if b"ugnot" in gas and b"live" in meta:
+        bal = query(f"bank/balances/{addr}")
+        # A funded account is a quoted non-zero ugnot amount, not "" or "0ugnot".
+        funded = b"ugnot" in bal and b'"0ugnot"' not in bal and bal not in (b"", b'""')
+        if b"ugnot" in gas and b"live" in meta and funded:
             print("READY")
             sys.exit(0)
     except Exception:
