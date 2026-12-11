@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"os"
 	"os/exec"
 	"strings"
 	"testing"
@@ -122,5 +123,52 @@ func TestWhyFailTextOrder(t *testing.T) {
 			t.Fatalf("missing %q after %d:\n%s", part, at, s)
 		}
 		at += i + len(part)
+	}
+}
+
+func TestWhyFailPanelKeepsTheFacts(t *testing.T) {
+	var b bytes.Buffer
+	writeDemoPanel(&b, &demo.Result{
+		Class:         "storage_deposit_cap",
+		Label:         "verified",
+		Fix:           "Set -max-deposit to 348000ugnot",
+		ChainError:    "not enough deposit to cover the storage usage: requires 289300ugnot for 2893 bytes",
+		FailedTx:      "failedhash",
+		OKTx:          "okhash",
+		GasUsed:       4251143,
+		ResendDeposit: "348000ugnot",
+		Summary:       "before: rejected storage_deposit_cap  after: OK tx okhash gas 4251143",
+	}, true)
+	s := b.String()
+	order := []string{"chain rejected", "not enough deposit", "failedhash", "╭", "WhyFail — storage_deposit_cap",
+		"✔ verified", "How to fix", "Set -max-deposit to 348000ugnot", "╰",
+		"\x1b[32m╭", "Fixed — storage_deposit_cap", "✓ fixed", "348000ugnot", "okhash", "gas used:", "4251143", "\x1b[32m╰", "before: rejected storage_deposit_cap  after: OK tx okhash gas 4251143"}
+	at := 0
+	for _, part := range order {
+		i := strings.Index(s[at:], part)
+		if i < 0 {
+			t.Fatalf("missing %q after %d:\n%s", part, at, s)
+		}
+		at += i + len(part)
+	}
+}
+
+func TestColorOffWithoutTerminalOrWithNoColor(t *testing.T) {
+	var b bytes.Buffer
+	if colorOn(&b, common{}) {
+		t.Error("colour on for a buffer")
+	}
+	t.Setenv("NO_COLOR", "1")
+	if colorOn(os.Stdout, common{}) {
+		t.Error("colour on with NO_COLOR set")
+	}
+}
+
+func TestWhyFailPanelDiagnoseOnlyHasNoGreenPanel(t *testing.T) {
+	var b bytes.Buffer
+	writeDemoPanel(&b, &demo.Result{Class: "storage_deposit_cap", Label: "verified", Fix: "f",
+		ChainError: "e", Summary: "before: rejected storage_deposit_cap  after: not sent (diagnose only)"}, false)
+	if strings.Contains(b.String(), "Fixed —") || strings.Contains(b.String(), "\x1b[32m╭") {
+		t.Fatalf("nothing was fixed, so no green panel:\n%s", b.String())
 	}
 }

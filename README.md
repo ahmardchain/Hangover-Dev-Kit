@@ -8,6 +8,8 @@
 
 When a Gno.land transaction fails, Hangover tells you why and gives you the command that works.
 
+![Hangover in a terminal: the failure classes table, a red diagnosis panel, then WhyFail resending the fix in a green panel](docs/img/hangover-tour.gif)
+
 **[Live playground](https://hangover-pied.vercel.app)** · [Watch the 97-second demo](https://youtu.be/tN46UnQA03I) · [Verify every claim](VERIFY.md) · [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern/detail) (closes 18 December 2026, 01:00 UTC)
 
 ## The problem
