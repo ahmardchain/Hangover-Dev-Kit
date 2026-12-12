@@ -128,6 +128,14 @@ Three packages are live on Onyx (`onyx-1`). Each addpkg was sent with `hangover 
 | [casebook](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook) | `gQp9tO1nUXZifmcOzNaWZkzOSsg+1vjHxxIqNdL2U84=` | 1,748,566 |
 | [hangoverdemo](https://onyx.testnets.gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo) | `WPTeRLg6QiiHVl5pKwNU7eTWtW3tuBGOUyTSSaUVWyo=` | 1,748,567 |
 
+**Mainnet (`gnoland-1`).** The same three packages were deployed to Gno.land mainnet from the same key on 2026-12-12. Mainnet parks every package until an approver enables it. Status as of 13:26Z, from `vm/qpkgmeta_json` ([docs/VERIFIED.md §11](docs/VERIFIED.md#11-gnoland-mainnet-gnoland-1-2026-12-12)):
+
+| Package | addpkg tx | height | status |
+|---|---|---|---|
+| [whyfail](https://gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail) | `PulUY3D5lG1SSS5Xc5joUWfr9zlGI4p27Rb0Ijb3heQ=` | 2,222,690 | live |
+| [casebook](https://gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/casebook) | `Y4nECFEhRz4uOcN6UcvTezPzRz22nLrJO02HHqBTVhQ=` | 2,223,723 | inert, awaiting an approver |
+| [hangoverdemo](https://gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo) | `9ncGbTlMJJxg7H3ATp28iNfDpLWftaSrsiaIDOqSWYY=` | 2,223,724 | live |
+
 All 45 cases: [docs/REFERENCE.md](docs/REFERENCE.md#proof-corpus). Facts: [docs/VERIFIED.md](docs/VERIFIED.md). Checklist: [VERIFY.md](VERIFY.md).
 
 ## How Hangover meets the judging criteria
@@ -146,6 +154,7 @@ What the submission has to include:
 | Requirement | Where it is |
 |---|---|
 | Live testnet deployment | The three Onyx links and addpkg hashes in [Proof](#proof) |
+| Mainnet deployment | [hangoverdemo](https://gno.land/r/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/hangoverdemo) and [whyfail](https://gno.land/p/g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr/whyfail) live on `gnoland-1`; casebook submitted, awaiting an approver. Txs in [Proof](#proof). |
 | Public repository | [ahmardchain/Hangover-Dev-Kit](https://github.com/ahmardchain/Hangover-Dev-Kit) |
 | Real Gno component | [`onchain/p/whyfail`](onchain/p/whyfail), [`onchain/r/casebook`](onchain/r/casebook), [`onchain/r/hangoverdemo`](onchain/r/hangoverdemo) |
 | README | This file. Longer notes: [docs/REFERENCE.md](docs/REFERENCE.md). Classes: [docs/FAILURE-CLASSES.md](docs/FAILURE-CLASSES.md). |

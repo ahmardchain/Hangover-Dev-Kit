@@ -178,3 +178,19 @@ faucet.gno.land by the project owner. Every capture below is in `corpus/captures
 | corrected send (-chainid onyx-1, 1M gas) | OK | `hDPq2s8rHYwzhFa6oVf6GxNSa2U8CBOPPbCU8jLKnQY=` / 1748576 |
 
 Balance after all of the above: 96498250ugnot (fees plus the storage deposits charged at enable).
+
+## 11. Gno.land mainnet (`gnoland-1`, 2026-12-12)
+
+Same key and address as §10. Each addpkg was sent with plain `gnokey maketx addpkg -chainid gnoland-1`, with `-remote` pointed at a local TCP relay to `https://rpc.gno.land` (the sandbox has no direct DNS); gas was sized from a simulation (whyfail measured 8,445,548 on mainnet; casebook and hangoverdemo from Onyx simulations of the same source).
+
+| What | Result | Tx / height |
+|---|---|---|
+| `/status` | node `v1.0.0-rc.0`, network `gnoland-1` | `curl -s https://rpc.gno.land/status` |
+| params | `auth` gas price 1ugnot/1000gas, `vm:p:storage_price` 100ugnot, `vm:p:code_submission_policy` `inert`, 4 `vm:p:pkg_approvers` | `abci_query?path="params/vm:p:pkg_approvers"` |
+| addpkg whyfail (10,140,000 gas, -max-deposit 5000000ugnot) | OK, gas used 8,445,644; first seen `live` 06:02Z | `PulUY3D5lG1SSS5Xc5joUWfr9zlGI4p27Rb0Ijb3heQ=` / 2222690 |
+| addpkg casebook (32,000,000 gas, -max-deposit 25000000ugnot) | OK, gas used 25,139,807; still `inert` ("waiting for a package approver to enable it") at 13:26Z | `Y4nECFEhRz4uOcN6UcvTezPzRz22nLrJO02HHqBTVhQ=` / 2223723 |
+| addpkg hangoverdemo (6,370,000 gas, -max-deposit 3000000ugnot) | OK, gas used 5,304,531; first seen `live` 07:03Z | `9ncGbTlMJJxg7H3ATp28iNfDpLWftaSrsiaIDOqSWYY=` / 2223724 |
+| `vm/qinertpaths` with prefix `gno.land/` | 133 packages parked, casebook among them (13:20Z) | `abci_query?path="vm/qinertpaths"&data=<base64 "gno.land/">` |
+| gnoweb | `https://gno.land/p/<addr>/whyfail` and `/r/<addr>/hangoverdemo` → 200; `/r/<addr>/casebook` → 404 while inert | `curl -s -o /dev/null -w '%{http_code}' …` |
+
+Balance after the three deploys: 48660190ugnot (from 50000000ugnot). The status times are when a 20-second poll of `vm/qpkgmeta_json` first saw the change, not enable-tx heights (no mainnet indexer was used).
