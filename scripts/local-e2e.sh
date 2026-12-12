@@ -25,7 +25,7 @@ cap whyfail-sim maketx call -pkgpath gno.land/r/$A/hangoverdemo -func Tip -args 
 # the same on chain, so there is a tx hash
 cap whyfail-onchain maketx call -pkgpath gno.land/r/$A/hangoverdemo -func Tip -args 500 -simulate skip $G
 # a casebook entry for that signature, then a lookup
-k maketx call -pkgpath gno.land/r/$A/casebook -func Add \
+k maketx call -pkgpath gno.land/r/$A/casebook -func Add -send 100000ugnot \
   -args "whyfail|gno.land/r/$A/hangoverdemo|Tip|bad_amount" \
   -args "Tip takes a count of tips from 1 to 100; larger or smaller counts are refused." \
   -args "Pass -args with a number from 1 to 100, e.g. -args 5." $G
