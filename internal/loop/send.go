@@ -246,6 +246,10 @@ type WatchResult struct {
 	Proof    *chain.Proof `json:"proof,omitempty"`
 }
 
+// maxWatchFailures is how many chain queries in a row Watch tolerates
+// failing before it gives up.
+const maxWatchFailures = 5
+
 // Watch polls vm/qpkgmeta_json until the package is live or absent (or the
 // timeout passes), recording each status change with its time.
 func (e *Env) Watch(ctx context.Context, o WatchOptions, progress io.Writer) (*WatchResult, error) {
@@ -256,11 +260,30 @@ func (e *Env) Watch(ctx context.Context, o WatchOptions, progress io.Writer) (*W
 	start := e.Now()
 	r := &WatchResult{PkgPath: o.PkgPath}
 	last := ""
+	failures := 0
 	for {
 		meta, proof, err := cl.PkgMeta(ctx, o.PkgPath)
 		if err != nil {
-			return r, err
+			// A slow or dropped RPC reply says nothing about the package:
+			// report it and poll again, unless the context is done or the
+			// node keeps failing.
+			failures++
+			if ctx.Err() != nil || failures >= maxWatchFailures {
+				return r, err
+			}
+			if progress != nil {
+				fmt.Fprintf(progress, "%s  %-7s query failed (%v), retrying\n", stamp(e.Now()), "watch", err)
+			}
+			if o.Timeout > 0 && e.Now().Sub(start)+interval > o.Timeout {
+				r.TimedOut = true
+				return r, nil
+			}
+			if err := e.Sleep(ctx, interval); err != nil {
+				return r, err
+			}
+			continue
 		}
+		failures = 0
 		r.Proof = &proof
 		r.Final = meta.Status
 		if meta.Status != last {

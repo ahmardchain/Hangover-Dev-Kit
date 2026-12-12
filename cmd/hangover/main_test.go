@@ -6,6 +6,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func captureOut(t *testing.T, name string) string {
@@ -60,5 +61,24 @@ func TestLoopUsageErrors(t *testing.T) {
 		if code := run(args, strings.NewReader(""), &out, &errb); code != 2 {
 			t.Errorf("%q: exit %d, want 2 (%s)", args, code, errb.String())
 		}
+	}
+}
+
+// The MCP server and the dev-loop commands must outlive the three-minute bound
+// on one-shot commands: a package can wait longer than that for its enable.
+func TestCommandContext(t *testing.T) {
+	for _, sub := range []string{"mcp", "doctor", "deploy", "call", "watch"} {
+		ctx, cancel := commandContext(sub)
+		if _, ok := ctx.Deadline(); ok {
+			t.Errorf("%s has a deadline", sub)
+		}
+		cancel()
+	}
+	for _, sub := range []string{"tx", "explain", "fix", "pkg"} {
+		ctx, cancel := commandContext(sub)
+		if d, ok := ctx.Deadline(); !ok || time.Until(d) > oneShotTimeout {
+			t.Errorf("%s: deadline %v %v", sub, d, ok)
+		}
+		cancel()
 	}
 }

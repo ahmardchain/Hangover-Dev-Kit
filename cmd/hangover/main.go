@@ -107,14 +107,30 @@ func (c *common) engine() *diag.Engine {
 	return e
 }
 
+// oneShotTimeout bounds commands that make a few chain queries and exit.
+const oneShotTimeout = 3 * time.Minute
+
+// commandContext returns the context a subcommand runs under. The MCP server
+// and the dev-loop commands get no overall deadline: the server runs until its
+// client closes stdin, and doctor, deploy, call and watch bound themselves
+// (--wait, --timeout, and each chain query's own HTTP timeout). Waiting for a
+// package approver can take well over three minutes.
+func commandContext(sub string) (context.Context, context.CancelFunc) {
+	switch sub {
+	case "mcp", "doctor", "deploy", "call", "watch":
+		return context.WithCancel(context.Background())
+	}
+	return context.WithTimeout(context.Background(), oneShotTimeout)
+}
+
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usage)
 		return 2
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
-	defer cancel()
 	sub, rest := args[0], args[1:]
+	ctx, cancel := commandContext(sub)
+	defer cancel()
 	var c common
 	fs := flag.NewFlagSet(sub, flag.ContinueOnError)
 	fs.SetOutput(stderr)

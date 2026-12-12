@@ -27,7 +27,7 @@ const addr = "g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr"
 type node struct {
 	chainID  string
 	balance  string            // "96498250ugnot"
-	metas    []string          // successive qpkgmeta_json answers (last one repeats)
+	metas    []string          // successive qpkgmeta_json answers (last one repeats); "!500" fails that query
 	evals    map[string]string // qeval expr substring → answer
 	mu       sync.Mutex
 	metaCall int
@@ -65,6 +65,10 @@ func (n *node) serve(t *testing.T) *httptest.Server {
 			n.metaCall++
 			n.mu.Unlock()
 			out = n.metas[i]
+			if out == "!500" {
+				http.Error(w, "node unavailable", http.StatusInternalServerError)
+				return
+			}
 		default:
 			out = "null"
 		}
@@ -332,6 +336,31 @@ func TestWatch(t *testing.T) {
 	w, _ = e.Watch(context.Background(), WatchOptions{PkgPath: "p", Interval: 10 * time.Second, Timeout: 30 * time.Second}, nil)
 	if !w.TimedOut || w.Final != "inert" {
 		t.Errorf("timeout: %+v", w)
+	}
+}
+
+// A failed query (a slow or dropped RPC reply) must not end the watch: on
+// mainnet a deploy waits minutes for an approver, across many queries.
+func TestWatchRetriesFailedQueries(t *testing.T) {
+	n := &node{chainID: "onyx-1", metas: []string{`{"status":"inert"}`, "!500", "!500", `{"status":"live"}`}}
+	e := testEnv(n.serve(t), nil)
+	var b bytes.Buffer
+	w, err := e.Watch(context.Background(), WatchOptions{PkgPath: "p", Interval: 10 * time.Second}, &b)
+	if err != nil || w.Final != "live" {
+		t.Fatalf("%+v %v\n%s", w, err, b.String())
+	}
+	if got := strings.Count(b.String(), "query failed"); got != 2 {
+		t.Errorf("want 2 retry lines, got %d:\n%s", got, b.String())
+	}
+
+	// A node that keeps failing still ends the watch, with the error.
+	n2 := &node{chainID: "onyx-1", metas: []string{"!500"}}
+	e = testEnv(n2.serve(t), nil)
+	if _, err := e.Watch(context.Background(), WatchOptions{PkgPath: "p", Interval: 10 * time.Second}, nil); err == nil {
+		t.Error("a node that always fails must end the watch with an error")
+	}
+	if n2.metaCall != maxWatchFailures {
+		t.Errorf("queried %d times, want %d", n2.metaCall, maxWatchFailures)
 	}
 }
 
