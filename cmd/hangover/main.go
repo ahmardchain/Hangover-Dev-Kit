@@ -59,6 +59,10 @@ The dev loop (every broadcast asks first unless --yes; signing stays in gnokey):
   loop flags: -home DIR, -chainid ID, -remote URL, -gnokey BIN, --yes, --password-stdin,
               --wait 10m / --no-wait (deploy), --interval 15s, --timeout (watch)
 
+  hangover whyfail --demo [--fix]       on a local gnodev node (no faucet): send a
+                                         FillDummies call with too small a -max-deposit,
+                                         print the WhyFail class, label and fix, and with
+                                         --fix resend the command WhyFail computed
   hangover classes                       list the failure classes
   hangover mcp                           run the MCP server on stdio (explain, fix, doctor, deploy, call)
   hangover version
@@ -214,10 +218,10 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return emit(stdout, c, d)
 	case "doctor", "deploy", "call", "watch":
 		return runLoop(ctx, sub, rest, &c, fs, stdin, stdout, stderr)
+	case "whyfail":
+		return runWhyFail(ctx, rest, stdout, stderr, c)
 	case "classes":
-		for _, k := range diag.Classes {
-			fmt.Fprintf(stdout, "%-24s %s\n", k.Class, k.Title)
-		}
+		render.Classes(stdout, render.Options{Color: colorOn(stdout, c)})
 		return 0
 	case "mcp":
 		if err := fs.Parse(rest); err != nil {
@@ -246,7 +250,7 @@ func emit(w io.Writer, c common, d diag.Diagnosis) int {
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(d)
 	} else {
-		render.Text(w, d, render.Options{Proof: c.proof, Color: !c.noColor && isTerminal(w)})
+		render.Text(w, d, render.Options{Proof: c.proof, Color: colorOn(w, c)})
 	}
 	if d.Failed() {
 		return 1
@@ -264,7 +268,7 @@ func emitFix(w io.Writer, c common, r *fix.Result, send bool) int {
 		}
 		return 1
 	}
-	o := render.Options{Proof: c.proof, Color: !c.noColor && isTerminal(w)}
+	o := render.Options{Proof: c.proof, Color: colorOn(w, c)}
 	if r.Diagnosis != nil {
 		fmt.Fprintln(w, "The simulation failed for a reason flag sizing cannot fix:")
 		fmt.Fprintln(w)
@@ -360,6 +364,12 @@ func envOr(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// colorOn reports whether to draw colours, tables and panels: only on a
+// terminal, and never with --no-color or NO_COLOR set (https://no-color.org).
+func colorOn(w io.Writer, c common) bool {
+	return !c.noColor && os.Getenv("NO_COLOR") == "" && isTerminal(w)
 }
 
 func isTerminal(w io.Writer) bool {

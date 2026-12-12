@@ -31,4 +31,5 @@ printf '# ONYX=%s %s\e[0m\n' "$ONYX" "${ONYX_NOTE:-}"
 EOF
 cd "$root"
 vhs "${TAPE:-docs/demo.tape}"
-ls -la docs/img/demo.gif docs/img/demo.mp4
+ls -la docs/img/demo.mp4
+echo "Full recording written. Check the cut points in scripts/cut-demo.sh against it, then run that script to rebuild docs/img/demo.gif."

@@ -24,8 +24,28 @@ func (o Options) c(code, s string) string {
 	return "\x1b[" + code + "m" + s + "\x1b[0m"
 }
 
-// Text writes a human-readable diagnosis.
+// Text writes a human-readable diagnosis. With Color on (a terminal, no
+// --no-color, no NO_COLOR) it is drawn inside a bordered panel; otherwise it
+// is the plain text scripts and logs have always seen.
 func Text(w io.Writer, d diag.Diagnosis, o Options) {
+	if !o.Color {
+		textBody(w, d, o, width)
+		return
+	}
+	var b strings.Builder
+	textBody(&b, d, o, width-4)
+	title := "Hangover — " + string(d.Class)
+	if d.Input.TxHash != "" {
+		title = "Hangover — tx " + short(d.Input.TxHash, 16)
+	}
+	border := "31"
+	if !d.Failed() {
+		border = "32"
+	}
+	Box(w, title, border, strings.Split(strings.TrimRight(b.String(), "\n"), "\n"), width)
+}
+
+func textBody(w io.Writer, d diag.Diagnosis, o Options, wd int) {
 	label := o.c("32", "✔ verified")
 	if d.Label == diag.Inferred {
 		label = o.c("33", "~ inferred ("+d.Confidence+" confidence)")
@@ -33,7 +53,15 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 	if d.Class == diag.Success {
 		label = o.c("32", "✔ verified")
 	}
-	fmt.Fprintf(w, "%s  %s\n", o.c("1", "cause: "+string(d.Class)), label)
+	if o.Color {
+		mark := o.c("1;31", "✗ "+string(d.Class))
+		if !d.Failed() {
+			mark = o.c("1;32", "✓ "+string(d.Class))
+		}
+		fmt.Fprintf(w, "%s  %s\n", mark, label)
+	} else {
+		fmt.Fprintf(w, "%s  %s\n", o.c("1", "cause: "+string(d.Class)), label)
+	}
 	fmt.Fprintf(w, "       %s\n", d.Title)
 	in := d.Input
 	var ctx []string
@@ -57,7 +85,7 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 		fmt.Fprintf(w, "       %s\n", o.c("2", strings.Join(ctx, " · ")))
 	}
 	fmt.Fprintln(w)
-	section(w, o, "why", wrap(d.Explanation, width-2, ""))
+	section(w, o, "why", wrap(d.Explanation, wd-2, ""))
 	if d.Panic != nil && len(d.Panic.Frames) > 0 {
 		var b strings.Builder
 		for i, f := range d.Panic.Frames {
@@ -76,7 +104,7 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 			if n == d.Source.Line {
 				mark = "> "
 			}
-			fmt.Fprintf(&b, "%s%4d | %s\n", mark, n, clip(l, width-9))
+			fmt.Fprintf(&b, "%s%4d | %s\n", mark, n, clip(l, wd-9))
 		}
 		if d.Source.URL != "" {
 			b.WriteString(d.Source.URL)
@@ -90,7 +118,7 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 		}
 		section(w, o, "compile errors", strings.TrimRight(b.String(), "\n"))
 	}
-	section(w, o, "fix", wrap(d.Fix, width-2, ""))
+	section(w, o, "fix", wrap(d.Fix, wd-2, ""))
 	if d.Command != "" {
 		cmd := d.Command
 		if d.CommandNote != "" {
@@ -100,7 +128,7 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 	}
 	if d.Casebook != nil {
 		section(w, o, "casebook", fmt.Sprintf("#%d, %d votes, community-written (not verified by Hangover)\n%s\n%s",
-			d.Casebook.ID, d.Casebook.Votes, wrap(d.Casebook.Explanation, width-2, ""), wrap("fix: "+d.Casebook.Fix, width-2, "     ")))
+			d.Casebook.ID, d.Casebook.Votes, wrap(d.Casebook.Explanation, wd-2, ""), wrap("fix: "+d.Casebook.Fix, wd-2, "     ")))
 	} else if d.Class == diag.Panic || d.Class == diag.Unknown {
 		section(w, o, "casebook", "no entry yet for this failure; once you know the cause, share it:\n"+
 			"gnokey maketx call -pkgpath "+casebook.DefaultPath+" -func Add \\\n"+
@@ -111,7 +139,7 @@ func Text(w io.Writer, d diag.Diagnosis, o Options) {
 	if len(d.Facts) > 0 {
 		var b strings.Builder
 		for _, f := range d.Facts {
-			fmt.Fprintf(&b, "%s\n", wrap("• "+f.Text, width-2, "  "))
+			fmt.Fprintf(&b, "%s\n", wrap("• "+f.Text, wd-2, "  "))
 			if o.Proof && f.Proof != nil {
 				fmt.Fprintf(&b, "  %s\n", o.c("2", "$ "+f.Proof.Curl))
 			}
@@ -162,7 +190,11 @@ func section(w io.Writer, o Options, name, body string) {
 	if strings.TrimSpace(body) == "" {
 		return
 	}
-	fmt.Fprintf(w, "%s\n", o.c("1;36", name))
+	head := "1;36"
+	if o.Color {
+		head = "1" // bold headings inside the panel
+	}
+	fmt.Fprintf(w, "%s\n", o.c(head, name))
 	for _, l := range strings.Split(body, "\n") {
 		fmt.Fprintf(w, "  %s\n", l)
 	}

@@ -2,14 +2,21 @@
 //
 // Anyone can register a failure signature (as Hangover prints it, for example
 // "panic|gno.land/r/alice/vault|vault: Withdraw: not_owner: …") with an
-// explanation and a fix. Others vote for the entries that helped them. The
-// Hangover CLI reads Lookup when its own rules cannot explain a failure.
+// explanation and a fix, for a flat fee of AddFee ugnot (0.1 GNOT) sent with
+// the call. The fee keeps out spam; voting and reading stay free. Others vote
+// for the entries that helped them. The Hangover CLI reads Lookup when its own
+// rules cannot explain a failure.
+//
+// Fees stay in this realm until Owner calls Withdraw.
 //
 // Refusals use p/…/whyfail, so a failed call to this realm is itself decoded
 // exactly by Hangover.
 package casebook
 
 import (
+	"chain"
+	"chain/banker"
+	"chain/runtime/unsafe"
 	"strconv"
 	"strings"
 
@@ -21,6 +28,13 @@ const (
 	MaxSignature   = 240
 	MaxExplanation = 1200
 	MaxFix         = 1200
+
+	// AddFee is what Add costs, in ugnot: 100000ugnot is 0.1 GNOT. Send
+	// exactly this much with the call (gnokey -send 100000ugnot).
+	AddFee int64 = 100000
+
+	// Owner is the only address that may withdraw the collected fees.
+	Owner address = "g1ktg9s3a0ervy5aza672w6xxksscpp39mdxzgzr"
 )
 
 // Entry is one registered failure.
@@ -38,12 +52,22 @@ var (
 	entries = avl.NewTree() // padded id -> *Entry
 	bySig   = avl.NewTree() // signature -> []int
 	nextID  = 1
+
+	collected int64 // fees received since deployment, in ugnot
 )
 
 // Add registers a failure signature with its explanation and fix, and returns
-// the new entry's id.
+// the new entry's id. It must be called directly from a key (gnokey maketx
+// call) with exactly AddFee ugnot attached (-send 100000ugnot).
 func Add(cur realm, signature, explanation, fix string) int {
 	caller := cur.Previous().Address()
+	// The payment check is only sound for a direct user call: a realm or a
+	// maketx run script in between could attach -send and keep the coins,
+	// and OriginSend would still describe them.
+	if !cur.Previous().IsUserCall() {
+		whyfail.Abort("Add", "not_user_call", "call Add directly with gnokey maketx call")
+	}
+	checkFee(unsafe.OriginSend())
 	signature = strings.TrimSpace(signature)
 	checkText("Add", "signature", signature, MaxSignature)
 	checkText("Add", "explanation", explanation, MaxExplanation)
@@ -59,7 +83,43 @@ func Add(cur realm, signature, explanation, fix string) int {
 		ids = v.([]int)
 	}
 	bySig.Set(signature, append(ids, e.ID))
+	collected += AddFee
 	return e.ID
+}
+
+// Fee returns what Add costs, in ugnot.
+func Fee() int64 { return AddFee }
+
+// Collected returns the fees Add has received since deployment, in ugnot.
+func Collected() int64 { return collected }
+
+// Withdraw sends every ugnot this realm holds to Owner and returns the
+// amount. Only Owner may call it.
+func Withdraw(cur realm) int64 {
+	caller := cur.Previous().Address()
+	if caller != Owner {
+		whyfail.Abort("Withdraw", "not_owner", caller.String()+" is not the owner")
+	}
+	bk := banker.NewBanker(banker.BankerTypeRealmSend, cur)
+	self := cur.Address()
+	amount := bk.GetCoins(self).AmountOf("ugnot")
+	if amount <= 0 {
+		whyfail.Abort("Withdraw", "nothing_to_withdraw", "the casebook holds no ugnot")
+	}
+	bk.SendCoins(self, Owner, chain.Coins{{"ugnot", amount}})
+	return amount
+}
+
+func checkFee(sent chain.Coins) {
+	for _, c := range sent {
+		if c.Denom != "ugnot" {
+			whyfail.Abort("Add", "bad_fee", "send ugnot only, got "+c.String())
+		}
+	}
+	got := sent.AmountOf("ugnot")
+	if got != AddFee {
+		whyfail.Abort("Add", "bad_fee", "adding a case costs "+strconv.FormatInt(AddFee, 10)+"ugnot (0.1 GNOT), sent "+strconv.FormatInt(got, 10)+"ugnot; use -send "+strconv.FormatInt(AddFee, 10)+"ugnot")
+	}
 }
 
 // Edit changes an entry's explanation and fix. Only its author may edit it.
@@ -149,7 +209,7 @@ func Render(path string) string {
 	b.WriteString("# Hangover casebook\n\n")
 	b.WriteString("Failures of gno.land transactions, explained by the people who hit them. ")
 	b.WriteString("The [Hangover](https://github.com/ahmardchain/Hangover) CLI reads this realm when its own rules cannot explain a failure.\n\n")
-	b.WriteString("Add one with `gnokey maketx call -func Add -args <signature> -args <explanation> -args <fix>`; vote with `-func Vote -args <id>`.\n\n")
+	b.WriteString("Add one for 0.1 GNOT with `gnokey maketx call -func Add -send 100000ugnot -args <signature> -args <explanation> -args <fix>`; voting is free: `-func Vote -args <id>`.\n\n")
 	if entries.Size() == 0 {
 		b.WriteString("_No entries yet._\n")
 		return b.String()

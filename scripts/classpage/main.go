@@ -2,7 +2,7 @@
 // class list (diag.Classes, the source of `hangover classes`):
 //
 //   - web/classes.html, the playground's class reference
-//   - README.md, the table between <!-- classes:start --> and <!-- classes:end -->
+//   - docs/FAILURE-CLASSES.md, the table between <!-- classes:start --> and <!-- classes:end -->
 //
 // Each class links to a real example from corpus/cases.yaml that the
 // playground runs on load (?ex=<id>).
@@ -23,7 +23,7 @@ import (
 
 const (
 	site = "https://hangover-pied.vercel.app"
-	repo = "https://github.com/ahmardchain/hangover"
+	repo = "https://github.com/ahmardchain/Hangover-Dev-Kit"
 )
 
 // Preferred examples: our own Onyx failures with proof the fix works.
@@ -147,6 +147,19 @@ footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
 	return b.String()
 }
 
+// docsLink rewrites a repo-root relative link so it resolves from docs/.
+// Absolute URLs are left alone. The playground page rewrites links itself.
+func docsLink(md string) string {
+	re := regexp.MustCompile(`\]\(([^)\s#]+)\)`)
+	return re.ReplaceAllStringFunc(md, func(m string) string {
+		u := re.FindStringSubmatch(m)[1]
+		if strings.HasPrefix(u, "http://") || strings.HasPrefix(u, "https://") || strings.HasPrefix(u, "mailto:") {
+			return m
+		}
+		return "](../" + u + ")"
+	})
+}
+
 func readme(ex map[string]ex) string {
 	var b strings.Builder
 	b.WriteString("| Class | Meaning | Typical fix Hangover gives | Real example |\n|---|---|---|---|\n")
@@ -156,7 +169,7 @@ func readme(ex map[string]ex) string {
 		if e, ok := ex[id]; ok {
 			link = fmt.Sprintf("[run it](%s/?ex=%s)", site, e.id)
 		}
-		fmt.Fprintf(&b, "| `%s` | %s | %s | %s |\n", id, c.Title, c.Fix, link)
+		fmt.Fprintf(&b, "| `%s` | %s | %s | %s |\n", id, c.Title, docsLink(c.Fix), link)
 	}
 	return b.String()
 }
@@ -167,7 +180,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	s, err := os.ReadFile("README.md")
+	const path = "docs/FAILURE-CLASSES.md"
+	s, err := os.ReadFile(path)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -175,13 +189,13 @@ func main() {
 	const a, z = "<!-- classes:start -->\n", "<!-- classes:end -->"
 	i, j := strings.Index(string(s), a), strings.Index(string(s), z)
 	if i < 0 || j < i {
-		fmt.Fprintln(os.Stderr, "README.md: classes markers not found")
+		fmt.Fprintln(os.Stderr, path+": classes markers not found")
 		os.Exit(1)
 	}
 	out := string(s[:i+len(a)]) + readme(ex) + string(s[j:])
-	if err := os.WriteFile("README.md", []byte(out), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(out), 0o644); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	fmt.Println("class reference written: web/classes.html, README.md")
+	fmt.Println("class reference written: web/classes.html, " + path)
 }

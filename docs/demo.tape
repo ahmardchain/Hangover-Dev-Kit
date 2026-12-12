@@ -1,10 +1,9 @@
-# docs/demo.tape: the terminal recording at the top of the README.
+# docs/demo.tape: the full terminal recording (docs/img/demo.mp4). The README GIF is cut from it by scripts/cut-demo.sh.
 # Run it with scripts/record-demo.sh (it prepares a fresh package dir and
 # exports DEMO_DIR, P, D and ONYX, and writes $DEMO_DIR/setup.sh); `vhs docs/demo.tape` alone will not work.
 # Everything on screen is a real command against Onyx (onyx-1), recorded in
 # real time with a faucet-funded test key named hangover-test.
 
-Output docs/img/demo.gif
 Output docs/img/demo.mp4
 
 Set Shell bash

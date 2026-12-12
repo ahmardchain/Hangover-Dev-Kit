@@ -4,14 +4,14 @@ Every claim in the README can be checked with a command below. You need Go 1.24+
 Nothing here needs a wallet or a key.
 
 ```bash
-git clone https://github.com/ahmardchain/hangover && cd hangover
+git clone https://github.com/ahmardchain/Hangover-Dev-Kit && cd Hangover-Dev-Kit
 go build -o hangover ./cmd/hangover
 ```
 
 ## 1. The tests pass
 
 ```bash
-go test ./...                                              # unit tests + 38 corpus cases, offline
+go test ./...                                              # unit tests + corpus (45 failures + 2 success controls), offline
 HANGOVER_ONLINE=1 go test ./internal/corpus -run Online -v # every Onyx case, re-diagnosed live
 ```
 
@@ -74,7 +74,7 @@ go run ./scripts/onyxstats failed.json sample   # 30 random txs: class beside th
 
 ## 6. The quotes in "The problem" are exact
 
-Each quote links to the entrant's repository; search its README for the quoted text.
+The seven quotes are in [docs/REFERENCE.md](docs/REFERENCE.md#the-problem). Each links to the entrant's repository; search its README for the quoted text.
 
 ## 7. The playground runs the same engine
 

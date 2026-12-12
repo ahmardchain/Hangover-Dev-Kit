@@ -6,7 +6,7 @@
 //
 //   - web/llms.txt
 //
-//   - README.md, between <!-- agents:start --> and <!-- agents:end -->
+//   - docs/REFERENCE.md, between <!-- agents:start --> and <!-- agents:end -->
 //
 //     go run ./scripts/agentdocs
 package main
@@ -23,10 +23,10 @@ import (
 
 const (
 	site      = "https://hangover-pied.vercel.app"
-	repo      = "https://github.com/ahmardchain/hangover"
+	repo      = "https://github.com/ahmardchain/Hangover-Dev-Kit"
 	install   = "go install github.com/ahmardchain/hangover/cmd/hangover@latest"
-	download  = "curl -fsSL https://github.com/ahmardchain/hangover/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/"
-	releases  = "https://github.com/ahmardchain/hangover/releases/latest"
+	download  = "curl -fsSL https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest/download/hangover_$(uname -s)_$(uname -m).tar.gz | tar -xz hangover && sudo mv hangover /usr/local/bin/"
+	releases  = "https://github.com/ahmardchain/Hangover-Dev-Kit/releases/latest"
 	claudeAdd = "claude mcp add hangover -- hangover mcp"
 	jsonCfg   = `{ "mcpServers": { "hangover": { "command": "hangover", "args": ["mcp"] } } }`
 	demoURL   = repo + "/blob/main/docs/agent-demo.md"
@@ -183,7 +183,7 @@ func readme() string {
 	w("")
 	w("```text\n%s\n```", mcp.AgentPrompt)
 	w("")
-	w("Tested with a real coding agent on corpus case `onyx-deposit-cap` and on a failing deploy whose returned command then worked first time: [docs/agent-demo.md](docs/agent-demo.md) (unedited; in one run the agent skipped step 2, and the transcript says so). Agents that read URLs can use [%s/llms.txt](%s/llms.txt).", site, site)
+	w("Tested with a real coding agent on corpus case `onyx-deposit-cap` and on a failing deploy whose returned command then worked first time: [agent-demo.md](agent-demo.md) (unedited; in one run the agent skipped step 2, and the transcript says so). Agents that read URLs can use [%s/llms.txt](%s/llms.txt).", site, site)
 	return b.String()
 }
 
@@ -208,9 +208,9 @@ func fail(err error) { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
 
 func main() {
 	splice("web/index.html", section())
-	splice("README.md", readme())
+	splice("docs/REFERENCE.md", readme())
 	if err := os.WriteFile("web/llms.txt", []byte(llms()), 0o644); err != nil {
 		fail(err)
 	}
-	fmt.Println("agent docs written: web/index.html, README.md, web/llms.txt")
+	fmt.Println("agent docs written: web/index.html, docs/REFERENCE.md, web/llms.txt")
 }
